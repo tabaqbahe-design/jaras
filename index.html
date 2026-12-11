@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
 // كل دور له تطبيق خاص: أيقونة واسم ومانيفست
-(function(){var q=new URLSearchParams(location.search),a=q.get('app')||(q.get('st')?'waiter':q.get('ca')?'cashier':q.get('ct')?'control':q.get('mg')?'manager':(q.get('t')?'':'owner'));
+(function(){var q=new URLSearchParams(location.search),a=q.get('app')||(q.get('st')?'waiter':q.get('ca')?'cashier':q.get('ct')?'control':q.get('mg')||q.get('link')?'owner':(q.get('t')?'':'owner'));if(a==='manager')a='owner';
  var N={owner:['المالك','#7a1f2b'],cashier:['الكاشير','#2f6b46'],waiter:['الكومي','#c9772a'],control:['الكنترول','#1f4e8c'],manager:['المدير','#4b2a6b']};if(!N[a])return;window.__APP=a;
  document.write('<link rel="manifest" href="manifest-'+a+'.json"><link rel="apple-touch-icon" href="icons/'+a+'-180.png"><link rel="icon" href="icons/'+a+'-192.png"><meta name="apple-mobile-web-app-title" content="'+N[a][0]+'"><meta name="theme-color" content="'+N[a][1]+'">')})();
 if('serviceWorker'in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
@@ -123,6 +123,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
   <button data-t="reqs" aria-selected="true">الطلبات</button>
   <button data-t="rooms" class="adm">الغرف والباركود</button>
   <button data-t="staff" class="adm">الموظفين والحضور</button>
+  <button data-t="mgr" class="adm">📊 المتابعة الحية</button>
   <button data-t="report" class="adm">التقارير</button>
   <button data-t="set" class="adm">الإعدادات</button>
 </nav>
@@ -217,7 +218,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
       <div class="cards"><div class="qc"><b id="cq0l">🧾 كاشير القسم الأول</b><div class="shop">يرسل فواتير قسمه</div><div class="qr" id="cashQr0"></div></div>
       <div class="qc"><b id="cq1l">🧾 كاشير القسم الثاني</b><div class="shop">يرسل فواتير قسمه</div><div class="qr" id="cashQr1"></div></div>
       <div class="qc"><b>👨‍🍳 شاشة الكنترول</b><div class="shop">يضغط "جاهز" ويرن عند الكومي</div><div class="qr" id="ctrlQr"></div></div>
-      <div class="qc"><b>📊 جوال المدير</b><div class="shop">متابعة حية للأقسام والتقييمات</div><div class="qr" id="mgrQr"></div></div></div>
+      <div class="qc"><b>👑 جوال المالك الثاني</b><div class="shop">نفس تطبيق المالك على جوال ثاني</div><div class="qr" id="mgrQr"></div></div></div>
     </div>
   </section>
 
@@ -539,9 +540,10 @@ else{
   const APP=window.__APP||'owner',RK='jr_role_'+APP,go=a=>history.replaceState(null,'',location.pathname+'?app='+a);
   if(P.get('st')&&P.get('staff')){ls.set('jr_role_waiter',{topic:cl(P.get('st')),name:P.get('staff').slice(0,30),kind:'staff'});go('waiter')}
   if(P.get('ct')){ls.set('jr_role_control',{topic:cl(P.get('ct')),name:'الكنترول',kind:'control'});go('control')}
-  if(P.get('mg')){ls.set('jr_role_manager',{topic:cl(P.get('mg')),name:'المدير',kind:'manager'});go('manager')}
+  if(P.get('mg')){ls.set('jr_settings',{...ls.get('jr_settings',{}),topic:cl(P.get('mg'))});go('owner')}
+  {const om=ls.get('jr_role_manager',null);if(om&&om.topic&&!ls.get('jr_settings',null))ls.set('jr_settings',{topic:om.topic});if(om)ls.set('jr_role_manager',null)}
   if(P.get('ca')){ls.set('jr_role_cashier',{topic:cl(P.get('ca')),name:'الكاشير',kind:'cashier',sec:P.get('sec')==null?0:+P.get('sec')||0});go('cashier')}
-  if(P.get('link'))go('owner');
+  if(P.get('link')){ls.set('jr_settings',{...ls.get('jr_settings',{}),topic:cl(P.get('link'))});go('owner')}
   {const old=ls.get('jr_role',null);if(old&&old.topic){const k={staff:'waiter',control:'control',manager:'manager',cashier:'cashier'}[old.kind||'staff'];if(!ls.get('jr_role_'+k,null))ls.set('jr_role_'+k,old);ls.set('jr_role',null);ls.set('jr_default_app',k)}}
   if(APP==='owner'&&!P.get('app')&&!P.get('link')){const k=ls.get('jr_default_app',null);if(k&&ls.get('jr_role_'+k,null)){location.replace(location.pathname+'?app='+k);throw 0}}
   const role=APP==='owner'?null:ls.get(RK,null),rk=role&&role.topic?(role.kind||'staff'):APP==='owner'?'admin':'none';
@@ -633,7 +635,7 @@ else{
 
   // ---- تبويبات وصوت
   $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
-    $$('section[id^=t-]').forEach(s=>s.classList.toggle('hide',s.id!=='t-'+b.dataset.t));if(b.dataset.t==='report')renderReport();if(b.dataset.t==='staff'){renderSup();renderAwards()}};
+    $$('section[id^=t-]').forEach(s=>s.classList.toggle('hide',s.id!=='t-'+b.dataset.t));if(b.dataset.t==='report')renderReport();if(b.dataset.t==='mgr'){renderMgr();renderMgrFraud();renderSup()}if(b.dataset.t==='staff'){renderSup();renderAwards()}};
   $('#soundBtn').onclick=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();soundOn=!soundOn}catch(e){}
     const b=$('#soundBtn');b.classList.toggle('on',soundOn);b.textContent=T(soundOn?'soundOn':'soundOff');if(soundOn)ding()};
   const cashDelay=()=>Math.max(0,+S.cashDelay||0)*1000;
@@ -776,7 +778,7 @@ else{
     return{R,O,RT,lead,rs,resp:avgA(R.filter(r=>r.seenAt).map(r=>r.seenAt-r.ts)),prep:avgA(O.filter(r=>r.readyAt).map(r=>r.readyAt-r.created)),
       del:avgA(O.filter(r=>r.doneAt&&r.readyAt).map(r=>r.doneAt-r.readyAt)),rate:RT.length?avgA(RT.map(r=>(r.rate.svc+r.rate.spd+r.rate.stf)/3)):null,
       cmp:R.filter(r=>r.kind==='complaint').length,late:R.filter(isLate).length}}
-  function renderMgr(){if(!isMgr)return;const d=dayStats(),lim=(+S.prepAlert||15)*60000;
+  function renderMgr(){if(!isMgr&&!isAdmin)return;const d=dayStats(),lim=(+S.prepAlert||15)*60000;
     const prep=reqs.filter(r=>r.kind==='ord'&&r.status==='prep'&&!r.cancelled).sort((a,b)=>a.created-b.created);
     $('#mKpis').innerHTML=[['طلبات اليوم',d.R.length],['تنتظر الحين',reqs.filter(r=>r.status==='new'&&!r.hidden&&!r.cancelled).length],['تتجهّز الحين',prep.length],['أبطأ فاتورة الحين',prep[0]?'#'+prep[0].inv+' · '+dur(Date.now()-prep[0].created):'—'],
       ['متوسط الاستلام',dur(d.resp)],['متوسط التجهيز',dur(d.prep)],['التقييم العام',d.rate?d.rate.toFixed(1)+' ⭐':'—'],['الشكاوى',d.cmp]].map(([a,b])=>`<div class="kpi"><b>${esc(b)}</b><span>${a}</span></div>`).join('');
@@ -829,12 +831,18 @@ else{
       ${cm.length>=3?`<h3>${T('comments')}</h3>${cm.slice().sort(()=>Math.random()-.5).slice(0,3).map(x=>`<div class="note mute">“${esc(x)}”</div>`).join('')}`:''}
       ${myAw.length?`<h3>${T('myAwards')}</h3>${myAw.map(a=>`<div>${T(a.period==='month'?'wMonth':'wWeek')} — ${esc(new Date(a.t).toLocaleDateString('ar-SA'))}</div>`).join('')}`:''}
       <p class="mute" style="font-size:13px;margin-bottom:0">${T('perfNote')}</p>`}
-  function renderMgrFraud(){if(!isMgr)return;const d0=new Date(new Date().setHours(0,0,0,0)).getTime(),fl=fraudFlags(todayReqs(),d0,Infinity);$('#mFraud').classList.toggle('hide',!fl.length);$('#mFraud').innerHTML=fl.length?'<h2>⚠️ تنبيهات تحايل محتملة</h2>'+fl.map(x=>`<div class="line">${esc(x)}</div>`).join(''):''}
+  function renderMgrFraud(){if(!isMgr&&!isAdmin)return;const d0=new Date(new Date().setHours(0,0,0,0)).getTime(),fl=fraudFlags(todayReqs(),d0,Infinity);$('#mFraud').classList.toggle('hide',!fl.length);$('#mFraud').innerHTML=fl.length?'<h2>⚠️ تنبيهات تحايل محتملة</h2>'+fl.map(x=>`<div class="line">${esc(x)}</div>`).join(''):''}
   setInterval(()=>{renderSup();renderAwards();renderPerf();renderMgrFraud()},30000);
+
+  // ---- نسخ وإرسال روابط الأجهزة
+  function addShare(){const L=[['cashQr0',`${S.url}?ca=${encodeURIComponent(topic)}&sec=0`,'تطبيق الكاشير — '+secName(0)],['cashQr1',`${S.url}?ca=${encodeURIComponent(topic)}&sec=1`,'تطبيق الكاشير — '+secName(1)],['ctrlQr',`${S.url}?ct=${encodeURIComponent(topic)}`,'تطبيق الكنترول'],['mgrQr',`${S.url}?link=${encodeURIComponent(topic)}`,'تطبيق المالك']];
+    L.forEach(([id,u,t])=>{const box=document.getElementById(id);if(!box)return;let r=box.nextElementSibling;if(!r||!r.classList.contains('shr')){r=document.createElement('div');r.className='row shr';r.style.justifyContent='center';box.after(r)}
+      r.innerHTML=`<button class="x" data-copy="${esc(u)}">📋 نسخ الرابط</button><a class="x" style="display:inline-flex;align-items:center;padding:2px 10px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;font-weight:700;font-size:13px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t+':\n'+u)}">واتساب</a>`})}
+  document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='✓ تم النسخ'}catch(x){prompt('انسخ الرابط:',b.dataset.copy)}setTimeout(()=>b.textContent='📋 نسخ الرابط',2000)});
 
   // ---- التثبيت على الجوال + إبقاء الشاشة شغالة
   {const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-   const NM={owner:'المالك',cashier:'الكاشير',waiter:'الكومي',control:'الكنترول',manager:'المدير'}[APP];let dp=null;
+   const NM={owner:'المالك',cashier:'الكاشير',waiter:'الكومي',control:'الكنترول'}[APP];let dp=null;
    const show=()=>{if(standalone||ls.get('jr_instx_'+APP,false))return;$('#instTitle').textContent=`📲 ثبّت تطبيق "${NM}" على جوالك`;$('#installBox').classList.remove('hide')};
    addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;show()});
    if(ios&&!standalone){show();$('#instHint').innerHTML='في سفاري: اضغط زر المشاركة <b>⬆️</b> تحت، ثم <b>"إضافة إلى الشاشة الرئيسية"</b>.';$('#instBtn').classList.add('hide')}
@@ -862,10 +870,10 @@ else{
 
   // ---- الموظفين
   function renderStaff(){const el=$('#staffCards');
-    el.innerHTML=S.staff.length?S.staff.map((s,i)=>`<div class="qc"><b>${esc(s.name)}</b><div class="shop">${isOn(s.name)?'🟢 حاضر':'⚪ غير متواجد'} · ${esc(s.sec===''||s.sec==null?'كل الأقسام':secName(+s.sec))} · ${pointsOf(s.name,todayReqs()).pts} نقطة</div><div class="qr" id="sq${i}"></div><div class="mute" style="font-size:13px">يصوّره الموظف بجواله</div>
+    el.innerHTML=S.staff.length?S.staff.map((s,i)=>`<div class="qc"><b>${esc(s.name)}</b><div class="shop">${isOn(s.name)?'🟢 حاضر':'⚪ غير متواجد'} · ${esc(s.sec===''||s.sec==null?'كل الأقسام':secName(+s.sec))} · ${pointsOf(s.name,todayReqs()).pts} نقطة</div><div class="qr" id="sq${i}"></div><div class="mute" style="font-size:13px">يصوّره الموظف بجواله</div><div class="row" style="justify-content:center"><button class="x" data-copy="${esc(`${S.url}?st=${encodeURIComponent(topic)}&staff=${encodeURIComponent(s.name)}`)}">📋 نسخ الرابط</button><a class="x" style="display:inline-flex;align-items:center;padding:2px 10px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;font-weight:700;font-size:13px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('تطبيق الكومي — '+s.name+':\n'+`${S.url}?st=${encodeURIComponent(topic)}&staff=${encodeURIComponent(s.name)}`)}">واتساب</a></div>
       <div class="row" style="justify-content:center"><button class="x" data-so="${i}">${isOn(s.name)?'سجّل انصرافه':'سجّل حضوره'}</button><button class="x" data-sd="${i}">حذف</button></div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">ما أضفت موظفين بعد.</div>';
     S.staff.forEach((s,i)=>qr(document.getElementById('sq'+i),`${S.url}?st=${encodeURIComponent(topic)}&staff=${encodeURIComponent(s.name)}`,160));
-    [0,1].forEach(i=>{qr($('#cashQr'+i),`${S.url}?ca=${encodeURIComponent(topic)}&sec=${i}`,160);$('#cq'+i+'l').textContent='🧾 كاشير '+secName(i)});qr($('#ctrlQr'),`${S.url}?ct=${encodeURIComponent(topic)}`,160);qr($('#mgrQr'),`${S.url}?mg=${encodeURIComponent(topic)}`,160)}
+    [0,1].forEach(i=>{qr($('#cashQr'+i),`${S.url}?ca=${encodeURIComponent(topic)}&sec=${i}`,160);$('#cq'+i+'l').textContent='🧾 كاشير '+secName(i)});qr($('#ctrlQr'),`${S.url}?ct=${encodeURIComponent(topic)}`,160);qr($('#mgrQr'),`${S.url}?link=${encodeURIComponent(topic)}`,160);addShare()}
   $('#sfAdd').onclick=()=>{const n=$('#sfName').value.trim().slice(0,30);if(!n||S.staff.some(s=>s.name===n))return;S.staff.push({name:n,sec:$('#sfSec').value});saveS();renderStaff();renderPres();$('#sfName').value=''};
   $('#staffCards').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.sd!=null){if(b.dataset.sure){S.staff.splice(+b.dataset.sd,1);saveS();renderStaff();renderPres()}else{b.dataset.sure=1;b.textContent='متأكد؟'}}
