@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>جرس الطاولات</title>
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+// كل دور له تطبيق خاص: أيقونة واسم ومانيفست
+(function(){var q=new URLSearchParams(location.search),a=q.get('app')||(q.get('st')?'waiter':q.get('ca')?'cashier':q.get('ct')?'control':q.get('mg')?'manager':(q.get('t')?'':'owner'));
+ var N={owner:['المالك','#7a1f2b'],cashier:['الكاشير','#2f6b46'],waiter:['الكومي','#c9772a'],control:['الكنترول','#1f4e8c'],manager:['المدير','#4b2a6b']};if(!N[a])return;window.__APP=a;
+ document.write('<link rel="manifest" href="manifest-'+a+'.json"><link rel="apple-touch-icon" href="icons/'+a+'-180.png"><link rel="icon" href="icons/'+a+'-192.png"><meta name="apple-mobile-web-app-title" content="'+N[a][0]+'"><meta name="theme-color" content="'+N[a][1]+'">')})();
+if('serviceWorker'in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -109,7 +117,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
 
 <!-- ================= لوحة التحكم ================= -->
 <div id="admin" class="hide">
-<header><div class="top"><div class="brand"><img id="aLogo" class="hide" alt=""><div><h1 id="aTitle">🛎️ جرس الطاولات</h1><span id="aRole" style="color:#f1d9d9;font-size:14px">لوحة الكاشير</span></div></div>
+<header><div class="top"><div class="brand"><img id="aLogo" class="hide" alt=""><div><h1 id="aTitle">🛎️ جرس الطاولات</h1><span id="aRole" style="color:#f1d9d9;font-size:14px">لوحة المالك</span></div></div>
 <div class="row"><button class="sound" id="soundBtn">🔕 تفعيل صوت الجرس</button><span class="badge" id="conn">جاري الاتصال…</span><select id="langSel" class="hide" aria-label="Language" style="width:auto;min-height:34px;padding:2px 8px;font-size:14px"><option value="ar">عربي</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="ur">اردو</option><option value="bn">বাংলা</option></select><button id="resetRole" class="hide" style="min-height:34px;font-size:13px;padding:2px 10px;color:var(--ink)">تغيير الجهاز</button></div></div></header>
 <nav class="tabs" role="tablist" id="tabs">
   <button data-t="reqs" aria-selected="true">الطلبات</button>
@@ -119,6 +127,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
   <button data-t="set" class="adm">الإعدادات</button>
 </nav>
 <div class="wrap">
+  <div class="panel hide noprint" id="installBox" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-color:var(--brass)">
+    <div><b id="instTitle">📲 ثبّت التطبيق على جوالك</b><div class="mute" id="instHint" style="font-size:14px">يطلع على الشاشة الرئيسية ويفتح على شاشتك مباشرة.</div></div>
+    <div class="row"><button class="pri" id="instBtn">تثبيت</button><button id="instX" aria-label="إخفاء">✕</button></div></div>
   <div id="fileWarn" class="warn hide noprint">⚠️ الملف مفتوح من جهازك وليس من موقع، فالباركود لن يعمل مع الزبائن حتى ترفعه على رابط.</div>
 
   <section id="t-mgr" class="hide" aria-live="polite">
@@ -202,7 +213,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
     </div>
     <div class="panel">
       <h2>أجهزة الكاشير والكنترول</h2>
-      <p class="mute" style="margin:0">صوّر الباركود من الجهاز المخصص له مرة وحدة، ويتحول لشاشة الكاشير أو شاشة الكنترول.</p>
+      <p class="mute" style="margin:0">صوّر الباركود بكاميرا الجهاز المخصص له مرة وحدة، وبعدها يضغط <b>"ثبّت التطبيق"</b> ويطلع على شاشته الرئيسية بأيقونة خاصة. نفس الشي لباركود كل كومي.</p>
       <div class="cards"><div class="qc"><b id="cq0l">🧾 كاشير القسم الأول</b><div class="shop">يرسل فواتير قسمه</div><div class="qr" id="cashQr0"></div></div>
       <div class="qc"><b id="cq1l">🧾 كاشير القسم الثاني</b><div class="shop">يرسل فواتير قسمه</div><div class="qr" id="cashQr1"></div></div>
       <div class="qc"><b>👨‍🍳 شاشة الكنترول</b><div class="shop">يضغط "جاهز" ويرن عند الكومي</div><div class="qr" id="ctrlQr"></div></div>
@@ -524,11 +535,17 @@ else{
   $('#admin').classList.remove('hide');
   if(P.get('link')){ls.set('jr_settings',{...ls.get('jr_settings',{}),topic:P.get('link').replace(/[^\w-]/g,'')});ls.set('jr_role',null);history.replaceState(null,'',location.pathname)}
   const cl=v=>String(v).replace(/[^\w-]/g,'');
-  if(P.get('st')&&P.get('staff')){ls.set('jr_role',{topic:cl(P.get('st')),name:P.get('staff').slice(0,30),kind:'staff'});history.replaceState(null,'',location.pathname)}
-  if(P.get('ct')){ls.set('jr_role',{topic:cl(P.get('ct')),name:'الكنترول',kind:'control'});history.replaceState(null,'',location.pathname)}
-  if(P.get('mg')){ls.set('jr_role',{topic:cl(P.get('mg')),name:'المدير',kind:'manager'});history.replaceState(null,'',location.pathname)}
-  if(P.get('ca')){ls.set('jr_role',{topic:cl(P.get('ca')),name:'الكاشير',kind:'cashier',sec:P.get('sec')==null?0:+P.get('sec')||0});history.replaceState(null,'',location.pathname)}
-  const role=ls.get('jr_role',null),rk=role&&role.topic?(role.kind||'staff'):'admin';
+  // كل تطبيق يحفظ دوره لحاله، عشان المالك يقدر يثبّت أكثر من تطبيق على نفس الجوال
+  const APP=window.__APP||'owner',RK='jr_role_'+APP,go=a=>history.replaceState(null,'',location.pathname+'?app='+a);
+  if(P.get('st')&&P.get('staff')){ls.set('jr_role_waiter',{topic:cl(P.get('st')),name:P.get('staff').slice(0,30),kind:'staff'});go('waiter')}
+  if(P.get('ct')){ls.set('jr_role_control',{topic:cl(P.get('ct')),name:'الكنترول',kind:'control'});go('control')}
+  if(P.get('mg')){ls.set('jr_role_manager',{topic:cl(P.get('mg')),name:'المدير',kind:'manager'});go('manager')}
+  if(P.get('ca')){ls.set('jr_role_cashier',{topic:cl(P.get('ca')),name:'الكاشير',kind:'cashier',sec:P.get('sec')==null?0:+P.get('sec')||0});go('cashier')}
+  if(P.get('link'))go('owner');
+  {const old=ls.get('jr_role',null);if(old&&old.topic){const k={staff:'waiter',control:'control',manager:'manager',cashier:'cashier'}[old.kind||'staff'];if(!ls.get('jr_role_'+k,null))ls.set('jr_role_'+k,old);ls.set('jr_role',null);ls.set('jr_default_app',k)}}
+  if(APP==='owner'&&!P.get('app')&&!P.get('link')){const k=ls.get('jr_default_app',null);if(k&&ls.get('jr_role_'+k,null)){location.replace(location.pathname+'?app='+k);throw 0}}
+  const role=APP==='owner'?null:ls.get(RK,null),rk=role&&role.topic?(role.kind||'staff'):APP==='owner'?'admin':'none';
+  if(rk==='none'){document.body.innerHTML=`<div class="g"><h1 style="color:var(--wine)">🛎️ جرس الطاولات</h1><p style="font-size:18px">هذا الجهاز لسا ما انربط.</p><p>اطلب من المالك يفتح تبويب <b>"الموظفين والحضور"</b>، وصوّر الباركود الخاص فيك بكاميرا الجوال.</p></div>`;throw 0}
   const isStaff=rk==='staff',isControl=rk==='control',isMgr=rk==='manager',isCashier=rk==='cashier',isAdmin=rk==='admin',canCash=isAdmin||isCashier;
   const me=isStaff?role.name:isControl?'الكنترول':isMgr?'المدير':'الكاشير';
   const S=Object.assign({name:'',color:'#7a1f2b',logo:'',url:'',topic:'jaras-'+rid(18),hoursOn:false,from:'08:00',to:'02:00',pin:false,esc:2,cashRing:true,cashDelay:60,quietOn:false,qFrom:'13:00',qTo:'16:00',qSec:'all',peak:4,repAt:'23:30',prepAlert:15,checkMin:5,review:'',sections:[{name:'القسم الأول',rooms:''},{name:'القسم الثاني',rooms:''}],ptVal:1,penalty:5,latePen:1,staff:[]},ls.get('jr_settings',{}));
@@ -563,7 +580,7 @@ else{
   if(isControl){$('#tabs').classList.add('hide');$('#t-reqs').classList.add('hide');$('#t-ctrl').classList.remove('hide')}
   if(isMgr){$('#tabs').classList.add('hide');$('#t-reqs').classList.add('hide');$('#t-mgr').classList.remove('hide')}
   if(isAdmin){applyBrand(S);if(S.name)$('#aTitle').textContent=S.name}
-  $('#resetRole').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){ls.set('jr_role',null);location.reload()}else{b.dataset.sure=1;b.textContent='متأكد؟ يرجع لوحة المالك'}};
+  $('#resetRole').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){ls.set(RK,null);location.reload()}else{b.dataset.sure=1;b.textContent='متأكد؟ يرجع لوحة المالك'}};
   loadCfg(topic).then(c=>{if(c&&!isAdmin){applyBrand(c);if(c.name)$('#aTitle').textContent=c.name;S.staff=c.staff||[];S.rooms=c.rooms||[];['penalty','latePen','cashDelay','cashRing','esc','sections','prepAlert','checkMin','peak','repAt','ptVal','quietOn','qFrom','qTo','qSec'].forEach(k=>{if(c[k]!=null)S[k]=c[k]});fillRooms();renderReqs();renderDuty();renderPres()}});
 
   // ---- تسجيل الحضور (جوال الموظف)
@@ -814,6 +831,19 @@ else{
       <p class="mute" style="font-size:13px;margin-bottom:0">${T('perfNote')}</p>`}
   function renderMgrFraud(){if(!isMgr)return;const d0=new Date(new Date().setHours(0,0,0,0)).getTime(),fl=fraudFlags(todayReqs(),d0,Infinity);$('#mFraud').classList.toggle('hide',!fl.length);$('#mFraud').innerHTML=fl.length?'<h2>⚠️ تنبيهات تحايل محتملة</h2>'+fl.map(x=>`<div class="line">${esc(x)}</div>`).join(''):''}
   setInterval(()=>{renderSup();renderAwards();renderPerf();renderMgrFraud()},30000);
+
+  // ---- التثبيت على الجوال + إبقاء الشاشة شغالة
+  {const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+   const NM={owner:'المالك',cashier:'الكاشير',waiter:'الكومي',control:'الكنترول',manager:'المدير'}[APP];let dp=null;
+   const show=()=>{if(standalone||ls.get('jr_instx_'+APP,false))return;$('#instTitle').textContent=`📲 ثبّت تطبيق "${NM}" على جوالك`;$('#installBox').classList.remove('hide')};
+   addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;show()});
+   if(ios&&!standalone){show();$('#instHint').innerHTML='في سفاري: اضغط زر المشاركة <b>⬆️</b> تحت، ثم <b>"إضافة إلى الشاشة الرئيسية"</b>.';$('#instBtn').classList.add('hide')}
+   $('#instBtn').onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice;if(r.outcome==='accepted')$('#installBox').classList.add('hide');dp=null}else $('#instHint').textContent='من قائمة المتصفح ⋮ اختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".'};
+   $('#instX').onclick=()=>{ls.set('jr_instx_'+APP,true);$('#installBox').classList.add('hide')};
+   addEventListener('appinstalled',()=>$('#installBox').classList.add('hide'));
+   // الشاشة تبقى شغالة عشان الجرس يوصل
+   let wl=null;const keep=async()=>{if(isAdmin&&!isCashier)return;try{if('wakeLock'in navigator&&document.visibilityState==='visible')wl=await navigator.wakeLock.request('screen')}catch(e){}};
+   keep();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keep()});document.addEventListener('click',()=>{if(!wl||wl.released)keep()},{passive:true})}
 
   // ---- الغرف
   let rooms=ls.get('jr_rooms',[]);
