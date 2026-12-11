@@ -108,7 +108,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
 <!-- ================= لوحة التحكم ================= -->
 <div id="admin" class="hide">
 <header><div class="top"><div class="brand"><img id="aLogo" class="hide" alt=""><div><h1 id="aTitle">🛎️ جرس الطاولات</h1><span id="aRole" style="color:#f1d9d9;font-size:14px">لوحة الكاشير</span></div></div>
-<div class="row"><button class="sound" id="soundBtn">🔕 تفعيل صوت الجرس</button><span class="badge" id="conn">جاري الاتصال…</span><button id="resetRole" class="hide" style="min-height:34px;font-size:13px;padding:2px 10px;color:var(--ink)">تغيير الجهاز</button></div></div></header>
+<div class="row"><button class="sound" id="soundBtn">🔕 تفعيل صوت الجرس</button><span class="badge" id="conn">جاري الاتصال…</span><select id="langSel" class="hide" aria-label="Language" style="width:auto;min-height:34px;padding:2px 8px;font-size:14px"><option value="ar">عربي</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="ur">اردو</option><option value="bn">বাংলা</option></select><button id="resetRole" class="hide" style="min-height:34px;font-size:13px;padding:2px 10px;color:var(--ink)">تغيير الجهاز</button></div></div></header>
 <nav class="tabs" role="tablist" id="tabs">
   <button data-t="reqs" aria-selected="true">الطلبات</button>
   <button data-t="rooms" class="adm">الغرف والباركود</button>
@@ -133,9 +133,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
   </section>
 
   <section id="t-ctrl" class="hide" aria-live="polite">
-    <p class="mute" style="margin:0 0 10px">إذا جهز الطلب اضغط "جاهز"، ويرن بس عند كومي نفس القسم اللي أرسل منه الكاشير.</p>
+    <p class="mute" style="margin:0 0 10px" id="ctrlHint">إذا جهز الطلب اضغط "جاهز"، ويرن بس عند كومي نفس القسم اللي أرسل منه الكاشير.</p>
     <div class="ccols" id="ctrlCols"></div>
-    <div class="panel"><h2>✅ تم التسليم مؤخراً</h2><div id="ctrlDone"></div></div>
+    <div class="panel"><h2 id="ctrlDoneH">✅ تم التسليم مؤخراً</h2><div id="ctrlDone"></div></div>
   </section>
 
   <section id="t-reqs" aria-live="polite">
@@ -147,7 +147,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
     <div class="panel hide" id="myPerf"></div>
     <div class="panel alertP hide" id="peakPanel"></div>
     <div class="panel alertP hide" id="lowPanel"><h2>⚠️ عملاء يحتاجون تدخل الحين</h2><p class="mute" style="margin:0">قيّموا 3 نجوم أو أقل. روح لهم قبل لا يطلعون، وصلّح الموقف.</p><div id="lowList"></div></div>
-    <div class="panel alertP hide" id="checkPanel"><h2>💬 اسأل عن رضا العميل</h2><div id="checkList"></div></div>
+    <div class="panel alertP hide" id="checkPanel"><h2 id="checkH">💬 اسأل عن رضا العميل</h2><div id="checkList"></div></div>
     <div class="panel duty hide" id="dutyBox">
       <div><span class="mute" id="dutyLbl"></span><br><b class="st" id="dutySt"></b></div>
       <div class="row"><button id="busyBtn">🙋 مشغول مع عميل</button><button class="pri" id="dutyBtn"></button></div>
@@ -155,8 +155,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
     <div class="panel hide" id="presPanel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">المتواجدين الآن</h2><span class="mute" style="font-size:14px">الجرس يرن بس عند اللي مسجّل حضور</span></div><div class="chips" id="presChips" style="margin-top:10px"></div></div>
     <div class="panel" id="pinPanel" style="display:none"><div class="row" style="justify-content:space-between"><div><h2>رمز اليوم</h2><span class="mute">قله للزبون أو اعرضه على شاشة. يتغيّر كل يوم تلقائياً.</span></div><div class="pinBig" id="pinToday"></div></div></div>
     <div class="panel">
-      <div class="row" style="justify-content:space-between"><div><h2>الطلبات</h2><span class="mute" id="count">لا طلبات</span></div>
-      <div class="row"><button data-f="open" aria-pressed="true">المفتوحة</button><button data-f="all" aria-pressed="false">الكل</button><button id="clearDone">مسح المنتهية</button></div></div>
+      <div class="row" style="justify-content:space-between"><div><h2 data-i="reqsH">الطلبات</h2><span class="mute" id="count">لا طلبات</span></div>
+      <div class="row"><button data-f="open" aria-pressed="true" data-i="open">المفتوحة</button><button data-f="all" aria-pressed="false" data-i="all">الكل</button><button id="clearDone" data-i="clear">مسح المنتهية</button></div></div>
       <div id="reqs"></div>
     </div>
   </section>
@@ -348,8 +348,8 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const rid=n=>{const a='abcdefghijkmnpqrstuvwxyz23456789';let s='';crypto.getRandomValues(new Uint8Array(n)).forEach(x=>s+=a[x%a.length]);return s};
 const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ago=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?'الآن':m<60?`قبل ${m} د`:`قبل ${Math.floor(m/60)} س`};
-const dur=ms=>ms==null||isNaN(ms)?'—':ms<60000?Math.max(0,Math.round(ms/1000))+' ث':ms<3600e3?(ms/60000).toFixed(1)+' د':(ms/3600e3).toFixed(1)+' س';
-const clock=t=>new Date(t).toLocaleTimeString('ar-SA',{hour:'numeric',minute:'2-digit'});
+const dur=ms=>{const ar=typeof LANG==='undefined'||LANG==='ar'||LANG==='ur';return ms==null||isNaN(ms)?'—':ms<60000?Math.max(0,Math.round(ms/1000))+(ar?' ث':' s'):ms<3600e3?(ms/60000).toFixed(1)+(ar?' د':' min'):(ms/3600e3).toFixed(1)+(ar?' س':' h')};
+const clock=t=>new Date(t).toLocaleTimeString(typeof LANG==='undefined'||LANG==='ar'?'ar-SA':'en-GB',{hour:'numeric',minute:'2-digit'});
 const dt=t=>new Date(t).toLocaleString('ar-SA',{weekday:'short',hour:'numeric',minute:'2-digit'});
 const pub=(topic,obj,headers)=>fetch(NTFY+encodeURIComponent(topic)+(headers?'?'+Object.entries(headers).map(([k,v])=>k.toLowerCase()+'='+encodeURIComponent(v)).join('&'):''),{method:'POST',body:typeof obj==='string'?obj:JSON.stringify(obj)}).then(r=>{if(!r.ok)throw new Error(r.status)});
 // كل رسالة تمر مع وقت السيرفر (ms) عشان مدة الاستلام تكون دقيقة مهما اختلفت ساعة الأجهزة
@@ -377,8 +377,63 @@ let ac=null,soundOn=false;
 const tone=(f,type,g,t0,d,f2)=>{const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.linearRampToValueAtTime(f2,t0+d);v.gain.setValueAtTime(g,t0);v.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(v).connect(ac.destination);o.start(t0);o.stop(t0+d+.05)};
 const ding=()=>{if(!ac)return;const t=ac.currentTime;[[1320,.5],[1980,.25],[2640,.12]].forEach(([f,g])=>tone(f,'sine',g,t,1.6))};
 const siren=()=>{if(!ac)return;const t=ac.currentTime;for(let i=0;i<3;i++){tone(700,'sawtooth',.18,t+i*.6,.3,1200);tone(1200,'sawtooth',.18,t+i*.6+.3,.3,700)}};
+// ===== لغات الموظفين: عربي، English، हिन्दी، اردو، বাংলা =====
+let LANG='ar';
+const D={
+ open:['المفتوحة','Open','खुले','کھلے','খোলা'],all:['الكل','All','सभी','سب','সব'],clear:['مسح المنتهية','Clear done','पूरे हटाएं','مکمل ہٹائیں','সম্পন্ন মুছুন'],reqsH:['الطلبات','Requests','रिक्वेस्ट','درخواستیں','অনুরোধ'],
+ soundOff:['🔕 تفعيل صوت الجرس','🔕 Turn on bell','🔕 घंटी चालू करें','🔕 گھنٹی چالو کریں','🔕 বেল চালু করুন'],soundOn:['🔔 الجرس مفعّل','🔔 Bell is on','🔔 घंटी चालू है','🔔 گھنٹی چالو ہے','🔔 বেল চালু আছে'],
+ accept:['استلمت','Accept','मैं ले रहा हूँ','میں لے رہا ہوں','আমি নিচ্ছি'],done:['تم','Done','हो गया','ہو گیا','সম্পন্ন'],delivered:['تم التسليم','Delivered','पहुँचा दिया','پہنچا دیا','পৌঁছে দিয়েছি'],
+ busy:['🙋 مشغول مع عميل','🙋 Busy with customer','🙋 ग्राहक के साथ व्यस्त','🙋 گاہک کے ساتھ مصروف','🙋 গ্রাহকের সাথে ব্যস্ত'],free:['✅ فضيت — رجّع الجرس','✅ I am free — bell on','✅ मैं फ्री हूँ — घंटी चालू','✅ میں فارغ ہوں — گھنٹی چالو','✅ আমি ফ্রি — বেল চালু'],
+ checkin:['تسجيل حضور','Check in','हाज़िरी लगाएं','حاضری لگائیں','হাজিরা দিন'],checkout:['تسجيل انصراف','End duty','ड्यूटी खत्म करें','ڈیوٹی ختم کریں','ডিউটি শেষ করুন'],
+ onDuty:['✅ حاضر من {t} — الجرس يوصلك','✅ On duty since {t} — you get the bell','✅ {t} से ड्यूटी पर — घंटी आपको आएगी','✅ {t} سے ڈیوٹی پر — گھنٹی آپ کو آئے گی','✅ {t} থেকে ডিউটিতে — বেল আপনার কাছে আসবে'],
+ offDuty:['⛔ غير مسجّل حضور — ما راح يرن عندك','⛔ Not checked in — no bell for you','⛔ हाज़िरी नहीं लगी — घंटी नहीं आएगी','⛔ حاضری نہیں لگی — گھنٹی نہیں آئے گی','⛔ হাজিরা দেওয়া হয়নি — বেল আসবে না'],
+ busyMsg:['🙋 مشغول مع عميل — الجرس موقف عنك (يرجع تلقائياً بعد 15 دقيقة)','🙋 Busy — bell paused (back on by itself in 15 min)','🙋 व्यस्त — घंटी रुकी है (15 मिनट में अपने आप चालू)','🙋 مصروف — گھنٹی رکی ہے (15 منٹ میں خود چالو)','🙋 ব্যস্ত — বেল বন্ধ (১৫ মিনিটে নিজে চালু হবে)'],
+ openTask:['🔕 عندك طلب ما خلّصته — اضغط "تم" عشان يرجع لك الجرس','🔕 You have an open task — press "Done" to get the bell again','🔕 आपका एक काम बाकी है — घंटी के लिए "हो गया" दबाएं','🔕 آپ کا ایک کام باقی ہے — گھنٹی کے لیے "ہو گیا" دبائیں','🔕 আপনার একটি কাজ বাকি — বেল পেতে "সম্পন্ন" চাপুন'],
+ pts:['{n} · نقاطك اليوم: {p} (استلمت {a})','{n} · Points today: {p} (accepted {a})','{n} · आज के पॉइंट: {p} ({a} लिए)','{n} · آج کے پوائنٹ: {p} ({a} لیے)','{n} · আজকের পয়েন্ট: {p} ({a}টি নিয়েছেন)'],
+ netErr:['تعذّر الاتصال، حاول مرة ثانية','No connection, try again','कनेक्शन नहीं, फिर कोशिश करें','کنکشن نہیں، دوبارہ کوشش کریں','সংযোগ নেই, আবার চেষ্টা করুন'],
+ waiting:['ينتظر من {d}','Waiting {d}','{d} से इंतज़ार','{d} سے انتظار','{d} ধরে অপেক্ষা'],takenBy:['استلمه {n} خلال {d}','Taken by {n} in {d}','{n} ने {d} में लिया','{n} نے {d} میں لیا','{n} {d}-এ নিয়েছেন'],
+ ringsTo:['يرن عند {n} متاحين','ringing {n} free','{n} फ्री को घंटी','{n} فارغ کو گھنٹی','{n} জন ফ্রি-কে বেল'],noFree:['لا يوجد كومي متاح (الكل مشغول أو غايب)','no free waiter','कोई फ्री वेटर नहीं','کوئی فارغ ویٹر نہیں','কোনো ফ্রি ওয়েটার নেই'],
+ invoice:['فاتورة','Bill','बिल','بل','বিল'],readyDeliver:['طلب جاهز للتوصيل','Order ready — deliver it','ऑर्डर तैयार — पहुँचाएं','آرڈر تیار — پہنچائیں','অর্ডার তৈরি — পৌঁছে দিন'],orderReady:['طلب جاهز','Order ready','ऑर्डर तैयार','آرڈر تیار','অর্ডার তৈরি'],newBill:['فاتورة جديدة','New bill','नया बिल','نیا بل','নতুন বিল'],
+ preparing:['قيد التجهيز','Preparing','बन रहा है','تیار ہو رہا ہے','তৈরি হচ্ছে'],readyBtn:['جاهز ✓','Ready ✓','तैयार ✓','تیار ✓','তৈরি ✓'],atCommis:['🛎️ جاهز — عند الكومي','🛎️ Ready — with waiters','🛎️ तैयार — वेटर के पास','🛎️ تیار — ویٹر کے پاس','🛎️ তৈরি — ওয়েটারের কাছে'],
+ recent:['✅ تم التسليم مؤخراً','✅ Recently delivered','✅ अभी पहुँचाए गए','✅ حال ہی میں پہنچائے گئے','✅ সম্প্রতি পৌঁছানো'],present:['الكومي الحاضر','On duty','ड्यूटी पर','ڈیوٹی پر','ডিউটিতে'],nobody:['لا أحد','Nobody','कोई नहीं','کوئی نہیں','কেউ নেই'],
+ prepFor:['يتجهّز من {d}','Preparing {d}','{d} से बन रहा है','{d} سے تیار ہو رہا ہے','{d} ধরে তৈরি হচ্ছে'],late:['⚠️ متأخر','⚠️ Late','⚠️ देर','⚠️ دیر','⚠️ দেরি'],nPrep:['{n} يتجهّز','{n} preparing','{n} बन रहे','{n} تیار ہو رہے','{n}টি তৈরি হচ্ছে'],
+ noPrep:['ما فيه طلبات تتجهّز.','No orders preparing.','कोई ऑर्डर नहीं बन रहा।','کوئی آرڈر تیار نہیں ہو رہا۔','কোনো অর্ডার তৈরি হচ্ছে না।'],nothing:['لا شيء.','Nothing.','कुछ नहीं।','کچھ نہیں۔','কিছু নেই।'],
+ ctrlHint:['إذا جهز الطلب اضغط "جاهز"، ويرن بس عند كومي نفس القسم اللي أرسل منه الكاشير.','When an order is ready press "Ready" — it rings only the waiters of that section.','ऑर्डर तैयार होने पर "तैयार" दबाएं — सिर्फ उसी सेक्शन के वेटर को घंटी जाएगी।','آرڈر تیار ہونے پر "تیار" دبائیں — صرف اسی سیکشن کے ویٹر کو گھنٹی جائے گی۔','অর্ডার তৈরি হলে "তৈরি" চাপুন — শুধু ওই সেকশনের ওয়েটারের কাছে বেল যাবে।'],
+ waitCommis:['ينتظر كومي من {d}','Waiting for waiter {d}','{d} से वेटर का इंतज़ार','{d} سے ویٹر کا انتظار','{d} ধরে ওয়েটারের অপেক্ষা'],withN:['مع {n} (استلمه خلال {d})','With {n} (taken in {d})','{n} के पास ({d} में लिया)','{n} کے پاس ({d} میں لیا)','{n}-এর কাছে ({d}-এ নিয়েছেন)'],
+ deliveredIn:['التجهيز {p} · {n} سلّمه خلال {d}','Prep {p} · {n} delivered in {d}','बनने में {p} · {n} ने {d} में पहुँचाया','تیاری {p} · {n} نے {d} میں پہنچایا','তৈরি {p} · {n} {d}-এ পৌঁছেছেন'],
+ checkH:['💬 اسأل عن رضا العميل','💬 Check on the customer','💬 ग्राहक से पूछें','💬 گاہک سے پوچھیں','💬 গ্রাহককে জিজ্ঞেস করুন'],
+ checkAsk:['مرّ على {r} واسأله: "كل شي تمام؟ تحتاج شي ثاني؟"','Go to {r} and ask: "كل شي تمام؟" (Is everything OK?)','{r} पर जाएं और पूछें: "كل شي تمام؟" (सब ठीक है?)','{r} پر جائیں اور پوچھیں: "كل شي تمام؟" (سب ٹھیک ہے؟)','{r}-এ যান এবং বলুন: "كل شي تمام؟" (সব ঠিক আছে?)'],
+ checkSay:['اسأل {r} عن رضاه','Check on {r}','{r} से पूछें','{r} سے پوچھیں','{r}-কে জিজ্ঞেস করুন'],asked:['تم السؤال ✓','Asked ✓','पूछ लिया ✓','پوچھ لیا ✓','জিজ্ঞেস করেছি ✓'],
+ noReqs:['لا توجد طلبات. أي زبون يصوّر الباركود يظهر هنا ويرن الجرس.','No requests right now.','अभी कोई रिक्वेस्ट नहीं।','ابھی کوئی درخواست نہیں۔','এখন কোনো অনুরোধ নেই।'],checkinFirst:['سجّل حضورك عشان توصلك الطلبات.','Check in to receive requests.','रिक्वेस्ट पाने के लिए हाज़िरी लगाएं।','درخواستیں پانے کے لیے حاضری لگائیں۔','অনুরোধ পেতে হাজিরা দিন।'],
+ openN:['{n} طلب مفتوح','{n} open','{n} खुले','{n} کھلے','{n}টি খোলা'],noOpen:['لا طلبات مفتوحة','No open requests','कोई खुली रिक्वेस्ट नहीं','کوئی کھلی درخواست نہیں','কোনো খোলা অনুরোধ নেই'],
+ returning:['عميل عائد · زيارة {v} — رحّب فيه باسمه','Returning guest · visit {v} — greet by name','पुराना ग्राहक · {v}वीं बार — नाम से स्वागत करें','پرانا گاہک · {v} ویں بار — نام سے خوش آمدید کہیں','পুরনো অতিথি · {v} বার — নাম ধরে স্বাগত জানান'],guest:['عميل','Guest','ग्राहक','گاہک','অতিথি'],
+ against:['الشكوى محسوبة على: {n} (−{p} نقاط)','Complaint counted on: {n} (−{p} points)','शिकायत इन पर गिनी गई: {n} (−{p} पॉइंट)','شکایت ان پر شمار ہوئی: {n} (−{p} پوائنٹ)','অভিযোগ গণনা হয়েছে: {n} (−{p} পয়েন্ট)'],
+ roleStaff:['جوال الكومي','Waiter phone','वेटर फोन','ویٹر فون','ওয়েটার ফোন'],roleCtrl:['شاشة الكنترول','Control screen','कंट्रोल स्क्रीन','کنٹرول اسکرین','কন্ট্রোল স্ক্রিন'],
+ myPerf:['📈 أدائي','📈 My performance','📈 मेरा प्रदर्शन','📈 میری کارکردگی','📈 আমার পারফরম্যান্স'],pToday:['نقاطي اليوم','My points today','आज के मेरे पॉइंट','آج کے میرے پوائنٹ','আজ আমার পয়েন্ট'],rank:['ترتيبي اليوم','My rank today','आज मेरी रैंक','آج میری رینک','আজ আমার র‍্যাঙ্ক'],of:['{a} من {b}','{a} of {b}','{b} में {a}','{b} میں سے {a}','{b}-এর মধ্যে {a}'],
+ avgAcc:['متوسط استلامي','My avg accept time','मेरा औसत लेने का समय','میرا اوسط لینے کا وقت','আমার গড় নেওয়ার সময়'],avgDel:['متوسط تسليمي','My avg delivery time','मेरा औसत पहुँचाने का समय','میرا اوسط پہنچانے کا وقت','আমার গড় পৌঁছানোর সময়'],
+ cust:['تقييم العملاء (أسبوع)','Customer rating (week)','ग्राहक रेटिंग (हफ्ता)','گاہک ریٹنگ (ہفتہ)','গ্রাহক রেটিং (সপ্তাহ)'],pol:['اللباقة (أسبوع)','Politeness (week)','व्यवहार (हफ्ता)','اخلاق (ہفتہ)','ভদ্রতা (সপ্তাহ)'],look:['المظهر (أسبوع)','Appearance (week)','पहनावा (हफ्ता)','حلیہ (ہفتہ)','চেহারা (সপ্তাহ)'],supR:['تقييم المشرف','Supervisor rating','सुपरवाइज़र रेटिंग','سپروائزر ریٹنگ','সুপারভাইজার রেটিং'],
+ comments:['💬 من تعليقات العملاء عنك','💬 What customers said about you','💬 ग्राहकों ने आपके बारे में कहा','💬 گاہکوں نے آپ کے بارے میں کہا','💬 গ্রাহকরা আপনার সম্পর্কে বলেছেন'],myAwards:['🏆 جوائزك','🏆 Your awards','🏆 आपके अवॉर्ड','🏆 آپ کے ایوارڈ','🏆 আপনার পুরস্কার'],
+ perfNote:['التقييمات تظهر لك كمتوسط بدون ذكر الطاولة. البيانات من اللي وصل جوالك وهو مفتوح.','Ratings are shown as averages without table numbers. Data is what reached your phone while open.','रेटिंग टेबल नंबर के बिना औसत में दिखती है।','ریٹنگ ٹیبل نمبر کے بغیر اوسط میں دکھائی جاتی ہے۔','রেটিং টেবিল নম্বর ছাড়া গড় হিসেবে দেখানো হয়।'],
+ wWeek:['كومي الأسبوع','Waiter of the Week','इस हफ्ते के बेस्ट वेटर','اس ہفتے کے بہترین ویٹر','সপ্তাহের সেরা ওয়েটার'],wMonth:['كومي الشهر','Waiter of the Month','इस महीने के बेस्ट वेटर','اس مہینے کے بہترین ویٹر','মাসের সেরা ওয়েটার'],
+ congrats:['🏆 مبروك يا {n}!','🏆 Congratulations {n}!','🏆 बधाई हो {n}!','🏆 مبارک ہو {n}!','🏆 অভিনন্দন {n}!'],youAre:['أنت {w} — شكراً على تميّزك 🌟','You are {w} — thank you for your great work 🌟','आप {w} हैं — शानदार काम के लिए धन्यवाद 🌟','آپ {w} ہیں — بہترین کام کا شکریہ 🌟','আপনি {w} — দারুণ কাজের জন্য ধন্যবাদ 🌟'],
+ K_scan:['زبون يطلب خدمة','Customer needs service','ग्राहक को सर्विस चाहिए','گاہک کو سروس چاہیے','গ্রাহকের সার্ভিস দরকার'],K_call:['نداء الموظف','Calling waiter','वेटर को बुला रहे हैं','ویٹر کو بلا رہے ہیں','ওয়েটারকে ডাকছে'],K_bill:['طلب الحساب','Bill please','बिल चाहिए','بل چاہیے','বিল চাই'],
+ K_water:['ماء / مناديل','Water / tissues','पानी / टिशू','پانی / ٹشو','পানি / টিস্যু'],K_order:['طلب آخر','Other request','दूसरी रिक्वेस्ट','دوسری درخواست','অন্য অনুরোধ'],K_complaint:['شكوى','Complaint','शिकायत','شکایت','অভিযোগ'],K_ord:['طلب جاهز','Order ready','ऑर्डर तैयार','آرڈر تیار','অর্ডার তৈরি']};
+const LI={ar:0,en:1,hi:2,ur:3,bn:4};
+const T=(k,v)=>{let x=(D[k]||[k])[LI[LANG]]||(D[k]||[k])[0];if(v)for(const q in v)x=x.split('{'+q+'}').join(v[q]);return x};
+const kindT=k=>D['K_'+k]?T('K_'+k):(KINDS[k]||k);
+const RW={'طاولة':['Table','टेबल','ٹیبل','টেবিল'],'غرفة':['Room','रूम','روم','রুম'],'جلسة':['Seat','सीट','سیٹ','সিট']};
+const trRoom=r=>{if(LANG==='ar')return r;const m=String(r).match(/^(\S+)\s+(.*)$/);return m&&RW[m[1]]?RW[m[1]][LI[LANG]-1]+' '+m[2]:r};
+const NW=[['الطلب تأخر',['Order late','ऑर्डर लेट','آرڈر لیٹ','অর্ডার দেরি']],['الأكل بارد',['Food cold','खाना ठंडा','کھانا ٹھنڈا','খাবার ঠান্ডা']],['الطلب غلط',['Wrong order','गलत ऑर्डर','غلط آرڈر','ভুল অর্ডার']],['النظافة',['Cleanliness','सफाई','صفائی','পরিচ্ছন্নতা']],['تعامل الموظف',['Staff behaviour','स्टाफ का व्यवहार','اسٹاف کا رویہ','কর্মীর আচরণ']],['الجودة أو الطعم',['Quality / taste','क्वालिटी / स्वाद','کوالٹی / ذائقہ','মান / স্বাদ']],['غير ذلك',['Other','अन्य','دیگر','অন্যান্য']],
+  ['الدفع:',['Payment:','भुगतान:','ادائیگی:','পেমেন্ট:']],['شبكة (مدى/بطاقة)',['Card','कार्ड','کارڈ','কার্ড']],['كاش',['Cash','कैश','کیش','ক্যাশ']]];
+const trNote=t=>{if(LANG==='ar'||!t)return t;let x=String(t);NW.forEach(([a,b])=>{x=x.split(a).join(b[LI[LANG]-1])});
+  return x.replace(/مطلوب بعد (\d+) دقائق، جهّز الفاتورة/,(m,n)=>[`wanted in ${n} min — bring the bill`,`${n} मिनट बाद चाहिए — बिल लाएं`,`${n} منٹ بعد چاہیے — بل لائیں`,`${n} মিনিট পরে চাই — বিল আনুন`][LI[LANG]-1])};
+const VL={ar:'ar-SA',en:'en-US',hi:'hi-IN',ur:'ur-PK',bn:'bn-IN'};
+function speakL(build,delay){if(!('speechSynthesis'in window))return;try{const vs=speechSynthesis.getVoices();let L=LANG;
+  if(vs.length&&!vs.some(v=>v.lang.toLowerCase().startsWith(L))&&L!=='ar')L=vs.some(v=>v.lang.toLowerCase().startsWith('en'))?'en':'ar';
+  const keep=LANG;LANG=L;const txt=L==='ar'||L==='ur'?build():build().split('،').join(',');LANG=keep;const u=new SpeechSynthesisUtterance(txt);u.lang=VL[L];const v=vs.find(x=>x.lang.toLowerCase().startsWith(L));if(v)u.voice=v;
+  speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),delay||0)}catch(e){}}
 function ring(r){if(!soundOn)return;if(r&&r.kind==='complaint')siren();else{ding();setTimeout(ding,350)}
-  if(r&&r.room&&'speechSynthesis'in window){try{const u=new SpeechSynthesisUtterance(r.kind==='ord'?`${r.status==='prep'?'فاتورة جديدة':'طلب جاهز'}، فاتورة ${r.inv}، ${r.room}`:`${r.room}، ${r.cname?r.cname+'، ':''}${KINDS[r.kind]||'طلب'}`);u.lang='ar-SA';speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),r.kind==='complaint'?1900:900)}catch(e){}}}
+  if(r&&r.room)speakL(()=>r.kind==='ord'?`${T(r.status==='prep'?'newBill':'orderReady')}، ${T('invoice')} ${r.inv}، ${trRoom(r.room)}`:`${trRoom(r.room)}، ${r.cname?r.cname+'، ':''}${kindT(r.kind)}`,r.kind==='complaint'?1900:900)}
 const P=new URLSearchParams(location.search);
 
 /* ===================== الزبون ===================== */
@@ -481,8 +536,12 @@ else{
     if(changed&&!plog.some(x=>x.name===n&&x.t===t))plog.push({name:n,on:!!m.on,t});saveP();renderPres();renderDuty()}
 
   if(!isAdmin){$$('.adm').forEach(b=>b.classList.add('hide'));$('#resetRole').classList.remove('hide');
-    $('#aRole').textContent=isStaff?'جوال الكومي: '+me:isControl?'شاشة الكنترول':isMgr?'لوحة المدير — متابعة حية':'حساب الكاشير'+(role.sec!=null?' — '+(secName(role.sec)||'القسم '+(+role.sec+1)):'')}
+    $('#aRole').textContent=isStaff?T('roleStaff')+': '+me:isControl?T('roleCtrl'):isMgr?'لوحة المدير — متابعة حية':'حساب الكاشير'+(role.sec!=null?' — '+(secName(role.sec)||'القسم '+(+role.sec+1)):'')}
   if(isStaff)$('#dutyBox').classList.remove('hide');
+  if(isStaff||isControl){const nl=(navigator.language||'').slice(0,2);LANG=ls.get('jr_lang',null)||(LI[nl]!=null?nl:'ar');const ls2=$('#langSel');ls2.classList.remove('hide');ls2.value=LANG;
+    ls2.onchange=()=>{ls.set('jr_lang',ls2.value);location.reload()};
+    document.documentElement.lang=LANG;if(LANG!=='ar'&&LANG!=='ur')document.documentElement.dir='ltr';
+    $$('[data-i]').forEach(e=>e.textContent=T(e.dataset.i));$('#aRole').textContent=isStaff?T('roleStaff')+': '+me:T('roleCtrl');$('#soundBtn').textContent=T('soundOff');$('#ctrlHint').textContent=T('ctrlHint');$('#ctrlDoneH').textContent=T('recent');$('#checkH').textContent=T('checkH')}
   if(canCash){$('#invPanel').classList.remove('hide');$('#presPanel').classList.remove('hide')}
   if(isControl){$('#tabs').classList.add('hide');$('#t-reqs').classList.add('hide');$('#t-ctrl').classList.remove('hide')}
   if(isMgr){$('#tabs').classList.add('hide');$('#t-reqs').classList.add('hide');$('#t-mgr').classList.remove('hide')}
@@ -492,11 +551,11 @@ else{
 
   // ---- تسجيل الحضور (جوال الموظف)
   function renderDuty(){if(!isStaff)return;const on=isOn(me),b=$('#dutyBox');b.classList.toggle('on',on);b.classList.toggle('off',!on);
-    $('#dutyLbl').textContent=me;$('#dutySt').textContent=on?`✅ حاضر من ${clock(pres[me].since||pres[me].t)} — الجرس يوصلك`:'⛔ غير مسجّل حضور — ما راح يرن عندك';
-    const p=pointsOf(me,todayReqs());$('#dutyLbl').textContent=`${me} · نقاطك اليوم: ${p.pts} (استلمت ${p.acc}${p.cmp?` · شكاوى ${p.cmp}`:''})`;
-    $('#dutyBtn').textContent=on?'تسجيل انصراف':'تسجيل حضور';const bz=pres[me]&&pres[me].busyUntil>Date.now(),bt=isBusy(me);$('#busyBtn').classList.toggle('hide',!on);$('#busyBtn').textContent=bz?'✅ فضيت — رجّع الجرس':'🙋 مشغول مع عميل';
-    if(on&&bt)$('#dutySt').textContent=bz?'🙋 مشغول مع عميل — الجرس موقف عنك (يرجع تلقائياً بعد 15 دقيقة)':'🔕 عندك طلب ما خلّصته — اضغط "تم" عشان يرجع لك الجرس';$('#dutyBtn').classList.toggle('pri',!on)}
-  async function setDuty(on){$('#dutyBtn').disabled=true;try{await pub(topic,{type:'presence',name:me,on});ls.set('jr_myduty',on)}catch(e){$('#dutySt').textContent='تعذّر الاتصال، حاول مرة ثانية'}$('#dutyBtn').disabled=false;
+    $('#dutyLbl').textContent=me;$('#dutySt').textContent=on?T('onDuty',{t:clock(pres[me].since||pres[me].t)}):T('offDuty');
+    const p=pointsOf(me,todayReqs());$('#dutyLbl').textContent=T('pts',{n:me,p:p.pts,a:p.acc});
+    $('#dutyBtn').textContent=T(on?'checkout':'checkin');const bz=pres[me]&&pres[me].busyUntil>Date.now(),bt=isBusy(me);$('#busyBtn').classList.toggle('hide',!on);$('#busyBtn').textContent=T(bz?'free':'busy');
+    if(on&&bt)$('#dutySt').textContent=T(bz?'busyMsg':'openTask');$('#dutyBtn').classList.toggle('pri',!on)}
+  async function setDuty(on){$('#dutyBtn').disabled=true;try{await pub(topic,{type:'presence',name:me,on});ls.set('jr_myduty',on)}catch(e){$('#dutySt').textContent=T('netErr')}$('#dutyBtn').disabled=false;
     if(on&&!soundOn)$('#soundBtn').click()}
   $('#dutyBtn').onclick=()=>setDuty(!isOn(me));
   $('#busyBtn').onclick=()=>{const p=pres[me],on=!(p&&p.busyUntil>Date.now());pub(topic,{type:'busy',name:me,on}).catch(()=>{})};
@@ -538,7 +597,7 @@ else{
   $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
     $$('section[id^=t-]').forEach(s=>s.classList.toggle('hide',s.id!=='t-'+b.dataset.t));if(b.dataset.t==='report')renderReport();if(b.dataset.t==='staff'){renderSup();renderAwards()}};
   $('#soundBtn').onclick=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();soundOn=!soundOn}catch(e){}
-    const b=$('#soundBtn');b.classList.toggle('on',soundOn);b.textContent=soundOn?'🔔 الجرس مفعّل':'🔕 تفعيل صوت الجرس';if(soundOn)ding()};
+    const b=$('#soundBtn');b.classList.toggle('on',soundOn);b.textContent=T(soundOn?'soundOn':'soundOff');if(soundOn)ding()};
   const cashDelay=()=>Math.max(0,+S.cashDelay||0)*1000;
   // الكاشير: يرن فوراً إذا ما فيه موظف حاضر، وإلا بس إذا ما استلم أحد خلال المدة المحددة
   const shouldRing=r=>r.status==='prep'||r.status==='sched'?false:isStaff?(isOn(me)&&!isBusy(me)&&(r.assigned||[]).includes(me)):isControl?false:S.cashRing!==false&&(!(r.assigned||[]).length||Date.now()-r.ts>=cashDelay());
@@ -549,21 +608,21 @@ else{
   const visible=r=>!r.cancelled&&(!isStaff||(r.status!=='prep'&&r.status!=='sched'&&(filter==='all'||(r.assigned||[]).includes(me)||r.by===me)));
   function renderReqs(){renderCtrl();renderMgr();
     const vis=reqs.filter(r=>!r.hidden&&visible(r)),open=vis.filter(r=>r.status!=='done'),nw=open.filter(r=>r.status==='new').length;
-    $('#count').textContent=open.length?`${open.length} طلب مفتوح${isStaff&&filter!=='all'?' لك':''}`:'لا طلبات مفتوحة';
+    $('#count').textContent=open.length?T('openN',{n:open.length}):T('noOpen');
     document.title=nw?`🔔 (${nw}) جرس الطاولات`:'جرس الطاولات';
     const RK={new:0,prep:1,sched:1,seen:2,done:3};const list=vis.filter(r=>filter==='all'||r.status!=='done').slice().sort((a,b)=>RK[a.status]-RK[b.status]||(b.kind==='complaint')-(a.kind==='complaint')||b.ts-a.ts).slice(0,150);
-    $('#reqs').innerHTML=list.length?list.map(r=>{const parts=String(r.room).split(' ');const n=parts.pop();
-      const inv=r.kind==='ord'?` · فاتورة <b dir="ltr">#${esc(r.inv)}</b>`:'';
-      const who=r.status==='sched'?`⏰ مطلوب الساعة <b>${esc(clock(r.ts))}</b> (بعد ${dur(r.ts-Date.now())}) — جهّز الفاتورة`:r.status==='prep'?`👨‍🍳 عند الكنترول يتجهّز من ${dur(Date.now()-r.created)}`:r.status==='new'?`<span class="wait">${!isStaff&&r.assigned&&r.assigned.length&&Date.now()-r.ts>=cashDelay()?'⚠️ ما استلمه أي موظف · ':''}ينتظر من ${dur(Date.now()-r.ts)}</span>${r.assigned&&r.assigned.length?' · يرن عند '+r.assigned.length+' متاحين':' · لا يوجد كومي متاح (الكل مشغول أو غايب)'}`
-        :`استلمه <b>${esc(r.by||'—')}</b> خلال <b>${dur(r.seenAt-r.ts)}</b>${r.status==='done'?` · ${r.kind==='ord'?'سلّمه':'تم'} خلال ${dur(r.doneAt-r.ts)}`:''}${r.kind==='ord'&&r.readyAt?` · التجهيز ${dur(r.readyAt-r.created)}`:''}`;
+    $('#reqs').innerHTML=list.length?list.map(r=>{const parts=String(trRoom(r.room)).split(' ');const n=parts.pop();
+      const inv=r.kind==='ord'?` · ${T('invoice')} <b dir="ltr">#${esc(r.inv)}</b>`:'';
+      const who=r.status==='sched'?`⏰ مطلوب الساعة <b>${esc(clock(r.ts))}</b> (بعد ${dur(r.ts-Date.now())}) — جهّز الفاتورة`:r.status==='prep'?`👨‍🍳 عند الكنترول يتجهّز من ${dur(Date.now()-r.created)}`:r.status==='new'?`<span class="wait">${!isStaff&&r.assigned&&r.assigned.length&&Date.now()-r.ts>=cashDelay()?'⚠️ ما استلمه أي موظف · ':''}${T('waiting',{d:dur(Date.now()-r.ts)})}</span> · ${r.assigned&&r.assigned.length?T('ringsTo',{n:r.assigned.length}):T('noFree')}`
+        :`${T('takenBy',{n:'<b>'+esc(r.by||'—')+'</b>',d:'<b>'+dur(r.seenAt-r.ts)+'</b>'})}${r.status==='done'?` · ${r.kind==='ord'?'سلّمه':'تم'} خلال ${dur(r.doneAt-r.ts)}`:''}${r.kind==='ord'&&r.readyAt?` · التجهيز ${dur(r.readyAt-r.created)}`:''}`;
       return `<div class="req ${r.status}${r.kind==='complaint'?' cmp':''}"><div class="num"><div><small>${esc(parts.join(' '))}</small>${esc(n)}</div></div>
-      <div><div class="kind">${ICON[r.kind]||''} ${r.kind==='ord'?(r.status==='prep'?'قيد التجهيز':'طلب جاهز للتوصيل'):esc(KINDS[r.kind])}${r.reason?` <span class="tag">${esc(r.reason)}</span>`:''}${inv}${r.sec!=null&&secName(r.sec)?`<span class="secTag">${esc(secName(r.sec))}</span>`:''}${r.escalated?'<span class="tag">أُبلغ المدير</span>':''}${r.stars&&!isStaff?`<span class="tag">${'⭐'.repeat(Math.min(5,+r.stars))}</span>`:''}</div>
-      ${r.cname||r.visits>1?`<div class="meta">👤 <b>${esc(r.cname||'عميل')}</b>${r.visits>1?` <span class="tag">عميل عائد · زيارة ${r.visits}</span> — رحّب فيه باسمه`:''}</div>`:''}
+      <div><div class="kind">${ICON[r.kind]||''} ${r.kind==='ord'?T(r.status==='prep'?'preparing':'readyDeliver'):esc(kindT(r.kind))}${r.reason?` <span class="tag">${esc(trNote(r.reason))}</span>`:''}${inv}${r.sec!=null&&secName(r.sec)?`<span class="secTag">${esc(secName(r.sec))}</span>`:''}${r.escalated?'<span class="tag">أُبلغ المدير</span>':''}${r.stars&&!isStaff?`<span class="tag">${'⭐'.repeat(Math.min(5,+r.stars))}</span>`:''}</div>
+      ${r.cname||r.visits>1?`<div class="meta">👤 <b>${esc(r.cname||T('guest'))}</b>${r.visits>1?` <span class="tag">${esc(T('returning',{v:r.visits}))}</span>`:''}</div>`:''}
       <div class="meta">${esc(clock(r.status==='sched'?r.schedAt:r.ts))} · ${who}</div>
-      ${r.note?`<div class="note">${esc(r.note)}</div>`:''}${r.rate&&!isStaff?`<div class="meta">الخدمة ${r.rate.svc}⭐ · السرعة ${r.rate.spd}⭐ · الموظف ${r.rate.stf}⭐${r.rate.pol?` · اللباقة ${r.rate.pol}⭐`:''}${r.rate.look?` · المظهر ${r.rate.look}⭐`:''}</div>`:''}
-      ${r.kind==='complaint'?(isStaff?(r.against?`<div class="meta">الشكوى محسوبة على: <b>${esc(r.against)}</b> (−${+S.penalty||5} نقاط)</div>`:''):`<label class="meta row" style="margin-top:6px">الشكوى على: <select data-ag="${esc(r.id)}" style="width:auto;min-height:36px;padding:2px 8px"><option value="">لا أحد</option>${S.staff.map(s=>`<option ${r.against===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`):''}${r.rateNote&&!isStaff?`<div class="note mute">💬 ${esc(r.rateNote)}</div>`:''}</div>
-      <div class="acts">${r.status==='prep'?(canCash?`<button data-cancel="${esc(r.id)}">إلغاء</button>`:''):`${r.status==='new'?`<button class="pri" data-s="seen" data-id="${esc(r.id)}">استلمت</button>`:''}${r.status!=='done'?`<button data-s="done" data-id="${esc(r.id)}">${r.kind==='ord'?'تم التسليم':'تم'}</button>`:''}`}</div></div>`}).join('')
-      :`<div class="empty">${isStaff&&!isOn(me)?'سجّل حضورك عشان توصلك الطلبات.':'لا توجد طلبات. أي زبون يصوّر الباركود يظهر هنا ويرن الجرس.'}</div>`}
+      ${r.note?`<div class="note">${esc(trNote(r.note))}</div>`:''}${r.rate&&!isStaff?`<div class="meta">الخدمة ${r.rate.svc}⭐ · السرعة ${r.rate.spd}⭐ · الموظف ${r.rate.stf}⭐${r.rate.pol?` · اللباقة ${r.rate.pol}⭐`:''}${r.rate.look?` · المظهر ${r.rate.look}⭐`:''}</div>`:''}
+      ${r.kind==='complaint'?(isStaff?(r.against?`<div class="meta">${esc(T('against',{n:r.against,p:+S.penalty||5}))}</div>`:''):`<label class="meta row" style="margin-top:6px">الشكوى على: <select data-ag="${esc(r.id)}" style="width:auto;min-height:36px;padding:2px 8px"><option value="">لا أحد</option>${S.staff.map(s=>`<option ${r.against===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`):''}${r.rateNote&&!isStaff?`<div class="note mute">💬 ${esc(r.rateNote)}</div>`:''}</div>
+      <div class="acts">${r.status==='prep'?(canCash?`<button data-cancel="${esc(r.id)}">إلغاء</button>`:''):`${r.status==='new'?`<button class="pri" data-s="seen" data-id="${esc(r.id)}">${T('accept')}</button>`:''}${r.status!=='done'?`<button data-s="done" data-id="${esc(r.id)}">${T(r.kind==='ord'?'delivered':'done')}</button>`:''}`}</div></div>`}).join('')
+      :`<div class="empty">${T(isStaff&&!isOn(me)?'checkinFirst':'noReqs')}</div>`}
   function apply(r,m,t,srv){const order={prep:-1,sched:-1,new:0,seen:1,done:2};if(!(m.status in order))return;
     const by=String(m.by||'').slice(0,30);
     if(srv){if(!r.srvSeen||t<r.srvSeen){r.srvSeen=t;r.seenAt=t;r.by=by}}else if(!r.seenAt){r.seenAt=t;r.by=by}
@@ -625,14 +684,14 @@ else{
     $('#ctrlCols').innerHTML=S.sections.map((sx,i)=>{const mineS=r=>(r.sec??0)===i;
       const prep=live.filter(r=>r.status==='prep'&&mineS(r)).sort((a,b)=>a.created-b.created),rd=live.filter(r=>(r.status==='new'||r.status==='seen')&&mineS(r)).sort((a,b)=>a.ts-b.ts);
       const on=S.staff.filter(s=>isOn(s.name)&&inSec(s,i)).map(s=>s.name);
-      return `<div class="panel ccol"><h2><span>👨‍🍳 ${esc(sx.name)}</span><span class="mute" style="font-size:15px">${prep.length} يتجهّز</span></h2>
-      <div class="meta">الكومي الحاضر: ${on.length?esc(on.join('، ')):'<span class="wait">لا أحد</span>'}</div>
-      <div class="cgrid">${prep.length?prep.map(r=>{const w=Date.now()-r.created;return `<div class="oc ${w>lim?'slow':''}"><div class="mute">فاتورة</div><div class="inv">#${esc(r.inv)}</div><div class="rm">${esc(r.room)}</div><div class="meta">يتجهّز من <b>${dur(w)}</b>${w>lim?' ⚠️ متأخر':''}</div><button class="go" data-ready="${esc(r.id)}">جاهز ✓</button></div>`}).join(''):'<div class="empty" style="grid-column:1/-1">ما فيه طلبات تتجهّز.</div>'}</div>
-      <h3>🛎️ جاهز — عند الكومي</h3>${rd.length?rd.map(r=>`<div class="line"><span><b dir="ltr">#${esc(r.inv)}</b> · ${esc(r.room)}</span><span class="${r.status==='new'?'wait':''}">${r.status==='new'?`ينتظر كومي من ${dur(Date.now()-r.ts)}${(r.assigned||[]).length?'':' · ما فيه كومي حاضر'}`:`مع ${esc(r.by)} (استلمه خلال ${dur(r.seenAt-r.ts)})`}</span></div>`).join(''):'<p class="mute">لا شيء.</p>'}</div>`}).join('');
+      return `<div class="panel ccol"><h2><span>👨‍🍳 ${esc(sx.name)}</span><span class="mute" style="font-size:15px">${T('nPrep',{n:prep.length})}</span></h2>
+      <div class="meta">${T('present')}: ${on.length?esc(on.join(', ')):'<span class="wait">'+T('nobody')+'</span>'}</div>
+      <div class="cgrid">${prep.length?prep.map(r=>{const w=Date.now()-r.created;return `<div class="oc ${w>lim?'slow':''}"><div class="mute">${T('invoice')}</div><div class="inv">#${esc(r.inv)}</div><div class="rm">${esc(trRoom(r.room))}</div><div class="meta">${T('prepFor',{d:'<b>'+dur(w)+'</b>'})}${w>lim?' '+T('late'):''}</div><button class="go" data-ready="${esc(r.id)}">${T('readyBtn')}</button></div>`}).join(''):'<div class="empty" style="grid-column:1/-1">'+T('noPrep')+'</div>'}</div>
+      <h3>${T('atCommis')}</h3>${rd.length?rd.map(r=>`<div class="line"><span><b dir="ltr">#${esc(r.inv)}</b> · ${esc(trRoom(r.room))}</span><span class="${r.status==='new'?'wait':''}">${r.status==='new'?`${T('waitCommis',{d:dur(Date.now()-r.ts)})}${(r.assigned||[]).length?'':' · '+T('noFree')}`:esc(T('withN',{n:r.by,d:dur(r.seenAt-r.ts)}))}</span></div>`).join(''):'<p class="mute">'+T('nothing')+'</p>'}</div>`}).join('');
     const dn=live.filter(r=>r.status==='done').sort((a,b)=>b.doneAt-a.doneAt).slice(0,8);
-    $('#ctrlDone').innerHTML=dn.length?dn.map(r=>`<div class="line"><span><b dir="ltr">#${esc(r.inv)}</b> · ${esc(r.room)}</span><span class="mute">التجهيز ${dur(r.readyAt-r.created)} · ${esc(r.by)} سلّمه خلال ${dur(r.doneAt-r.ts)}</span></div>`).join(''):'<p class="mute">لا شيء.</p>'}
+    $('#ctrlDone').innerHTML=dn.length?dn.map(r=>`<div class="line"><span><b dir="ltr">#${esc(r.inv)}</b> · ${esc(trRoom(r.room))}</span><span class="mute">${esc(T('deliveredIn',{p:dur(r.readyAt-r.created),n:r.by,d:dur(r.doneAt-r.ts)}))}</span></div>`).join(''):'<p class="mute">'+T('nothing')+'</p>'}
   $('#ctrlCols').onclick=async e=>{const b=e.target.closest('[data-ready]');if(!b)return;b.disabled=true;const r=reqs.find(x=>x.id===b.dataset.ready);
-    try{await pub(topic,{type:'ready',id:b.dataset.ready,room:r?r.room:'',inv:r?r.inv:'',by:me})}catch(x){b.disabled=false;b.textContent='تعذّر، اضغط مرة ثانية'}};
+    try{await pub(topic,{type:'ready',id:b.dataset.ready,room:r?r.room:'',inv:r?r.inv:'',by:me})}catch(x){b.disabled=false;b.textContent=T('netErr')}};
 
   ['0','1'].forEach(i=>{$('#sec'+i+'n').value=S.sections[i].name;$('#sec'+i+'r').value=S.sections[i].rooms});
   $('#secSave').onclick=()=>{S.sections=[0,1].map(i=>({name:$('#sec'+i+'n').value.trim().slice(0,20)||('القسم '+(i+1)),rooms:$('#sec'+i+'r').value.trim().slice(0,80)}));saveS();fillRooms();renderStaff();$('#secMsg').textContent='تم الحفظ ✓'};
@@ -649,8 +708,8 @@ else{
   $('#lowList').onclick=e=>{const b=e.target.closest('[data-res]');if(!b)return;const r=reqs.find(x=>x.id===b.dataset.res);if(r){r.resolved=1;saveQ();renderLow();pub(topic,{type:'resolved',id:r.id}).catch(()=>{})}};
   let checks=ls.get('jr_checks',[]);
   function renderChecks(){if(!isStaff)return;const due=checks.filter(c=>Date.now()>=c.due);$('#checkPanel').classList.toggle('hide',!due.length);
-    $('#checkList').innerHTML=due.map((c,i)=>`<div class="line"><span>مرّ على <b>${esc(c.room)}</b> واسأله: "كل شي تمام؟ تحتاج شي ثاني؟"</span><button data-ck="${esc(c.id)}">تم السؤال ✓</button></div>`).join('');
-    due.filter(c=>!c.rang).forEach(c=>{c.rang=1;ls.set('jr_checks',checks);if(soundOn){ding();try{const u=new SpeechSynthesisUtterance(`اسأل ${c.room} عن رضاه`);u.lang='ar-SA';setTimeout(()=>speechSynthesis.speak(u),700)}catch(e){}}})}
+    $('#checkList').innerHTML=due.map((c,i)=>`<div class="line"><span>${esc(T('checkAsk',{r:trRoom(c.room)}))}</span><button data-ck="${esc(c.id)}">${T('asked')}</button></div>`).join('');
+    due.filter(c=>!c.rang).forEach(c=>{c.rang=1;ls.set('jr_checks',checks);if(soundOn){ding();speakL(()=>T('checkSay',{r:trRoom(c.room)}),700)}})}
   $('#checkList').onclick=e=>{const b=e.target.closest('[data-ck]');if(!b)return;checks=checks.filter(c=>c.id!==b.dataset.ck);ls.set('jr_checks',checks);renderChecks()};
   setInterval(()=>{checkPrep();renderChecks();renderLow()},15000);
   function reassign(){reqs.filter(r=>r.status==='new'&&!r.hidden&&!r.cancelled).forEach(r=>{const add=assignees(r.sec).filter(n=>!(r.assigned||[]).includes(n));
@@ -724,12 +783,12 @@ else{
     const t=statsOf(me,R1,h1),w=statsOf(me,R7,h7),rank=S.staff.map(s=>statsOf(s.name,R1,h1)).sort((a,b)=>b.pts-a.pts).findIndex(x=>x.n===me)+1;
     const cm=R7.filter(r=>r.by===me&&r.rateNote).map(r=>r.rateNote);const myAw=awards.filter(a=>a.name===me).slice(-3).reverse();
     const recent=awards.filter(a=>a.name===me&&now-a.t<3*864e5).slice(-1)[0];
-    $('#awardBox').classList.toggle('hide',!recent);if(recent)$('#awardBox').innerHTML=`<h2>🏆 مبروك يا ${esc(me)}!</h2><p style="margin:0;font-size:18px">أنت ${recent.period==='month'?'كومي الشهر':'كومي الأسبوع'} — شكراً على تميّزك 🌟</p>`;
+    $('#awardBox').classList.toggle('hide',!recent);if(recent)$('#awardBox').innerHTML=`<h2>${esc(T('congrats',{n:me}))}</h2><p style="margin:0;font-size:18px">${esc(T('youAre',{w:T(recent.period==='month'?'wMonth':'wWeek')}))}</p>`;
     const row=(l,v)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
-    $('#myPerf').classList.remove('hide');$('#myPerf').innerHTML=`<h2>📈 أدائي</h2><div class="kpis">${row('نقاطي اليوم',t.pts)}${row('ترتيبي اليوم',rank?rank+' من '+S.staff.length:'—')}${row('متوسط استلامي',dur(t.avg))}${row('متوسط تسليمي',dur(t.del))}${row('تقييم العملاء (أسبوع)',w.st!=null?w.st.toFixed(1)+' ⭐':'—')}${row('اللباقة (أسبوع)',w.pol!=null?w.pol.toFixed(1)+' ⭐':'—')}${row('المظهر (أسبوع)',w.look!=null?w.look.toFixed(1)+' ⭐':'—')}${row('تقييم المشرف',w.sup!=null?w.sup.toFixed(1)+' ⭐':'—')}</div>
-      ${cm.length>=3?`<h3>💬 من تعليقات العملاء عنك</h3>${cm.slice().sort(()=>Math.random()-.5).slice(0,3).map(x=>`<div class="note mute">“${esc(x)}”</div>`).join('')}`:''}
-      ${myAw.length?`<h3>🏆 جوائزك</h3>${myAw.map(a=>`<div>${a.period==='month'?'كومي الشهر':'كومي الأسبوع'} — ${esc(new Date(a.t).toLocaleDateString('ar-SA'))}</div>`).join('')}`:''}
-      <p class="mute" style="font-size:13px;margin-bottom:0">التقييمات تظهر لك كمتوسط بدون ذكر الطاولة. البيانات من اللي وصل جوالك وهو مفتوح.</p>`}
+    $('#myPerf').classList.remove('hide');$('#myPerf').innerHTML=`<h2>${T('myPerf')}</h2><div class="kpis">${row(T('pToday'),t.pts)}${row(T('rank'),rank?T('of',{a:rank,b:S.staff.length}):'—')}${row(T('avgAcc'),dur(t.avg))}${row(T('avgDel'),dur(t.del))}${row(T('cust'),w.st!=null?w.st.toFixed(1)+' ⭐':'—')}${row(T('pol'),w.pol!=null?w.pol.toFixed(1)+' ⭐':'—')}${row(T('look'),w.look!=null?w.look.toFixed(1)+' ⭐':'—')}${row(T('supR'),w.sup!=null?w.sup.toFixed(1)+' ⭐':'—')}</div>
+      ${cm.length>=3?`<h3>${T('comments')}</h3>${cm.slice().sort(()=>Math.random()-.5).slice(0,3).map(x=>`<div class="note mute">“${esc(x)}”</div>`).join('')}`:''}
+      ${myAw.length?`<h3>${T('myAwards')}</h3>${myAw.map(a=>`<div>${T(a.period==='month'?'wMonth':'wWeek')} — ${esc(new Date(a.t).toLocaleDateString('ar-SA'))}</div>`).join('')}`:''}
+      <p class="mute" style="font-size:13px;margin-bottom:0">${T('perfNote')}</p>`}
   function renderMgrFraud(){if(!isMgr)return;const d0=new Date(new Date().setHours(0,0,0,0)).getTime(),fl=fraudFlags(todayReqs(),d0,Infinity);$('#mFraud').classList.toggle('hide',!fl.length);$('#mFraud').innerHTML=fl.length?'<h2>⚠️ تنبيهات تحايل محتملة</h2>'+fl.map(x=>`<div class="line">${esc(x)}</div>`).join(''):''}
   setInterval(()=>{renderSup();renderAwards();renderPerf();renderMgrFraud()},30000);
 
