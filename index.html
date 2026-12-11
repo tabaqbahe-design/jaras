@@ -118,7 +118,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
 <!-- ================= لوحة التحكم ================= -->
 <div id="admin" class="hide">
 <header><div class="top"><div class="brand"><img id="aLogo" class="hide" alt=""><div><h1 id="aTitle">🛎️ جرس الطاولات</h1><span id="aRole" style="color:#f1d9d9;font-size:14px">لوحة المالك</span></div></div>
-<div class="row"><button class="sound" id="soundBtn">🔕 تفعيل صوت الجرس</button><span class="badge" id="conn">جاري الاتصال…</span><select id="langSel" class="hide" aria-label="Language" style="width:auto;min-height:34px;padding:2px 8px;font-size:14px"><option value="ar">عربي</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="ur">اردو</option><option value="bn">বাংলা</option></select><button id="resetRole" class="hide" style="min-height:34px;font-size:13px;padding:2px 10px;color:var(--ink)">تغيير الجهاز</button></div></div></header>
+<div class="row"><button class="sound" id="soundBtn">🔕 تفعيل صوت الجرس</button><span class="badge" id="conn">جاري الاتصال…</span><select id="langSel" class="hide" aria-label="Language" style="width:auto;min-height:34px;padding:2px 8px;font-size:14px;color:var(--ink);background:#fff"><option value="ar">عربي</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="ur">اردو</option><option value="bn">বাংলা</option></select><button id="resetRole" class="hide" style="min-height:34px;font-size:13px;padding:2px 10px;color:var(--ink)">تغيير الجهاز</button></div></div></header>
 <nav class="tabs" role="tablist" id="tabs">
   <button data-t="reqs" aria-selected="true">الطلبات</button>
   <button data-t="rooms" class="adm">الغرف والباركود</button>
@@ -158,8 +158,6 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
       <div class="row" style="margin-top:8px"><input id="invNo" placeholder="رقم الفاتورة" inputmode="numeric" maxlength="20" style="width:180px" required aria-label="رقم الفاتورة">
       <input id="invRoom" placeholder="رقم الطاولة / الغرفة" list="roomList" maxlength="30" style="width:200px" required aria-label="رقم الطاولة"><datalist id="roomList"></datalist>
       <select id="invSec" style="width:150px" aria-label="القسم"></select><button class="pri">إرسال للكنترول</button><span id="invMsg" class="mute"></span></div></form>
-    <div class="panel award hide" id="awardBox"></div>
-    <div class="panel hide" id="myPerf"></div>
     <div class="panel alertP hide" id="peakPanel"></div>
     <div class="panel alertP hide" id="lowPanel"><h2>⚠️ عملاء يحتاجون تدخل الحين</h2><p class="mute" style="margin:0">قيّموا 3 نجوم أو أقل. روح لهم قبل لا يطلعون، وصلّح الموقف.</p><div id="lowList"></div></div>
     <div class="panel alertP hide" id="checkPanel"><h2 id="checkH">💬 اسأل عن رضا العميل</h2><div id="checkList"></div></div>
@@ -174,6 +172,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
       <div class="row"><button data-f="open" aria-pressed="true" data-i="open">المفتوحة</button><button data-f="all" aria-pressed="false" data-i="all">الكل</button><button id="clearDone" data-i="clear">مسح المنتهية</button></div></div>
       <div id="reqs"></div>
     </div>
+    <div class="panel award hide" id="awardBox"></div>
+    <div class="panel hide" id="myPerf"></div>
   </section>
 
   <section id="t-rooms" class="hide">
