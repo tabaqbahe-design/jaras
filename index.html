@@ -183,10 +183,11 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
         <select id="tType" style="width:110px" aria-label="النوع"><option>طاولة</option><option>غرفة</option><option>جلسة</option></select>
         <input id="tFrom" type="text" placeholder="الرقم" style="width:110px" aria-label="من رقم">
         <span>إلى</span><input id="tTo" type="number" placeholder="اختياري" style="width:110px" aria-label="إلى رقم">
+        <select id="tSec" style="width:160px" aria-label="القسم"></select>
         <button class="pri" id="addRoom">إضافة</button>
         <button id="printBtn">🖨️ طباعة الباركودات</button>
       </div>
-      <p class="mute noprint" style="font-size:14px">اكتب رقم واحد، أو من رقم إلى رقم عشان تضيف مجموعة.</p>
+      <p class="mute noprint" style="font-size:14px">اكتب رقم واحد، أو من رقم إلى رقم عشان تضيف مجموعة، واختر قسمها. وإذا كانت الطاولات موجودة من قبل، ينتقل قسمها للقسم اللي اخترته.</p>
       <div id="secSum" class="noprint" style="margin-top:10px"></div>
       <div class="cards" id="cards"></div>
     </div>
@@ -206,10 +207,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
     <div class="panel"><h2>🏆 كومي الأسبوع وكومي الشهر</h2><p class="mute" style="margin:0">الترتيب حسب النقاط لكل ساعة حضور، عشان يكون عادل بين اللي اشتغل ساعات قليلة واللي اشتغل كثير.</p><div class="g2" id="awards" style="margin-top:10px"></div></div>
     <div class="panel">
       <h2>الأقسام</h2>
-      <p class="mute" style="margin:0">كل قسم له كاشير وكومي. حدد غرف كل قسم (مثل 1-10) عشان طلبات الزبائن من الباركود تروح لكومي قسمها.</p>
+      <p class="mute" style="margin:0">كل قسم له كاشير وكومي. قسم كل طاولة تختاره من تبويب "الغرف والباركود". وخانة "الغرف" هنا اختيارية: تعطي قسم تلقائي للطاولات حسب أرقامها، إذا ما اخترت لها قسم بنفسك.</p>
       <div class="g2" style="margin-top:10px">
-        <label class="f">اسم القسم الأول<input id="sec0n" maxlength="20"></label><label class="f">غرف القسم الأول<input id="sec0r" dir="ltr" placeholder="1-10"></label>
-        <label class="f">اسم القسم الثاني<input id="sec1n" maxlength="20"></label><label class="f">غرف القسم الثاني<input id="sec1r" dir="ltr" placeholder="11-20"></label>
+        <label class="f">اسم القسم الأول<input id="sec0n" maxlength="20"></label><label class="f">غرف القسم الأول (اختياري)<input id="sec0r" dir="ltr" placeholder="1-10"></label>
+        <label class="f">اسم القسم الثاني<input id="sec1n" maxlength="20"></label><label class="f">غرف القسم الثاني (اختياري)<input id="sec1r" dir="ltr" placeholder="11-20"></label>
       </div>
       <div class="row" style="margin-top:10px"><button class="pri" id="secSave">حفظ الأقسام</button><span id="secMsg" class="mute"></span></div>
     </div>
@@ -551,7 +552,7 @@ else{
   if(rk==='none'){document.body.innerHTML=`<div class="g"><h1 style="color:var(--wine)">🛎️ جرس الطاولات</h1><p style="font-size:18px">هذا الجهاز لسا ما انربط.</p><p>اطلب من المالك يفتح تبويب <b>"الموظفين والحضور"</b>، وصوّر الباركود الخاص فيك بكاميرا الجوال.</p></div>`;throw 0}
   const isStaff=rk==='staff',isControl=rk==='control',isMgr=rk==='manager',isCashier=rk==='cashier',isAdmin=rk==='admin',canCash=isAdmin||isCashier;
   const me=isStaff?role.name:isControl?'الكنترول':isMgr?'المدير':'الكاشير';
-  const S=Object.assign({name:'',color:'#7a1f2b',logo:'',url:'',topic:'jaras-'+rid(18),hoursOn:false,from:'08:00',to:'02:00',pin:false,esc:2,cashRing:true,cashDelay:60,quietOn:false,qFrom:'13:00',qTo:'16:00',qSec:'all',peak:4,repAt:'23:30',prepAlert:15,checkMin:5,review:'',sections:[{name:'القسم الأول',rooms:''},{name:'القسم الثاني',rooms:''}],ptVal:1,penalty:5,latePen:1,staff:[]},ls.get('jr_settings',{}));
+  const S=Object.assign({name:'',color:'#7a1f2b',logo:'',url:'',topic:'jaras-'+rid(18),hoursOn:false,from:'08:00',to:'02:00',pin:false,esc:2,cashRing:true,cashDelay:60,roomSec:{},quietOn:false,qFrom:'13:00',qTo:'16:00',qSec:'all',peak:4,repAt:'23:30',prepAlert:15,checkMin:5,review:'',sections:[{name:'القسم الأول',rooms:''},{name:'القسم الثاني',rooms:''}],ptVal:1,penalty:5,latePen:1,staff:[]},ls.get('jr_settings',{}));
   delete S.menu;
   if(/^https?:/.test(location.protocol))S.url=S.url||location.origin+location.pathname;else if(!S.url)$('#fileWarn').classList.remove('hide');
   ls.set('jr_settings',S);
@@ -567,7 +568,7 @@ else{
   const isBusy=n=>{const p=pres[n];if(p&&p.busyUntil>Date.now())return true;return reqs.some(r=>r.status==='seen'&&r.by===n&&!r.hidden&&!r.cancelled&&Date.now()-r.seenAt<30*60000)};
   const assignees=sec=>S.staff.filter(s=>isOn(s.name)&&inSec(s,sec)&&!isBusy(s.name)).map(s=>s.name);
   const secName=i=>i==null||!S.sections[i]?'':S.sections[i].name;
-  const secOfRoom=room=>{const n=roomNo(room);const i=S.sections.findIndex(x=>hasZone(x.rooms)&&inRanges(n,x.rooms));return i<0?null:i};
+  const secOfRoom=room=>{const rs=S.roomSec||{};if(rs[room]!==undefined&&rs[room]!==''&&rs[room]!==null)return S.sections[+rs[room]]?+rs[room]:null;const n=roomNo(room);const i=S.sections.findIndex(x=>hasZone(x.rooms)&&inRanges(n,x.rooms));return i<0?null:i};
   function onPresence(m,t){const n=String(m.name||'').slice(0,30);if(!n)return;const prev=pres[n];if(prev&&prev.t>t)return;
     const changed=!prev||prev.on!==!!m.on;pres[n]={on:!!m.on,t:m.on&&prev&&prev.on?prev.since?t:t:t,since:m.on?(prev&&prev.on?prev.since||t:t):null};
     if(changed&&!plog.some(x=>x.name===n&&x.t===t))plog.push({name:n,on:!!m.on,t});saveP();renderPres();renderDuty()}
@@ -584,7 +585,7 @@ else{
   if(isMgr){$('#tabs').classList.add('hide');$('#t-reqs').classList.add('hide');$('#t-mgr').classList.remove('hide')}
   if(isAdmin){applyBrand(S);if(S.name)$('#aTitle').textContent=S.name}
   $('#resetRole').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){ls.set(RK,null);location.reload()}else{b.dataset.sure=1;b.textContent='متأكد؟ يرجع لوحة المالك'}};
-  loadCfg(topic).then(c=>{if(c&&!isAdmin){applyBrand(c);if(c.name)$('#aTitle').textContent=c.name;S.staff=c.staff||[];S.rooms=c.rooms||[];['penalty','latePen','cashDelay','cashRing','esc','sections','prepAlert','checkMin','peak','repAt','ptVal','quietOn','qFrom','qTo','qSec'].forEach(k=>{if(c[k]!=null)S[k]=c[k]});fillRooms();renderReqs();renderDuty();renderPres()}});
+  loadCfg(topic).then(c=>{if(c&&!isAdmin){applyBrand(c);if(c.name)$('#aTitle').textContent=c.name;S.staff=c.staff||[];S.rooms=c.rooms||[];['penalty','latePen','cashDelay','cashRing','esc','sections','roomSec','prepAlert','checkMin','peak','repAt','ptVal','quietOn','qFrom','qTo','qSec'].forEach(k=>{if(c[k]!=null)S[k]=c[k]});fillRooms();renderReqs();renderDuty();renderPres()}});
 
   // ---- تسجيل الحضور (جوال الموظف)
   function renderDuty(){if(!isStaff)return;const on=isOn(me),b=$('#dutyBox');b.classList.toggle('on',on);b.classList.toggle('off',!on);
@@ -703,7 +704,7 @@ else{
 
   // ---- نشر الإعدادات للزبائن والموظفين
   let pubT=null,lastPub=ls.get('jr_lastpub',0);
-  const cfgObj=()=>({name:S.name,color:S.color,logo:S.logo,hoursOn:S.hoursOn,from:S.from,to:S.to,pin:S.pin,penalty:S.penalty,latePen:S.latePen,cashDelay:S.cashDelay,cashRing:S.cashRing,esc:S.esc,rooms:ls.get('jr_rooms',[]),staff:S.staff.map(s=>({name:s.name,sec:s.sec??''})),sections:S.sections,quietOn:S.quietOn,qFrom:S.qFrom,qTo:S.qTo,qSec:S.qSec,peak:S.peak,repAt:S.repAt,ptVal:S.ptVal,prepAlert:S.prepAlert,checkMin:S.checkMin,review:S.review,avgPrep:avgPrepMs()});
+  const cfgObj=()=>({name:S.name,color:S.color,logo:S.logo,hoursOn:S.hoursOn,from:S.from,to:S.to,pin:S.pin,penalty:S.penalty,latePen:S.latePen,cashDelay:S.cashDelay,cashRing:S.cashRing,esc:S.esc,rooms:ls.get('jr_rooms',[]),staff:S.staff.map(s=>({name:s.name,sec:s.sec??''})),sections:S.sections,roomSec:S.roomSec,quietOn:S.quietOn,qFrom:S.qFrom,qTo:S.qTo,qSec:S.qSec,peak:S.peak,repAt:S.repAt,ptVal:S.ptVal,prepAlert:S.prepAlert,checkMin:S.checkMin,review:S.review,avgPrep:avgPrepMs()});
   async function publishCfg(){const s=JSON.stringify(cfgObj()),v=Date.now(),n=Math.ceil(s.length/1200)||1;
     try{for(let i=0;i<n;i++)await pub(topic+'-cfg',{type:'cfg',v,i,n,d:s.slice(i*1200,i*1200+1200)});lastPub=v;ls.set('jr_lastpub',v)}catch(e){}}
   const saveS=()=>{ls.set('jr_settings',S);clearTimeout(pubT);pubT=setTimeout(publishCfg,2500)};
@@ -711,7 +712,8 @@ else{
 
   // ---- الفواتير (الكاشير) والكنترول
   const roomsKnown=()=>isAdmin?ls.get('jr_rooms',[]):(S.rooms||[]);
-  function fillRooms(){$('#invSec').innerHTML=S.sections.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');$('#invSec').classList.toggle('hide',!isAdmin);
+  function fillRooms(){$('#tSec').innerHTML='<option value="">بدون قسم</option>'+S.sections.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');if(S.sections.length)$('#tSec').value='0';
+    $('#invSec').innerHTML=S.sections.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');$('#invSec').classList.toggle('hide',!isAdmin);
     $('#sfSec').innerHTML='<option value="">كل الأقسام</option>'+S.sections.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');
     $('#roomList').innerHTML=roomsKnown().map(r=>`<option value="${esc(r)}">`).join('')}
   const normRoom=v=>{v=String(v).trim().slice(0,30);const L=roomsKnown();if(L.includes(v))return v;if(/^\d+$/.test(v)){const f=L.find(r=>roomNo(r)===+v);return f||'طاولة '+v}return v};
@@ -863,12 +865,14 @@ else{
     if(!rooms.length){el.innerHTML='<div class="empty" style="grid-column:1/-1">أضف أول غرفة أو طاولة ويطلع باركودها هنا.</div>';return}
     const sx=rooms.map(r=>secOfRoom(r)),cnt=S.sections.map((x,i)=>sx.filter(v=>v===i).length),none=sx.filter(v=>v==null).length;
     $('#secSum').innerHTML=`<div class="row">${S.sections.map((x,i)=>`<span class="chip" style="background:#f7f1e8;color:var(--ink)">${esc(x.name)}: <b>${cnt[i]}</b> ${hasZone(x.rooms)?`<span dir="ltr" class="mute">(${esc(x.rooms)})</span>`:''}</span>`).join('')}${none?`<span class="chip" style="background:#fff4d6;color:#7a5a00">⚠️ بدون قسم: <b>${none}</b> — ترن عند كل الأقسام</span>`:''}</div>
-      <p class="mute" style="font-size:14px;margin:6px 0 0">تغيّر أرقام كل قسم من تبويب "الموظفين والحضور" ← الأقسام.</p>`;
-    el.innerHTML=rooms.map((r,i)=>`<div class="qc">${logoOk()?`<img class="lg" src="${S.logo}" alt="">`:''}<div class="shop">${esc(S.name)}</div><b>${esc(r)}</b><div class="noprint" style="margin-top:4px">${sx[i]!=null?`<span class="secTag">${esc(secName(sx[i]))}</span>`:'<span class="tag" style="background:#fff4d6;color:#7a5a00">بدون قسم</span>'}</div><div class="qr" id="q${i}"></div><div class="pfoot">صوّر الكود لطلب الخدمة 🛎️</div><button class="x" data-del="${i}">حذف</button></div>`).join('');
+      <p class="mute" style="font-size:14px;margin:6px 0 0">غيّر قسم أي طاولة من القائمة اللي على بطاقتها، أو اختر القسم وقت الإضافة. وأسماء الأقسام تغيّرها من تبويب "الموظفين والحضور".</p>`;
+    el.innerHTML=rooms.map((r,i)=>`<div class="qc">${logoOk()?`<img class="lg" src="${S.logo}" alt="">`:''}<div class="shop">${esc(S.name)}</div><b>${esc(r)}</b><div class="noprint" style="margin-top:6px"><select data-rs="${i}" aria-label="قسم ${esc(r)}" style="width:auto;min-height:36px;padding:2px 8px;font-size:14px;${sx[i]==null?'background:#fff4d6;color:#7a5a00;':'background:var(--wine);color:#fff;'}"><option value="">بدون قسم</option>${S.sections.map((x,k)=>`<option value="${k}" ${sx[i]===k?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div><div class="qr" id="q${i}"></div><div class="pfoot">صوّر الكود لطلب الخدمة 🛎️</div><button class="x" data-del="${i}">حذف</button></div>`).join('');
     rooms.forEach((r,i)=>qr(document.getElementById('q'+i),link(r),220))}
-  $('#addRoom').onclick=()=>{const t=$('#tType').value,a=$('#tFrom').value.trim(),b=$('#tTo').value.trim();if(!a)return;
-    if(b&&/^\d+$/.test(a)&&+b>=+a&&+b-+a<300){for(let i=+a;i<=+b;i++){const r=`${t} ${i}`;if(!rooms.includes(r))rooms.push(r)}}else{const r=`${t} ${a.slice(0,20)}`;if(!rooms.includes(r))rooms.push(r)}
+  $('#addRoom').onclick=()=>{const t=$('#tType').value,a=$('#tFrom').value.trim(),b=$('#tTo').value.trim(),sc=$('#tSec').value;if(!a)return;S.roomSec=S.roomSec||{};
+    const put=r=>{if(!rooms.includes(r))rooms.push(r);if(sc==='')delete S.roomSec[r];else S.roomSec[r]=+sc};
+    if(b&&/^\d+$/.test(a)&&+b>=+a&&+b-+a<300){for(let i=+a;i<=+b;i++)put(`${t} ${i}`)}else put(`${t} ${a.slice(0,20)}`);
     ls.set('jr_rooms',rooms);renderCards();fillRooms();saveS();$('#tFrom').value='';$('#tTo').value=''};
+  $('#cards').onchange=e=>{const sel=e.target.closest('[data-rs]');if(!sel)return;const r=rooms[+sel.dataset.rs];S.roomSec=S.roomSec||{};if(sel.value==='')delete S.roomSec[r];else S.roomSec[r]=+sel.value;saveS();renderCards()};
   $('#cards').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.sure){rooms.splice(+b.dataset.del,1);ls.set('jr_rooms',rooms);renderCards()}else{b.dataset.sure=1;b.textContent='متأكد؟'}};
   $('#printBtn').onclick=()=>{try{window.print()}catch(e){}};
 
