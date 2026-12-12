@@ -187,6 +187,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
         <button id="printBtn">🖨️ طباعة الباركودات</button>
       </div>
       <p class="mute noprint" style="font-size:14px">اكتب رقم واحد، أو من رقم إلى رقم عشان تضيف مجموعة.</p>
+      <div id="secSum" class="noprint" style="margin-top:10px"></div>
       <div class="cards" id="cards"></div>
     </div>
   </section>
@@ -736,7 +737,7 @@ else{
     try{await pub(topic,{type:'ready',id:b.dataset.ready,room:r?r.room:'',inv:r?r.inv:'',by:me})}catch(x){b.disabled=false;b.textContent=T('netErr')}};
 
   ['0','1'].forEach(i=>{$('#sec'+i+'n').value=S.sections[i].name;$('#sec'+i+'r').value=S.sections[i].rooms});
-  $('#secSave').onclick=()=>{S.sections=[0,1].map(i=>({name:$('#sec'+i+'n').value.trim().slice(0,20)||('القسم '+(i+1)),rooms:$('#sec'+i+'r').value.trim().slice(0,80)}));saveS();fillRooms();renderStaff();$('#secMsg').textContent='تم الحفظ ✓'};
+  $('#secSave').onclick=()=>{S.sections=[0,1].map(i=>({name:$('#sec'+i+'n').value.trim().slice(0,20)||('القسم '+(i+1)),rooms:$('#sec'+i+'r').value.trim().slice(0,80)}));saveS();fillRooms();renderStaff();renderCards();$('#secMsg').textContent='تم الحفظ ✓'};
 
   // ---- رضا العميل: متوسط التجهيز، تأخر التجهيز، التقييم المنخفض، والسؤال بعد التسليم
   function avgPrepMs(){const a=reqs.filter(r=>r.kind==='ord'&&r.readyAt).slice(-30).map(r=>r.readyAt-r.created).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null}
@@ -860,7 +861,10 @@ else{
   const logoOk=()=>/^data:image\/(jpeg|png|webp);base64,/.test(S.logo||'');
   function renderCards(){const el=$('#cards');
     if(!rooms.length){el.innerHTML='<div class="empty" style="grid-column:1/-1">أضف أول غرفة أو طاولة ويطلع باركودها هنا.</div>';return}
-    el.innerHTML=rooms.map((r,i)=>`<div class="qc">${logoOk()?`<img class="lg" src="${S.logo}" alt="">`:''}<div class="shop">${esc(S.name)}</div><b>${esc(r)}</b><div class="qr" id="q${i}"></div><div class="pfoot">صوّر الكود لطلب الخدمة 🛎️</div><button class="x" data-del="${i}">حذف</button></div>`).join('');
+    const sx=rooms.map(r=>secOfRoom(r)),cnt=S.sections.map((x,i)=>sx.filter(v=>v===i).length),none=sx.filter(v=>v==null).length;
+    $('#secSum').innerHTML=`<div class="row">${S.sections.map((x,i)=>`<span class="chip" style="background:#f7f1e8;color:var(--ink)">${esc(x.name)}: <b>${cnt[i]}</b> ${hasZone(x.rooms)?`<span dir="ltr" class="mute">(${esc(x.rooms)})</span>`:''}</span>`).join('')}${none?`<span class="chip" style="background:#fff4d6;color:#7a5a00">⚠️ بدون قسم: <b>${none}</b> — ترن عند كل الأقسام</span>`:''}</div>
+      <p class="mute" style="font-size:14px;margin:6px 0 0">تغيّر أرقام كل قسم من تبويب "الموظفين والحضور" ← الأقسام.</p>`;
+    el.innerHTML=rooms.map((r,i)=>`<div class="qc">${logoOk()?`<img class="lg" src="${S.logo}" alt="">`:''}<div class="shop">${esc(S.name)}</div><b>${esc(r)}</b><div class="noprint" style="margin-top:4px">${sx[i]!=null?`<span class="secTag">${esc(secName(sx[i]))}</span>`:'<span class="tag" style="background:#fff4d6;color:#7a5a00">بدون قسم</span>'}</div><div class="qr" id="q${i}"></div><div class="pfoot">صوّر الكود لطلب الخدمة 🛎️</div><button class="x" data-del="${i}">حذف</button></div>`).join('');
     rooms.forEach((r,i)=>qr(document.getElementById('q'+i),link(r),220))}
   $('#addRoom').onclick=()=>{const t=$('#tType').value,a=$('#tFrom').value.trim(),b=$('#tTo').value.trim();if(!a)return;
     if(b&&/^\d+$/.test(a)&&+b>=+a&&+b-+a<300){for(let i=+a;i<=+b;i++){const r=`${t} ${i}`;if(!rooms.includes(r))rooms.push(r)}}else{const r=`${t} ${a.slice(0,20)}`;if(!rooms.includes(r))rooms.push(r)}
