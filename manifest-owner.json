@@ -1,6 +1,6 @@
 {
- "name": "جرس — المالك",
- "short_name": "المالك",
+ "name": "طبق باها — المالك",
+ "short_name": "باها المالك",
  "id": "./?app=owner",
  "start_url": "./?app=owner",
  "scope": "./",
@@ -8,8 +8,8 @@
  "orientation": "portrait",
  "lang": "ar",
  "dir": "rtl",
- "background_color": "#fbf7f0",
- "theme_color": "#7a1f2b",
+ "background_color": "#4d281f",
+ "theme_color": "#4d281f",
  "icons": [
   {
    "src": "icons/owner-192.png",

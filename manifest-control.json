@@ -1,6 +1,6 @@
 {
- "name": "جرس — الكنترول",
- "short_name": "الكنترول",
+ "name": "طبق باها — الكنترول",
+ "short_name": "باها الكنترول",
  "id": "./?app=control",
  "start_url": "./?app=control",
  "scope": "./",
@@ -8,8 +8,8 @@
  "orientation": "portrait",
  "lang": "ar",
  "dir": "rtl",
- "background_color": "#fbf7f0",
- "theme_color": "#1f4e8c",
+ "background_color": "#4d281f",
+ "theme_color": "#4d281f",
  "icons": [
   {
    "src": "icons/control-192.png",

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>جرس الطاولات</title>
+<title>طبق باها</title>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
 // كل دور له تطبيق خاص: أيقونة واسم ومانيفست
 (function(){var q=new URLSearchParams(location.search),a=q.get('app')||(q.get('st')?'waiter':q.get('ca')?'cashier':q.get('ct')?'control':q.get('mg')||q.get('link')?'owner':(q.get('t')?'':'owner'));if(a==='manager')a='owner';
- var N={owner:['المالك','#7a1f2b'],cashier:['الكاشير','#2f6b46'],waiter:['الكومي','#c9772a'],control:['الكنترول','#1f4e8c'],manager:['المدير','#4b2a6b']};if(!N[a])return;window.__APP=a;
+ var N={owner:['باها المالك','#4d281f'],cashier:['باها الكاشير','#4d281f'],waiter:['باها الكومي','#4d281f'],control:['باها الكنترول','#4d281f']};if(!N[a])return;window.__APP=a;
  document.write('<link rel="manifest" href="manifest-'+a+'.json"><link rel="apple-touch-icon" href="icons/'+a+'-180.png"><link rel="icon" href="icons/'+a+'-192.png"><meta name="apple-mobile-web-app-title" content="'+N[a][0]+'"><meta name="theme-color" content="'+N[a][1]+'">')})();
 if('serviceWorker'in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>
@@ -16,20 +16,22 @@ if('serviceWorker'in navigator)addEventListener('load',function(){navigator.serv
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--bg:#fbf7f0;--card:#fff;--ink:#22161a;--mute:#76666a;--wine:#7a1f2b;--brass:#c9a227;--line:#eadfd3;--ok:#2f6b46;--red:#c62828}
+:root{--bg:#faf4ea;--card:#fff;--ink:#2b1a14;--mute:#7a665d;--wine:#4d281f;--acc:#e2232a;--brass:#e5b120;--line:#ecdfcf;--ok:#0d7a33;--red:#c62828}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Tajawal,system-ui,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 16px;font-weight:700}
 button:disabled{opacity:.5;cursor:default}
-.pri{background:var(--wine);color:#fff;border-color:transparent}
+.pri{background:var(--acc);color:#fff;border-color:transparent}
 input,select,textarea{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 12px;width:100%}
 input[type=checkbox]{width:22px;min-height:22px}input[type=color]{padding:2px;width:60px}
 :focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 .hide{display:none!important}.mute{color:var(--mute)}
 header{background:var(--wine);color:#fff8ef;padding:14px max(4vw,16px)}
 .top{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px}.brand img{width:46px;height:46px;border-radius:12px;object-fit:cover;background:#fff}
+.brand{display:flex;align-items:center;gap:12px}.brand img{height:54px;width:auto;max-width:150px;object-fit:contain}
+header{border-bottom:4px solid var(--brass)}nav.tabs button[aria-selected=true]{box-shadow:inset 0 3px 0 var(--acc)}
+.gHead{display:flex;justify-content:center;padding:14px 16px 10px}.gHead img{height:96px;width:auto;max-width:85vw;object-fit:contain}
 h1{margin:0;font-size:clamp(22px,4vw,34px);line-height:1.1}
 .badge{font-size:13px;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:99px}
 nav.tabs{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px);background:var(--wine)}
@@ -64,7 +66,7 @@ label.f{display:block;font-weight:700;font-size:15px}label.f input,label.f selec
 @media(max-width:600px){.req{grid-template-columns:auto minmax(0,1fr)}.acts{grid-column:1/-1;flex-direction:row}}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px}
 .qc{border:2px solid var(--wine);border-radius:16px;padding:12px;text-align:center;background:#fff}
-.qc .lg{height:40px;max-width:100px;object-fit:contain}.qc .shop{font-size:13px;color:var(--mute)}
+.qc .lg{height:54px;max-width:150px;object-fit:contain}.qc .shop{font-size:13px;color:var(--mute)}
 .qc .qr{display:flex;justify-content:center;margin:8px 0}.qc .qr img,.qc .qr canvas{width:140px;height:140px}
 .qc b{font-size:22px}.qc .x{min-height:34px;font-size:13px;padding:2px 10px;margin-top:6px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -117,7 +119,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
 
 <!-- ================= لوحة التحكم ================= -->
 <div id="admin" class="hide">
-<header><div class="top"><div class="brand"><img id="aLogo" class="hide" alt=""><div><h1 id="aTitle">🛎️ جرس الطاولات</h1><span id="aRole" style="color:#f1d9d9;font-size:14px">لوحة المالك</span></div></div>
+<header><div class="top"><div class="brand"><img id="aLogo" src="assets/logo-hdr.webp" alt="طبق باها"><div><h1 id="aTitle">طبق باها</h1><span id="aRole" style="color:#f1d9d9;font-size:14px">لوحة المالك</span></div></div>
 <div class="row"><button class="sound" id="soundBtn">🔕 تفعيل صوت الجرس</button><span class="badge" id="conn">جاري الاتصال…</span><select id="langSel" class="hide" aria-label="Language" style="width:auto;min-height:34px;padding:2px 8px;font-size:14px;color:var(--ink);background:#fff"><option value="ar">عربي</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="ur">اردو</option><option value="bn">বাংলা</option></select><button id="resetRole" class="hide" style="min-height:34px;font-size:13px;padding:2px 10px;color:var(--ink)">تغيير الجهاز</button></div></div></header>
 <nav class="tabs" role="tablist" id="tabs">
   <button data-t="reqs" aria-selected="true">الطلبات</button>
@@ -272,7 +274,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
       <h2>هوية المطعم</h2>
       <div class="g2">
         <label class="f">اسم المطعم<input id="sName" maxlength="40"></label>
-        <label class="f">اللون الأساسي<input id="sColor" type="color" value="#7a1f2b"></label>
+        <label class="f">اللون الأساسي<input id="sColor" type="color" value="#4d281f"></label>
         <label class="f">الشعار<input id="sLogo" type="file" accept="image/*"></label>
       </div>
       <div class="row" style="margin-top:8px"><img id="logoPrev" class="hide" style="height:56px;border-radius:10px" alt=""><button id="logoDel" class="hide">إزالة الشعار</button></div>
@@ -321,7 +323,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
 
 <!-- ================= صفحة الزبون ================= -->
 <div id="guest" class="hide">
-<header><div class="brand"><img id="gLogo" class="hide" alt=""><h1 id="gShop">🛎️ أهلاً بك</h1></div></header>
+<header class="gHead"><img id="gLogo" src="assets/logo-hdr.webp" alt="طبق باها"><h1 id="gShop" class="hide">طبق باها</h1></header>
 <div class="g">
   <p id="gHello" class="hide" style="font-size:20px;font-weight:800;color:var(--wine);margin:0 0 6px"></p>
   <span class="mute">أنت في</span><p class="big" id="gRoom"></p>
@@ -403,9 +405,9 @@ const hasZone=s=>!!String(s||'').trim();
 const inRanges=(n,spec)=>n!=null&&String(spec).split(/[,،\s]+/).some(p=>{const m=p.match(/^(\d+)(?:-(\d+))?$/);return m&&n>=+m[1]&&n<=+(m[2]||m[1])});
 const openNow=c=>{if(!c||!c.hoursOn)return true;const [fh,fm]=(c.from||'00:00').split(':').map(Number),[th,tm]=(c.to||'23:59').split(':').map(Number);
   const d=new Date(),n=d.getHours()*60+d.getMinutes(),f=fh*60+fm,t=th*60+tm;return f<=t?(n>=f&&n<=t):(n>=f||n<=t)};
-function applyBrand(c){if(!c)return;if(/^#[0-9a-f]{6}$/i.test(c.color||''))document.documentElement.style.setProperty('--wine',c.color);
-  const ok=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(c.logo||'');
-  ['#aLogo','#gLogo'].forEach(s=>{const i=$(s);if(ok){i.src=c.logo;i.classList.remove('hide')}else i.classList.add('hide')})}
+function applyBrand(c){if(!c)return;if(/^#[0-9a-f]{6}$/i.test(c.color||'')&&c.color.toLowerCase()!=='#7a1f2b')document.documentElement.style.setProperty('--wine',c.color);
+  const ok=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(c.logoHdr||'');
+  ['#aLogo','#gLogo'].forEach(s=>{const i=$(s);if(i){i.src=ok?c.logoHdr:'assets/logo-hdr.webp';i.classList.remove('hide')}})}
 async function loadCfg(topic){try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),7000);
   const txt=await (await fetch(NTFY+encodeURIComponent(topic+'-cfg')+'/json?poll=1&since=all',{signal:ctl.signal})).text();
   const groups={};txt.split('\n').forEach(l=>{try{const m=JSON.parse(l);if(m.event!=='message')return;const p=JSON.parse(m.message);if(p.type!=='cfg')return;(groups[p.v]=groups[p.v]||{n:p.n,parts:{}}).parts[p.i]=p.d}catch(e){}});
@@ -564,11 +566,11 @@ else{
   {const old=ls.get('jr_role',null);if(old&&old.topic){const k={staff:'waiter',control:'control',manager:'manager',cashier:'cashier'}[old.kind||'staff'];if(!ls.get('jr_role_'+k,null))ls.set('jr_role_'+k,old);ls.set('jr_role',null);ls.set('jr_default_app',k)}}
   if(APP==='owner'&&!P.get('app')&&!P.get('link')){const k=ls.get('jr_default_app',null);if(k&&ls.get('jr_role_'+k,null)){location.replace(location.pathname+'?app='+k);throw 0}}
   const role=APP==='owner'?null:ls.get(RK,null),rk=role&&role.topic?(role.kind||'staff'):APP==='owner'?'admin':'none';
-  if(rk==='none'){document.body.innerHTML=`<div class="g"><h1 style="color:var(--wine)">🛎️ جرس الطاولات</h1><p style="font-size:18px">هذا الجهاز لسا ما انربط.</p><p>اطلب من المالك يفتح تبويب <b>"الموظفين والحضور"</b>، وصوّر الباركود الخاص فيك بكاميرا الجوال.</p></div>`;throw 0}
+  if(rk==='none'){document.body.innerHTML=`<div class="g"><img src="assets/logo-light.webp" alt="طبق باها" style="height:110px;margin-bottom:10px"><p style="font-size:18px">هذا الجهاز لسا ما انربط.</p><p>اطلب من المالك يفتح تبويب <b>"الموظفين والحضور"</b>، وصوّر الباركود الخاص فيك بكاميرا الجوال.</p></div>`;throw 0}
   const isStaff=rk==='staff',isControl=rk==='control',isMgr=rk==='manager',isCashier=rk==='cashier',isAdmin=rk==='admin',canCash=isAdmin||isCashier;
   const me=isStaff?role.name:isControl?'الكنترول':isMgr?'المدير':'الكاشير';
-  const S=Object.assign({name:'',color:'#7a1f2b',logo:'',url:'',topic:'jaras-'+rid(18),hoursOn:false,from:'08:00',to:'02:00',pin:false,esc:2,cashRing:true,cashDelay:60,roomSec:{},quietOn:false,qFrom:'13:00',qTo:'16:00',qSec:'all',peak:4,repAt:'23:30',prepAlert:15,checkMin:5,review:'',sections:[{name:'القسم الأول',rooms:''},{name:'القسم الثاني',rooms:''}],ptVal:1,penalty:5,latePen:1,staff:[]},ls.get('jr_settings',{}));
-  delete S.menu;
+  const S=Object.assign({name:'طبق باها',color:'#4d281f',logo:'',url:'',topic:'jaras-'+rid(18),hoursOn:false,from:'08:00',to:'02:00',pin:false,esc:2,cashRing:true,cashDelay:60,roomSec:{},quietOn:false,qFrom:'13:00',qTo:'16:00',qSec:'all',peak:4,repAt:'23:30',prepAlert:15,checkMin:5,review:'',sections:[{name:'القسم الأول',rooms:''},{name:'القسم الثاني',rooms:''}],ptVal:1,penalty:5,latePen:1,staff:[]},ls.get('jr_settings',{}));
+  delete S.menu;if(!S.name)S.name='طبق باها';if(!S.color||S.color.toLowerCase()==='#7a1f2b')S.color='#4d281f';
   if(/^https?:/.test(location.protocol))S.url=S.url||location.origin+location.pathname;else if(!S.url)$('#fileWarn').classList.remove('hide');
   ls.set('jr_settings',S);
   const topic=isAdmin?S.topic:role.topic;
@@ -666,7 +668,7 @@ else{
   function renderReqs(){renderCtrl();renderMgr();
     const vis=reqs.filter(r=>!r.hidden&&visible(r)),open=vis.filter(r=>r.status!=='done'),nw=open.filter(r=>r.status==='new').length;
     $('#count').textContent=open.length?T('openN',{n:open.length}):T('noOpen');
-    document.title=nw?`🔔 (${nw}) جرس الطاولات`:'جرس الطاولات';
+    document.title=nw?`🔔 (${nw}) طبق باها`:'طبق باها';
     const RK={new:0,prep:1,sched:1,seen:2,done:3};const list=vis.filter(r=>filter==='all'||r.status!=='done').slice().sort((a,b)=>RK[a.status]-RK[b.status]||(b.kind==='complaint')-(a.kind==='complaint')||b.ts-a.ts).slice(0,150);
     $('#reqs').innerHTML=list.length?list.map(r=>{const parts=String(trRoom(r.room)).split(' ');const n=parts.pop();
       const inv=r.kind==='ord'?` · ${T('invoice')} <b dir="ltr">#${esc(r.inv)}</b>`:'';
@@ -876,13 +878,13 @@ else{
   let rooms=ls.get('jr_rooms',[]);
   const link=r=>`${S.url}?t=${encodeURIComponent(topic)}&r=${encodeURIComponent(r)}${S.name?'&n='+encodeURIComponent(S.name):''}`;
   const qr=(el,text,size)=>{try{el.innerHTML='';new QRCode(el,{text,width:size,height:size,correctLevel:QRCode.CorrectLevel.M})}catch(e){el.textContent='تعذّر رسم الباركود'}};
-  const logoOk=()=>/^data:image\/(jpeg|png|webp);base64,/.test(S.logo||'');
+  const logoOk=()=>/^data:image\/(jpeg|png|webp);base64,/.test(S.logo||'');const logoSrc=()=>logoOk()?S.logo:'assets/logo-light.webp';
   function renderCards(){const el=$('#cards');
     if(!rooms.length){el.innerHTML='<div class="empty" style="grid-column:1/-1">أضف أول غرفة أو طاولة ويطلع باركودها هنا.</div>';return}
     const sx=rooms.map(r=>secOfRoom(r)),cnt=S.sections.map((x,i)=>sx.filter(v=>v===i).length),none=sx.filter(v=>v==null).length;
     $('#secSum').innerHTML=`<div class="row">${S.sections.map((x,i)=>`<span class="chip" style="background:#f7f1e8;color:var(--ink)">${esc(x.name)}: <b>${cnt[i]}</b> ${hasZone(x.rooms)?`<span dir="ltr" class="mute">(${esc(x.rooms)})</span>`:''}</span>`).join('')}${none?`<span class="chip" style="background:#fff4d6;color:#7a5a00">⚠️ بدون قسم: <b>${none}</b> — ترن عند كل الأقسام</span>`:''}</div>
       <p class="mute" style="font-size:14px;margin:6px 0 0">غيّر قسم أي طاولة من القائمة اللي على بطاقتها، أو اختر القسم وقت الإضافة. وأسماء الأقسام تغيّرها من تبويب "الموظفين والحضور".</p>`;
-    el.innerHTML=rooms.map((r,i)=>`<div class="qc">${logoOk()?`<img class="lg" src="${S.logo}" alt="">`:''}<div class="shop">${esc(S.name)}</div><b>${esc(r)}</b><div class="noprint" style="margin-top:6px"><select data-rs="${i}" aria-label="قسم ${esc(r)}" style="width:auto;min-height:36px;padding:2px 8px;font-size:14px;${sx[i]==null?'background:#fff4d6;color:#7a5a00;':'background:var(--wine);color:#fff;'}"><option value="">بدون قسم</option>${S.sections.map((x,k)=>`<option value="${k}" ${sx[i]===k?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div><div class="qr" id="q${i}"></div><div class="pfoot">صوّر الكود لطلب الخدمة 🛎️</div><button class="x" data-del="${i}">حذف</button></div>`).join('');
+    el.innerHTML=rooms.map((r,i)=>`<div class="qc"><img class="lg" src="${logoSrc()}" alt="${esc(S.name)}"><b>${esc(r)}</b><div class="noprint" style="margin-top:6px"><select data-rs="${i}" aria-label="قسم ${esc(r)}" style="width:auto;min-height:36px;padding:2px 8px;font-size:14px;${sx[i]==null?'background:#fff4d6;color:#7a5a00;':'background:var(--wine);color:#fff;'}"><option value="">بدون قسم</option>${S.sections.map((x,k)=>`<option value="${k}" ${sx[i]===k?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div><div class="qr" id="q${i}"></div><div class="pfoot">صوّر الكود لطلب الخدمة 🛎️</div><button class="x" data-del="${i}">حذف</button></div>`).join('');
     rooms.forEach((r,i)=>qr(document.getElementById('q'+i),link(r),220))}
   $('#addRoom').onclick=()=>{const t=$('#tType').value,a=$('#tFrom').value.trim(),b=$('#tTo').value.trim(),sc=$('#tSec').value;if(!a)return;S.roomSec=S.roomSec||{};
     const put=r=>{if(!rooms.includes(r))rooms.push(r);if(sc==='')delete S.roomSec[r];else S.roomSec[r]=+sc};
@@ -898,13 +900,13 @@ else{
   async function drawCard(room,logo,o){o=o||{};const W=1000,H=1400,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),col=getComputedStyle(document.documentElement).getPropertyValue('--wine').trim()||'#7a1f2b';
     x.fillStyle='#fff';x.fillRect(0,0,W,H);x.strokeStyle=col;x.lineWidth=16;const r=60;x.beginPath();x.roundRect?x.roundRect(30,30,W-60,H-60,r):x.rect(30,30,W-60,H-60);x.stroke();
     x.direction='rtl';x.textAlign='center';let y=120;
-    if(logo){const h=150,w=Math.min(400,logo.width*h/logo.height);x.drawImage(logo,(W-w)/2,y-20,w,h);y+=170}
-    if(S.name){x.fillStyle='#76666a';x.font='700 46px Tajawal, sans-serif';x.fillText(S.name,W/2,y+30);y+=80}
-    x.fillStyle=o.color||col;let fs=120;x.font=`800 ${fs}px Tajawal, sans-serif`;while(x.measureText(room).width>W-140&&fs>60){fs-=6;x.font=`800 ${fs}px Tajawal, sans-serif`}x.fillText(room,W/2,y+100);y+=150;
+    if(logo){let w=560,h=w*logo.height/logo.width;if(h>220){h=220;w=h*logo.width/logo.height}x.drawImage(logo,(W-w)/2,y-40,w,h);y+=h-10}
+    if(S.name&&!logo){x.fillStyle='#7a665d';x.font='700 46px Tajawal, sans-serif';x.fillText(S.name,W/2,y+30);y+=80}
+    x.fillStyle=o.color||'#e2232a';let fs=120;x.font=`800 ${fs}px Tajawal, sans-serif`;while(x.measureText(room).width>W-140&&fs>60){fs-=6;x.font=`800 ${fs}px Tajawal, sans-serif`}x.fillText(room,W/2,y+100);y+=150;
     const q=qrCanvas(o.url||link(room),640);if(q)x.drawImage(q,(W-640)/2,y,640,640);y+=700;
     x.fillStyle='#22161a';x.font='800 54px Tajawal, sans-serif';x.fillText(o.l1||'صوّر الكود لطلب الخدمة',W/2,Math.min(y+20,H-110));
     x.fillStyle='#76666a';x.font='500 32px Tajawal, sans-serif';x.fillText(o.l2||'نداء الموظف · طلب الحساب · التقييم',W/2,Math.min(y+80,H-60));return c}
-  async function buildPdf(items,per,fname,msg){await loadJsPDF();await document.fonts.ready;const logo=logoOk()?await loadImg(S.logo):null;const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+  async function buildPdf(items,per,fname,msg){await loadJsPDF();await document.fonts.ready;const logo=await loadImg(logoSrc());const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
     const G={1:[1,1],2:[1,2],4:[2,2],6:[2,3],9:[3,3]}[per],PW=210,PH=297,M=8,cw=(PW-M*2)/G[0],ch=(PH-M*2)/G[1];
     for(let i=0;i<items.length;i++){const k=i%per;if(i&&!k)doc.addPage();msg.textContent=`جاري التجهيز… ${i+1} من ${items.length}`;
       const it=items[i],cv=await drawCard(it.title,logo,it),cx=k%G[0],cy=Math.floor(k/G[0]);let w=cw-6,h=w*1.4;if(h>ch-6){h=ch-6;w=h/1.4}
@@ -924,7 +926,7 @@ else{
   $('#pdfBtn').onclick=async()=>{const b=$('#pdfBtn'),msg=$('#pdfMsg'),f=$('#pdfSec').value,per=+$('#pdfPer').value;
     const list=rooms.filter(r=>f==='all'?true:f==='none'?secOfRoom(r)==null:secOfRoom(r)===+f);if(!list.length){msg.textContent='ما فيه طاولات في هذا الاختيار';return}
     b.disabled=true;msg.textContent='جاري التجهيز…';
-    try{await loadJsPDF();await document.fonts.ready;const logo=logoOk()?await loadImg(S.logo):null;const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+    try{await loadJsPDF();await document.fonts.ready;const logo=await loadImg(logoSrc());const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
       const G={1:[1,1],2:[1,2],4:[2,2],6:[2,3],9:[3,3]}[per],PW=210,PH=297,M=8,cw=(PW-M*2)/G[0],ch=(PH-M*2)/G[1];
       for(let i=0;i<list.length;i++){const k=i%per;if(i&&!k)doc.addPage();msg.textContent=`جاري التجهيز… ${i+1} من ${list.length}`;
         const cv=await drawCard(list[i],logo),cx=k%G[0],cy=Math.floor(k/G[0]);let w=cw-6,h=w*1.4;if(h>ch-6){h=ch-6;w=h/1.4}
@@ -988,7 +990,7 @@ else{
     const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='تقرير-الطلبات.csv';a.click()};
 
   // ---- الإعدادات
-  const fill=()=>{$('#sName').value=S.name;$('#sColor').value=S.color||'#7a1f2b';$('#sUrl').value=S.url;$('#sTopic').value=S.topic;$('#sHoursOn').checked=S.hoursOn;$('#sFrom').value=S.from;$('#sTo').value=S.to;$('#sPin').checked=S.pin;$('#sEsc').value=S.esc;$('#sCashRing').checked=S.cashRing!==false;$('#sCashDelay').value=S.cashDelay;$('#sPrepAlert').value=S.prepAlert;$('#sPeak').value=S.peak;$('#sQuietOn').checked=!!S.quietOn;$('#sQFrom').value=S.qFrom;$('#sQTo').value=S.qTo;$('#sQSec').value=S.qSec;$('#sRepAt').value=S.repAt;$('#sCheck').value=S.checkMin;$('#sReview').value=S.review;$('#sPtVal').value=S.ptVal;$('#sPen').value=S.penalty;$('#sLatePen').value=S.latePen;
+  const fill=()=>{$('#sName').value=S.name;$('#sColor').value=S.color||'#4d281f';$('#sUrl').value=S.url;$('#sTopic').value=S.topic;$('#sHoursOn').checked=S.hoursOn;$('#sFrom').value=S.from;$('#sTo').value=S.to;$('#sPin').checked=S.pin;$('#sEsc').value=S.esc;$('#sCashRing').checked=S.cashRing!==false;$('#sCashDelay').value=S.cashDelay;$('#sPrepAlert').value=S.prepAlert;$('#sPeak').value=S.peak;$('#sQuietOn').checked=!!S.quietOn;$('#sQFrom').value=S.qFrom;$('#sQTo').value=S.qTo;$('#sQSec').value=S.qSec;$('#sRepAt').value=S.repAt;$('#sCheck').value=S.checkMin;$('#sReview').value=S.review;$('#sPtVal').value=S.ptVal;$('#sPen').value=S.penalty;$('#sLatePen').value=S.latePen;
     $('#mgrTopic').textContent=S.topic+'-mgr';const lp=$('#logoPrev');if(logoOk()){lp.src=S.logo;lp.classList.remove('hide');$('#logoDel').classList.remove('hide')}else{lp.classList.add('hide');$('#logoDel').classList.add('hide')}
     $('#pinPanel').style.display=S.pin&&!isStaff?'':'none';$('#pinToday').textContent=dailyPin(topic);qr($('#adminQr'),`${S.url}?link=${encodeURIComponent(S.topic)}`,170)};
   $('#sLogo').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=96,r=Math.min(s/img.width,s/img.height);c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
@@ -997,7 +999,7 @@ else{
   $('#logoDel').onclick=()=>{S.logo='';saveS();applyBrand(S);fill();renderCards()};
   $('#saveSet').onclick=()=>{const t=$('#sTopic').value.trim().replace(/[^\w-]/g,'');if(t.length<10){$('#setMsg').textContent='كود الربط قصير';return}
     const ch=t!==S.topic;Object.assign(S,{name:$('#sName').value.trim().slice(0,40),color:$('#sColor').value,url:$('#sUrl').value.trim(),topic:t,hoursOn:$('#sHoursOn').checked,from:$('#sFrom').value,to:$('#sTo').value,pin:$('#sPin').checked,esc:Math.max(1,+$('#sEsc').value||2),cashRing:$('#sCashRing').checked,cashDelay:Math.max(0,+$('#sCashDelay').value||0),prepAlert:Math.max(1,+$('#sPrepAlert').value||15),peak:Math.max(2,+$('#sPeak').value||4),quietOn:$('#sQuietOn').checked,qFrom:$('#sQFrom').value||'13:00',qTo:$('#sQTo').value||'16:00',qSec:$('#sQSec').value,repAt:$('#sRepAt').value||'23:30',checkMin:Math.max(0,+$('#sCheck').value||0),review:/^https:\/\//.test($('#sReview').value.trim())?$('#sReview').value.trim():'',ptVal:Math.max(0,+$('#sPtVal').value||0),penalty:Math.max(0,+$('#sPen').value||0),latePen:Math.max(0,+$('#sLatePen').value||0)});
-    ls.set('jr_settings',S);publishCfg();applyBrand(S);$('#aTitle').textContent=S.name||'🛎️ جرس الطاولات';$('#setMsg').textContent='تم الحفظ ✓';fill();renderCards();renderStaff();if(ch)location.reload()};
+    ls.set('jr_settings',S);publishCfg();applyBrand(S);$('#aTitle').textContent=S.name||'طبق باها';$('#setMsg').textContent='تم الحفظ ✓';fill();renderCards();renderStaff();if(ch)location.reload()};
 
   if(isAdmin){fill();renderCards();renderStaff()}
   fillRooms();renderReqs();renderPres();renderDuty();renderLow();renderChecks();setTimeout(()=>{checkPeak();renderMgr();renderSup();renderAwards();renderPerf();renderMgrFraud()},2500);

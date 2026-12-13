@@ -1,6 +1,6 @@
 {
- "name": "جرس — الكومي",
- "short_name": "الكومي",
+ "name": "طبق باها — الكومي",
+ "short_name": "باها الكومي",
  "id": "./?app=waiter",
  "start_url": "./?app=waiter",
  "scope": "./",
@@ -8,8 +8,8 @@
  "orientation": "portrait",
  "lang": "ar",
  "dir": "rtl",
- "background_color": "#fbf7f0",
- "theme_color": "#c9772a",
+ "background_color": "#4d281f",
+ "theme_color": "#4d281f",
  "icons": [
   {
    "src": "icons/waiter-192.png",

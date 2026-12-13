@@ -1,6 +1,6 @@
 {
- "name": "جرس — الكاشير",
- "short_name": "الكاشير",
+ "name": "طبق باها — الكاشير",
+ "short_name": "باها الكاشير",
  "id": "./?app=cashier",
  "start_url": "./?app=cashier",
  "scope": "./",
@@ -8,8 +8,8 @@
  "orientation": "portrait",
  "lang": "ar",
  "dir": "rtl",
- "background_color": "#fbf7f0",
- "theme_color": "#2f6b46",
+ "background_color": "#4d281f",
+ "theme_color": "#4d281f",
  "icons": [
   {
    "src": "icons/cashier-192.png",
