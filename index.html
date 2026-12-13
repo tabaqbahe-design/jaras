@@ -308,16 +308,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
         <label class="f">وقت إرسال التقرير اليومي لجوال المدير<input id="sRepAt" type="time" value="23:30"></label>
         <label class="f">رابط تقييمكم في قوقل ماب (اختياري)<input id="sReview" dir="ltr" placeholder="https://g.page/r/..."></label>
       </div>
-      <h2 style="margin-top:20px">📲 تابعونا (تظهر للعميل أسفل صفحته)</h2>
-      <p class="mute" style="margin:0 0 8px;font-size:14px">اكتب اسم الحساب (مثل tabaqbaha) أو الرابط كامل. اللي تتركه فاضي ما يظهر.</p>
-      <div class="g2">
-        <label class="f">👻 سناب شات<input id="soSnap" dir="ltr" placeholder="اسم الحساب"></label>
-        <label class="f">📸 إنستغرام<input id="soInsta" dir="ltr" placeholder="اسم الحساب"></label>
-        <label class="f">🎵 تيك توك<input id="soTik" dir="ltr" placeholder="اسم الحساب"></label>
-        <label class="f">✖️ إكس (تويتر)<input id="soX" dir="ltr" placeholder="اسم الحساب"></label>
-        <label class="f">💬 واتساب<input id="soWa" dir="ltr" placeholder="05xxxxxxxx" inputmode="tel"></label>
-        <label class="f">📍 موقعنا في قوقل ماب<input id="soMap" dir="ltr" placeholder="https://maps.app.goo.gl/..."></label>
-      </div>
+      <h2 style="margin-top:20px" id="socH">📲 تابعونا — حسابات المطعم</h2>
+      <p class="mute" style="margin:0 0 8px;font-size:14px">علّم ☑️ على الحساب اللي تبيه يظهر للعميل أسفل صفحته، واكتب اسم الحساب (مثل tabaqbaha) أو الرابط كامل. لما يضغطه العميل يفتح الرابط.</p>
+      <div id="socList" class="socl"></div>
       <h2 style="margin-top:20px">المكافآت والعقوبات</h2>
       <div class="g2">
         <label class="f">قيمة النقطة بالريال (للمكافأة والخصم)<input id="sPtVal" type="number" min="0" step="0.5" value="1"></label>
@@ -372,6 +365,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
 @keyframes glow{50%{box-shadow:0 10px 34px rgba(226,35,42,.7)}}
 #guest .panel{border-radius:20px}
 @media (prefers-reduced-motion:reduce){#guest .choice.main{animation:none}}
+.socl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px}
+.socl label{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:#fff;font-weight:700}
+.socl label.on{border-color:var(--ok);background:#f2faf4}.socl input[type=text]{min-height:40px}.socl .nm{white-space:nowrap}
 .soc{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .soc a{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:8px 18px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(243,210,122,.5);color:#fff;text-decoration:none;font-weight:800;font-size:16px}
 .soc a:active{transform:scale(.96)}.soc a.rv{background:#e5b120;color:#2b1a14;border-color:#e5b120}
@@ -444,6 +440,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
 {
 const NTFY='https://ntfy.sh/';
 const KINDS={gift:'هدية اعتذار',ord:'طلب جاهز (فاتورة)',scan:'زبون يطلب خدمة',call:'نداء الموظف',bill:'طلب الحساب',water:'ماء / مناديل',order:'طلب آخر',complaint:'شكوى'};
+const SOC=[['snap','👻','سناب شات','https://www.snapchat.com/add/'],['insta','📸','إنستغرام','https://www.instagram.com/'],['tik','🎵','تيك توك','https://www.tiktok.com/@'],['x','✖️','إكس (تويتر)','https://x.com/'],
+ ['fb','📘','فيسبوك','https://www.facebook.com/'],['yt','▶️','يوتيوب','https://www.youtube.com/@'],['wa','💬','واتساب','wa'],['tel','📞','اتصل بنا','tel'],['map','📍','موقعنا في الخريطة',''],['rv','⭐','قيّمنا على قوقل',''],['web','🌐','موقعنا الإلكتروني',''],
+ ['hs','🛵','هنقرستيشن',''],['jahez','🛵','جاهز',''],['keeta','🛵','كيتا',''],['marsool','🛵','مرسول',''],['chefz','🛵','ذا شفز','']];
 const REASONS=['الطلب تأخر','الأكل بارد','الطلب غلط','النظافة','تعامل الموظف','الجودة أو الطعم','غير ذلك'];
 const ICON={gift:'🎁',ord:'🍽️',scan:'🛎️',call:'🛎️',bill:'🧾',water:'💧',order:'📝',complaint:'⚠️'};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -634,12 +633,13 @@ if(P.get('t')&&P.get('r')){
   $('#noteCancel').onclick=()=>$('#noteBox').classList.add('hide');
   $('#gPin').onsubmit=e=>{e.preventDefault();if($('#pinIn').value.trim()===dailyPin(topic)){try{sessionStorage.setItem('jr_pin'+topic,dayKey())}catch(x){}$('#gPin').classList.add('hide');begin()}else $('#pinErr').textContent='الرمز غير صحيح'};
   // روابط تابعونا: من اسم الحساب أو رابط https فقط
-  function socialLinks(c){const so=(c&&c.social)||{},h=v=>String(v||'').trim().replace(/^@/,''),ok=u=>/^https:\/\/[^\s"'<>]+$/.test(u)?u:'';
-    const mk=(v,base)=>{v=String(v||'').trim();if(!v)return'';if(/^https:\/\//.test(v))return ok(v);const n=h(v);return /^[\w.\-]{1,40}$/.test(n)?base+n:''};
-    const wa=(()=>{let d=String(so.wa||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('05'))d='966'+d.slice(1);else if(d.startsWith('5')&&d.length===9)d='966'+d;return d.length>=11?'https://wa.me/'+d:''})();
-    return[['👻','سناب شات',mk(so.snap,'https://www.snapchat.com/add/')],['📸','إنستغرام',mk(so.insta,'https://www.instagram.com/')],['🎵','تيك توك',mk(so.tik,'https://www.tiktok.com/@')],
-      ['✖️','إكس',mk(so.x,'https://x.com/')],['💬','واتساب',wa],['📍','موقعنا',ok(String(so.map||'').trim())],['⭐','قيّمنا على قوقل',ok(String((c&&c.review)||'').trim()),'rv']].filter(x=>x[2])}
-  function renderFollow(c){const L=socialLinks(c);$('#follow').classList.toggle('hide',!L.length);$('#socBtns').innerHTML=L.map(([i,t,u,cl])=>`<a class="${cl||''}" href="${esc(u)}" target="_blank" rel="noopener">${i} ${t}</a>`).join('')}
+  function socialLinks(c){const so=Object.assign({},(c&&c.social)||{});if(c&&c.review&&!so.rv)so.rv={on:true,v:c.review};const ok=u=>/^https:\/\/[^\s"'<>]+$/.test(u)?u:'';
+    const digits=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('05'))d='966'+d.slice(1);else if(d.startsWith('5')&&d.length===9)d='966'+d;return d.length>=11?d:''};
+    return SOC.map(([k,ic,nm,base])=>{const e=typeof so[k]==='string'?{on:true,v:so[k]}:so[k];if(!e||!e.on)return null;const v=String(e.v||'').trim();if(!v)return null;let u='';
+      if(base==='wa'){const d=digits(v);u=d?'https://wa.me/'+d:''}else if(base==='tel'){const d=digits(v);u=d?'tel:+'+d:''}
+      else if(/^https:\/\//.test(v))u=ok(v);else if(base){const n=v.replace(/^@/,'');u=/^[\w.\-]{1,40}$/.test(n)?base+n:''}
+      return u?[ic,nm,u,k==='rv'?'rv':'']:null}).filter(Boolean)}
+  function renderFollow(c){const L=socialLinks(c);$('#follow').classList.toggle('hide',!L.length);$('#socBtns').innerHTML=L.map(([i,t,u,cl])=>`<a class="${cl||''}" href="${esc(u)}" ${u.startsWith('tel:')?'':'target="_blank" rel="noopener"'}>${i} ${t}</a>`).join('')}
   loadCfg(topic).then(async c=>{cfgG=c;await histP;renderTrack();renderFollow(c);if(c){applyBrand(c);if(c.name){$('#gShop').textContent=c.name;document.title=room+' — '+c.name;hello(c.name)}}
     if(!openNow(c)){$('#gClosed').classList.remove('hide');return}
     let ok=false;try{ok=sessionStorage.getItem('jr_pin'+topic)===dayKey()}catch(e){}
@@ -1093,7 +1093,9 @@ else{
     const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='تقرير-الطلبات.csv';a.click()};
 
   // ---- الإعدادات
-  const fill=()=>{$('#sName').value=S.name;$('#sColor').value=S.color||'#4d281f';$('#sUrl').value=S.url;$('#sTopic').value=S.topic;$('#sHoursOn').checked=S.hoursOn;$('#sFrom').value=S.from;$('#sTo').value=S.to;$('#sPin').checked=S.pin;$('#sEsc').value=S.esc;$('#sCashRing').checked=S.cashRing!==false;$('#sCashDelay').value=S.cashDelay;$('#sPrepAlert').value=S.prepAlert;$('#sLockOn').checked=S.lockOn!==false;$('#sLockMin').value=S.lockMin||30;$('#sApolOn').checked=S.apolOn!==false;$('#sApolReq').value=S.apolReq;$('#sGift').value=S.gift||'';$('#sPeak').value=S.peak;$('#sQuietOn').checked=!!S.quietOn;$('#sQFrom').value=S.qFrom;$('#sQTo').value=S.qTo;$('#sQSec').value=S.qSec;$('#sRepAt').value=S.repAt;$('#sCheck').value=S.checkMin;$('#sReview').value=S.review;{const so=S.social||{};[['soSnap','snap'],['soInsta','insta'],['soTik','tik'],['soX','x'],['soWa','wa'],['soMap','map']].forEach(([i,k])=>$('#'+i).value=so[k]||'')}$('#sPtVal').value=S.ptVal;$('#sPen').value=S.penalty;$('#sLatePen').value=S.latePen;
+  const fill=()=>{$('#sName').value=S.name;$('#sColor').value=S.color||'#4d281f';$('#sUrl').value=S.url;$('#sTopic').value=S.topic;$('#sHoursOn').checked=S.hoursOn;$('#sFrom').value=S.from;$('#sTo').value=S.to;$('#sPin').checked=S.pin;$('#sEsc').value=S.esc;$('#sCashRing').checked=S.cashRing!==false;$('#sCashDelay').value=S.cashDelay;$('#sPrepAlert').value=S.prepAlert;$('#sLockOn').checked=S.lockOn!==false;$('#sLockMin').value=S.lockMin||30;$('#sApolOn').checked=S.apolOn!==false;$('#sApolReq').value=S.apolReq;$('#sGift').value=S.gift||'';$('#sPeak').value=S.peak;$('#sQuietOn').checked=!!S.quietOn;$('#sQFrom').value=S.qFrom;$('#sQTo').value=S.qTo;$('#sQSec').value=S.qSec;$('#sRepAt').value=S.repAt;$('#sCheck').value=S.checkMin;$('#sReview').value=S.review;{const so=S.social||{};if(S.review&&!so.rv)so.rv={on:true,v:S.review};$('#socList').innerHTML=SOC.map(([k,ic,nm,base])=>{const e=typeof so[k]==='string'?{on:true,v:so[k]}:(so[k]||{});
+     return `<label class="${e.on&&e.v?'on':''}"><input type="checkbox" data-sk="${k}" ${e.on?'checked':''} aria-label="إظهار ${nm}"><span class="nm">${ic} ${nm}</span><input type="text" dir="ltr" data-sv="${k}" value="${esc(e.v||'')}" placeholder="${base==='wa'?'05xxxxxxxx':base==='tel'?'05xxxxxxxx':base?'اسم الحساب أو الرابط':'https://...'}" maxlength="200"></label>`}).join('');
+     $('#socList').oninput=$('#socList').onchange=e=>{const l=e.target.closest('label');if(l){const t=l.querySelector('[data-sv]'),c=l.querySelector('[data-sk]');if(e.target===t&&t.value.trim()&&!c.dataset.touched)c.checked=true;if(e.target===c)c.dataset.touched=1;l.classList.toggle('on',c.checked&&!!t.value.trim())}}}$('#sPtVal').value=S.ptVal;$('#sPen').value=S.penalty;$('#sLatePen').value=S.latePen;
     $('#mgrTopic').textContent=S.topic+'-mgr';const lp=$('#logoPrev');if(logoOk()){lp.src=S.logo;lp.classList.remove('hide');$('#logoDel').classList.remove('hide')}else{lp.classList.add('hide');$('#logoDel').classList.add('hide')}
     $('#pinPanel').style.display=S.pin&&!isStaff?'':'none';$('#pinToday').textContent=dailyPin(topic);qr($('#adminQr'),`${S.url}?link=${encodeURIComponent(S.topic)}`,170)};
   $('#sLogo').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=96,r=Math.min(s/img.width,s/img.height);c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
@@ -1101,7 +1103,7 @@ else{
     S.logo=d;saveS();applyBrand(S);fill();renderCards()};img.src=URL.createObjectURL(f)};
   $('#logoDel').onclick=()=>{S.logo='';saveS();applyBrand(S);fill();renderCards()};
   $('#saveSet').onclick=()=>{const t=$('#sTopic').value.trim().replace(/[^\w-]/g,'');if(t.length<10){$('#setMsg').textContent='كود الربط قصير';return}
-    const ch=t!==S.topic;Object.assign(S,{name:$('#sName').value.trim().slice(0,40),color:$('#sColor').value,url:$('#sUrl').value.trim(),topic:t,hoursOn:$('#sHoursOn').checked,from:$('#sFrom').value,to:$('#sTo').value,pin:$('#sPin').checked,esc:Math.max(1,+$('#sEsc').value||2),cashRing:$('#sCashRing').checked,cashDelay:Math.max(0,+$('#sCashDelay').value||0),prepAlert:Math.max(1,+$('#sPrepAlert').value||15),lockOn:$('#sLockOn').checked,lockMin:Math.max(10,Math.min(240,+$('#sLockMin').value||30)),apolOn:$('#sApolOn').checked,apolReq:Math.max(1,+$('#sApolReq').value||3),gift:$('#sGift').value.trim().slice(0,40),peak:Math.max(2,+$('#sPeak').value||4),quietOn:$('#sQuietOn').checked,qFrom:$('#sQFrom').value||'13:00',qTo:$('#sQTo').value||'16:00',qSec:$('#sQSec').value,repAt:$('#sRepAt').value||'23:30',checkMin:Math.max(0,+$('#sCheck').value||0),social:Object.fromEntries([['soSnap','snap'],['soInsta','insta'],['soTik','tik'],['soX','x'],['soWa','wa'],['soMap','map']].map(([i,k])=>[k,$('#'+i).value.trim().slice(0,120)]).filter(x=>x[1])),review:/^https:\/\//.test($('#sReview').value.trim())?$('#sReview').value.trim():'',ptVal:Math.max(0,+$('#sPtVal').value||0),penalty:Math.max(0,+$('#sPen').value||0),latePen:Math.max(0,+$('#sLatePen').value||0)});
+    const ch=t!==S.topic;Object.assign(S,{name:$('#sName').value.trim().slice(0,40),color:$('#sColor').value,url:$('#sUrl').value.trim(),topic:t,hoursOn:$('#sHoursOn').checked,from:$('#sFrom').value,to:$('#sTo').value,pin:$('#sPin').checked,esc:Math.max(1,+$('#sEsc').value||2),cashRing:$('#sCashRing').checked,cashDelay:Math.max(0,+$('#sCashDelay').value||0),prepAlert:Math.max(1,+$('#sPrepAlert').value||15),lockOn:$('#sLockOn').checked,lockMin:Math.max(10,Math.min(240,+$('#sLockMin').value||30)),apolOn:$('#sApolOn').checked,apolReq:Math.max(1,+$('#sApolReq').value||3),gift:$('#sGift').value.trim().slice(0,40),peak:Math.max(2,+$('#sPeak').value||4),quietOn:$('#sQuietOn').checked,qFrom:$('#sQFrom').value||'13:00',qTo:$('#sQTo').value||'16:00',qSec:$('#sQSec').value,repAt:$('#sRepAt').value||'23:30',checkMin:Math.max(0,+$('#sCheck').value||0),social:Object.fromEntries(SOC.map(([k])=>[k,{on:$(`[data-sk=${k}]`).checked,v:$(`[data-sv=${k}]`).value.trim().slice(0,200)}]).filter(x=>x[1].v)),review:(()=>{const v=$('[data-sv=rv]').value.trim()||$('#sReview').value.trim();return /^https:\/\//.test(v)?v:''})(),ptVal:Math.max(0,+$('#sPtVal').value||0),penalty:Math.max(0,+$('#sPen').value||0),latePen:Math.max(0,+$('#sLatePen').value||0)});
     ls.set('jr_settings',S);publishCfg();applyBrand(S);$('#aTitle').textContent=S.name||'طبق باها';$('#setMsg').textContent='تم الحفظ ✓';fill();renderCards();renderStaff();if(ch)location.reload()};
 
   if(isAdmin){fill();renderCards();renderStaff()}
