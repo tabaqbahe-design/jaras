@@ -295,6 +295,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
       <h2 style="margin-top:20px">رضا العميل</h2>
       <div class="g2">
         <label class="f">تنبيه إذا تأخر تجهيز الفاتورة أكثر من (دقائق)<input id="sPrepAlert" type="number" min="1" max="120" value="15"></label>
+        <label class="f row"><input type="checkbox" id="sLockOn" checked> قفل باركود الطاولة إذا ما عليها فاتورة من الكاشير</label>
+        <label class="f">تنقفل الطاولة بعد (دقائق) من آخر فاتورة أو آخر تسليم<input id="sLockMin" type="number" min="10" max="240" value="30"></label>
         <label class="f row"><input type="checkbox" id="sApolOn" checked> اعتذار تلقائي للعميل إذا تأخر طلبه</label>
         <label class="f">اعتذار إذا ما استلم أحد طلب العميل خلال (دقائق)<input id="sApolReq" type="number" min="1" max="30" value="3"></label>
         <label class="f">هدية الاعتذار (اختياري، تنرسل للكومي يوصلها)<input id="sGift" maxlength="40" placeholder="مثلاً: كرك مجاني ☕"></label>
@@ -337,6 +339,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
   <div id="gClosed" class="status bad hide">المطعم مغلق حالياً، نتشرف بزيارتك في أوقات الدوام.</div>
   <form id="gPin" class="hide"><p style="font-weight:700;margin:0 0 8px">اكتب "رمز اليوم" (اطلبه من الموظف أو تجده على الشاشة)</p>
     <div class="row" style="flex-wrap:nowrap"><input id="pinIn" class="pin" inputmode="numeric" maxlength="4" aria-label="رمز اليوم"><button class="pri" style="flex:none">تأكيد</button></div><p id="pinErr" style="color:var(--red);font-weight:700"></p></form>
+  <div id="gLock" class="status bad hide" style="text-align:center;font-size:20px;line-height:1.7">🔒 الخدمة تتفعّل بعد ما تطلب من الكاشير.<br><span style="font-size:16px;font-weight:500">أول ما يسجّل الكاشير فاتورتك على هذي الطاولة، تنفتح لك الخدمة هنا تلقائياً.</span></div>
+  <div id="gInv" class="hide" style="display:inline-block;background:var(--wine);color:#fff;border-radius:99px;padding:6px 16px;font-weight:800;margin-bottom:10px"></div>
   <div id="gMain" class="hide">
     <div class="status" id="gStatus" role="status">جاري إبلاغ الكاشير…</div>
     <div class="panel award hide" id="apolBox" style="margin-top:14px"></div>
@@ -519,7 +523,15 @@ if(P.get('t')&&P.get('r')){
       say(`✓ وصل طلبك (${KINDS[kind]})، الموظف جاي لك.`);
       $$('.choice').forEach(b=>b.disabled=true);setTimeout(()=>$$('.choice').forEach(b=>b.disabled=false),15000)}
     catch(e){say('تعذّر الإرسال، تأكد من الإنترنت واضغط "نادِ الموظف".',true)}}
-  function begin(){$('#gMain').classList.remove('hide');
+  // قفل الباركود: الطاولة تنفتح بفاتورة من الكاشير، وتنقفل بعد المدة من آخر فاتورة أو آخر تسليم
+  let started=false,wasOpen=null;
+  function tableState(){const lockOn=!cfgG||cfgG.lockOn!==false,win=(+((cfgG&&cfgG.lockMin)||30))*60000,L=Object.values(track);
+    const invs=L.filter(o=>o.st<4||Date.now()-Math.max(o.t,o.doneT||0)<=win).map(o=>o.inv);return{open:!lockOn||invs.length>0,invs,lockOn}}
+  function gate(){const st=tableState();$('#gInv').classList.toggle('hide',!st.invs.length);if(st.invs.length)$('#gInv').textContent='🧾 فاتورتك: #'+st.invs.slice(-2).join(' ، #');
+    $('#gLock').classList.toggle('hide',st.open);$('#gMain').classList.toggle('hide',!st.open);
+    if(wasOpen===false&&st.open)say('✓ تفعّلت الخدمة لطاولتك، تقدر تطلب أي شي الحين.');wasOpen=st.open;return st.open}
+  setInterval(()=>{if(started)gate()},15000);
+  function begin(){started=true;if(!gate())return;
     const key='jr_'+topic+room,last=+(sessionStorage.getItem(key)||0);
     if(Date.now()-last>120000){try{sessionStorage.setItem(key,Date.now())}catch(e){}send('scan')}else say('✓ تم إبلاغ الموظف قبل قليل.')}
   // تتبّع الطلب للعميل
@@ -530,10 +542,11 @@ if(P.get('t')&&P.get('r')){
     $('#trEta').textContent=L.st<=1?(eta?`الوقت المتوقع تقريباً ${eta} دقيقة`:'نجهّز طلبك الحين'):L.st===3?`${L.by||'الموظف'} جايب طلبك`:L.st===4?'بالعافية عليك 🌹':'طلبك جاهز وبيوصلك الحين'}
   function trackMsg(m,t){if(m.room!==room)return;const id=String(m.id||'');
     if(m.type==='ord')track[id]={inv:String(m.inv||'').slice(0,20),st:1,t,eta:Math.max(0,Math.min(120,+m.eta||0))};
+    if(m.type==='ack'&&track[id]&&m.status==='done')track[id].doneT=t;
     else if(track[id]){if(m.type==='ready')track[id].st=Math.max(track[id].st,2);
       if(m.type==='ack'){track[id].by=String(m.by||'').slice(0,30);track[id].st=Math.max(track[id].st,m.status==='done'?4:3)}
-      if(m.type==='cancel')delete track[id]}renderTrack()}
-  fetch(NTFY+encodeURIComponent(topic)+'/json?poll=1&since=3h').then(r=>r.text()).then(t=>{t.split('\n').forEach(l=>{try{const m=JSON.parse(l);if(m.event==='message')trackMsg(JSON.parse(m.message),m.time*1000)}catch(e){}})}).catch(()=>{});
+      if(m.type==='cancel')delete track[id]}renderTrack();if(started)gate()}
+  const histP=fetch(NTFY+encodeURIComponent(topic)+'/json?poll=1&since=6h').then(r=>r.text()).then(t=>{t.split('\n').forEach(l=>{try{const m=JSON.parse(l);if(m.event==='message')trackMsg(JSON.parse(m.message),m.time*1000)}catch(e){}})}).catch(()=>{});
   setInterval(renderTrack,30000);
   listen(topic,(m,t)=>{trackMsg(m,t);if(m.room===room&&m.type==='ready'){say(`🍽️ طلبك (فاتورة ${String(m.inv||'').slice(0,20)}) جاهز وبيوصلك الحين.`);return}
     if(m.type==='ack'&&m.ord&&m.room===room)mine.add(m.id);
@@ -562,7 +575,7 @@ if(P.get('t')&&P.get('r')){
   $('#noteBox').onsubmit=e=>{e.preventDefault();const n=$('#noteIn').value.trim();if(pending==='complaint'){if(!reason&&!n){$('#noteTitle').textContent='اختر سبب الشكوى أو اكتبها';return}send('complaint',(reason?reason+(n?' — ':''):'')+n,{rs:reason})}else{if(!n)return;send(pending,n)}$('#noteIn').value='';$('#noteBox').classList.add('hide')};
   $('#noteCancel').onclick=()=>$('#noteBox').classList.add('hide');
   $('#gPin').onsubmit=e=>{e.preventDefault();if($('#pinIn').value.trim()===dailyPin(topic)){try{sessionStorage.setItem('jr_pin'+topic,dayKey())}catch(x){}$('#gPin').classList.add('hide');begin()}else $('#pinErr').textContent='الرمز غير صحيح'};
-  loadCfg(topic).then(c=>{cfgG=c;renderTrack();if(c){applyBrand(c);if(c.name){$('#gShop').textContent=c.name;document.title=room+' — '+c.name}}
+  loadCfg(topic).then(async c=>{cfgG=c;await histP;renderTrack();if(c){applyBrand(c);if(c.name){$('#gShop').textContent=c.name;document.title=room+' — '+c.name}}
     if(!openNow(c)){$('#gClosed').classList.remove('hide');return}
     let ok=false;try{ok=sessionStorage.getItem('jr_pin'+topic)===dayKey()}catch(e){}
     if(c&&c.pin&&!ok){$('#gPin').classList.remove('hide');$('#pinIn').focus()}else begin()});
@@ -587,7 +600,7 @@ else{
   if(rk==='none'){document.body.innerHTML=`<div class="g"><img src="assets/logo-light.webp" alt="طبق باها" style="height:110px;margin-bottom:10px"><p style="font-size:18px">هذا الجهاز لسا ما انربط.</p><p>اطلب من المالك يفتح تبويب <b>"الموظفين والحضور"</b>، وصوّر الباركود الخاص فيك بكاميرا الجوال.</p></div>`;throw 0}
   const isStaff=rk==='staff',isControl=rk==='control',isMgr=rk==='manager',isCashier=rk==='cashier',isAdmin=rk==='admin',canCash=isAdmin||isCashier;
   const me=isStaff?role.name:isControl?'الكنترول':isMgr?'المدير':'الكاشير';
-  const S=Object.assign({name:'طبق باها',color:'#4d281f',logo:'',url:'',topic:'jaras-'+rid(18),hoursOn:false,from:'08:00',to:'02:00',pin:false,esc:2,cashRing:true,cashDelay:60,roomSec:{},apolOn:true,apolReq:3,gift:'',quietOn:false,qFrom:'13:00',qTo:'16:00',qSec:'all',peak:4,repAt:'23:30',prepAlert:15,checkMin:5,review:'',sections:[{name:'القسم الأول',rooms:''},{name:'القسم الثاني',rooms:''}],ptVal:1,penalty:5,latePen:1,staff:[]},ls.get('jr_settings',{}));
+  const S=Object.assign({name:'طبق باها',color:'#4d281f',logo:'',url:'',topic:'jaras-'+rid(18),hoursOn:false,from:'08:00',to:'02:00',pin:false,esc:2,cashRing:true,cashDelay:60,roomSec:{},lockOn:true,lockMin:30,apolOn:true,apolReq:3,gift:'',quietOn:false,qFrom:'13:00',qTo:'16:00',qSec:'all',peak:4,repAt:'23:30',prepAlert:15,checkMin:5,review:'',sections:[{name:'القسم الأول',rooms:''},{name:'القسم الثاني',rooms:''}],ptVal:1,penalty:5,latePen:1,staff:[]},ls.get('jr_settings',{}));
   delete S.menu;if(!S.name)S.name='طبق باها';if(!S.color||S.color.toLowerCase()==='#7a1f2b')S.color='#4d281f';
   if(/^https?:/.test(location.protocol))S.url=S.url||location.origin+location.pathname;else if(!S.url)$('#fileWarn').classList.remove('hide');
   ls.set('jr_settings',S);
@@ -601,6 +614,8 @@ else{
   const inSec=(s,sec)=>sec==null||s.sec==null||s.sec===''||+s.sec===+sec;
   // مشغول = استلم طلب وما خلّصه (آخر 30 دقيقة) أو ضغط "مشغول مع عميل"
   const isBusy=n=>{const p=pres[n];if(p&&p.busyUntil>Date.now())return true;return reqs.some(r=>r.status==='seen'&&r.by===n&&!r.hidden&&!r.cancelled&&Date.now()-r.seenAt<30*60000)};
+  // الطاولة مفتوحة إذا عليها فاتورة ما وصلت، أو فاتورة/تسليم خلال مدة الفتح
+  const tableOpen=(room,t)=>{const win=(+S.lockMin||30)*60000;return reqs.some(r=>r.kind==='ord'&&!r.cancelled&&r.room===room&&r.created<=t+5000&&(r.status!=='done'||t-Math.max(r.created,r.doneAt||0)<=win||t-r.created<=win))};
   const assignees=sec=>S.staff.filter(s=>isOn(s.name)&&inSec(s,sec)&&!isBusy(s.name)).map(s=>s.name);
   const secName=i=>i==null||!S.sections[i]?'':S.sections[i].name;
   const secOfRoom=room=>{const rs=S.roomSec||{};if(rs[room]!==undefined&&rs[room]!==''&&rs[room]!==null)return S.sections[+rs[room]]?+rs[room]:null;const n=roomNo(room);const i=S.sections.findIndex(x=>hasZone(x.rooms)&&inRanges(n,x.rooms));return i<0?null:i};
@@ -620,7 +635,7 @@ else{
   if(isMgr){$('#tabs').classList.add('hide');$('#t-reqs').classList.add('hide');$('#t-mgr').classList.remove('hide')}
   if(isAdmin){applyBrand(S);if(S.name)$('#aTitle').textContent=S.name}
   $('#resetRole').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){ls.set(RK,null);location.reload()}else{b.dataset.sure=1;b.textContent='متأكد؟ يرجع لوحة المالك'}};
-  loadCfg(topic).then(c=>{if(c&&!isAdmin){applyBrand(c);if(c.name)$('#aTitle').textContent=c.name;S.staff=c.staff||[];S.rooms=c.rooms||[];['penalty','latePen','cashDelay','cashRing','esc','sections','roomSec','prepAlert','checkMin','peak','repAt','ptVal','quietOn','qFrom','qTo','qSec'].forEach(k=>{if(c[k]!=null)S[k]=c[k]});fillRooms();renderReqs();renderDuty();renderPres()}});
+  loadCfg(topic).then(c=>{if(c&&!isAdmin){applyBrand(c);if(c.name)$('#aTitle').textContent=c.name;S.staff=c.staff||[];S.rooms=c.rooms||[];['penalty','latePen','cashDelay','cashRing','esc','sections','roomSec','lockOn','lockMin','prepAlert','checkMin','peak','repAt','ptVal','quietOn','qFrom','qTo','qSec'].forEach(k=>{if(c[k]!=null)S[k]=c[k]});fillRooms();renderReqs();renderDuty();renderPres()}});
 
   // ---- تسجيل الحضور (جوال الموظف)
   function renderDuty(){if(!isStaff)return;const on=isOn(me),b=$('#dutyBox');b.classList.toggle('on',on);b.classList.toggle('off',!on);
@@ -677,12 +692,12 @@ else{
     const b=$('#soundBtn');b.classList.toggle('on',soundOn);b.textContent=T(soundOn?'soundOn':'soundOff');if(soundOn)ding()};
   const cashDelay=()=>Math.max(0,+S.cashDelay||0)*1000;
   // الكاشير: يرن فوراً إذا ما فيه موظف حاضر، وإلا بس إذا ما استلم أحد خلال المدة المحددة
-  const shouldRing=r=>r.status==='prep'||r.status==='sched'?false:isStaff?(isOn(me)&&!isBusy(me)&&(r.assigned||[]).includes(me)):isControl?false:S.cashRing!==false&&(!(r.assigned||[]).length||Date.now()-r.ts>=cashDelay());
-  function alertNew(r,silent){if(silent||r.status!=='new')return;if(shouldRing(r))ring(r);
+  const shouldRing=r=>r.status==='prep'||r.status==='sched'||r.locked?false:isStaff?(isOn(me)&&!isBusy(me)&&(r.assigned||[]).includes(me)):isControl?false:S.cashRing!==false&&(!(r.assigned||[]).length||Date.now()-r.ts>=cashDelay());
+  function alertNew(r,silent){if(silent||r.status!=='new'||r.locked)return;if(shouldRing(r))ring(r);
     else if(canCash&&S.cashRing!==false)setTimeout(()=>{if(r.status==='new'&&!r.hidden){ring(r);renderReqs()}},Math.max(0,cashDelay()-(Date.now()-r.ts))+300)}
 
   // ---- الطلبات
-  const visible=r=>!r.cancelled&&(!isStaff||(r.status!=='prep'&&r.status!=='sched'&&(filter==='all'||(r.assigned||[]).includes(me)||r.by===me)));
+  const visible=r=>!r.cancelled&&!(isStaff&&r.locked)&&(!isStaff||(r.status!=='prep'&&r.status!=='sched'&&(filter==='all'||(r.assigned||[]).includes(me)||r.by===me)));
   function renderReqs(){renderCtrl();renderMgr();
     const vis=reqs.filter(r=>!r.hidden&&visible(r)),open=vis.filter(r=>r.status!=='done'),nw=open.filter(r=>r.status==='new').length;
     $('#count').textContent=open.length?T('openN',{n:open.length}):T('noOpen');
@@ -693,7 +708,7 @@ else{
       const who=r.status==='sched'?`⏰ مطلوب الساعة <b>${esc(clock(r.ts))}</b> (بعد ${dur(r.ts-Date.now())}) — جهّز الفاتورة`:r.status==='prep'?`👨‍🍳 عند الكنترول يتجهّز من ${dur(Date.now()-r.created)}`:r.status==='new'?`<span class="wait">${!isStaff&&r.assigned&&r.assigned.length&&Date.now()-r.ts>=cashDelay()?'⚠️ ما استلمه أي موظف · ':''}${T('waiting',{d:dur(Date.now()-r.ts)})}</span> · ${r.assigned&&r.assigned.length?T('ringsTo',{n:r.assigned.length}):T('noFree')}`
         :`${T('takenBy',{n:'<b>'+esc(r.by||'—')+'</b>',d:'<b>'+dur(r.seenAt-r.ts)+'</b>'})}${r.status==='done'?` · ${r.kind==='ord'?'سلّمه':'تم'} خلال ${dur(r.doneAt-r.ts)}`:''}${r.kind==='ord'&&r.readyAt?` · التجهيز ${dur(r.readyAt-r.created)}`:''}`;
       return `<div class="req ${r.status}${r.kind==='complaint'?' cmp':''}"><div class="num"><div><small>${esc(parts.join(' '))}</small>${esc(n)}</div></div>
-      <div><div class="kind">${ICON[r.kind]||''} ${r.kind==='ord'?T(r.status==='prep'?'preparing':'readyDeliver'):esc(kindT(r.kind))}${r.reason?` <span class="tag">${esc(trNote(r.reason))}</span>`:''}${inv}${r.sec!=null&&secName(r.sec)?`<span class="secTag">${esc(secName(r.sec))}</span>`:''}${r.escalated?'<span class="tag">أُبلغ المدير</span>':''}${r.stars&&!isStaff?`<span class="tag">${'⭐'.repeat(Math.min(5,+r.stars))}</span>`:''}</div>
+      <div><div class="kind">${r.locked?'<span class="tag" style="background:#fdecec;color:var(--red)">🔒 طاولة بدون فاتورة — ما رن عند أحد</span> ':''}${ICON[r.kind]||''} ${r.kind==='ord'?T(r.status==='prep'?'preparing':'readyDeliver'):esc(kindT(r.kind))}${r.reason?` <span class="tag">${esc(trNote(r.reason))}</span>`:''}${inv}${r.sec!=null&&secName(r.sec)?`<span class="secTag">${esc(secName(r.sec))}</span>`:''}${r.escalated?'<span class="tag">أُبلغ المدير</span>':''}${r.stars&&!isStaff?`<span class="tag">${'⭐'.repeat(Math.min(5,+r.stars))}</span>`:''}</div>
       ${r.cname||r.visits>1?`<div class="meta">👤 <b>${esc(r.cname||T('guest'))}</b>${r.visits>1?` <span class="tag">${esc(T('returning',{v:r.visits}))}</span>`:''}</div>`:''}
       <div class="meta">${esc(clock(r.status==='sched'?r.schedAt:r.ts))} · ${who}</div>
       ${r.note?`<div class="note">${esc(trNote(r.note))}</div>`:''}${r.rate&&!isStaff?`<div class="meta">الخدمة ${r.rate.svc}⭐ · السرعة ${r.rate.spd}⭐${r.rate.food?` · الأكل ${r.rate.food}⭐`:''} · الموظف ${r.rate.stf}⭐${r.rate.pol?` · اللباقة ${r.rate.pol}⭐`:''}${r.rate.look?` · المظهر ${r.rate.look}⭐`:''}</div>`:''}
@@ -723,6 +738,7 @@ else{
     if(m.type==='cancel'){const r=reqs.find(x=>x.id===m.id);if(r){r.cancelled=1;r.hidden=1;saveQ();renderReqs()}return}
     if(m.type==='req'&&m.id&&!reqs.some(r=>r.id===String(m.id).slice(0,20))){const room=String(m.room||'?').slice(0,30);
       const r={id:String(m.id).slice(0,20),room,kind:KINDS[m.kind]?m.kind:'call',note:String(m.note||'').slice(0,400),ts:t,status:'new',reason:REASONS.includes(m.rs)?m.rs:'',cname:String(m.cn||'').slice(0,25),visits:Math.max(1,Math.min(999,+m.cv||1))};r.sec=secOfRoom(room);r.assigned=assignees(r.sec);
+      if(S.lockOn!==false&&r.kind!=='gift'&&!tableOpen(room,t)){r.locked=1;r.assigned=[]}
       const due=Math.max(0,Math.min(3600e3,+m.due||0));if(due){r.status='sched';r.schedAt=t;r.ts=t+due}if(r.kind==='complaint')r.against=guessAgainst(room,t);
       reqs.push(r);saveQ();renderReqs();alertNew(r,silent)}
     if(m.type==='ack'){const r=reqs.find(x=>x.id===m.id);if(r){apply(r,m,t,true);saveQ();renderReqs();renderDuty();renderPres();if(m.status==='done')reassign()}}
@@ -739,7 +755,7 @@ else{
 
   // ---- نشر الإعدادات للزبائن والموظفين
   let pubT=null,lastPub=ls.get('jr_lastpub',0);
-  const cfgObj=()=>({name:S.name,color:S.color,logo:S.logo,hoursOn:S.hoursOn,from:S.from,to:S.to,pin:S.pin,apolOn:S.apolOn,apolReq:S.apolReq,gift:S.gift,penalty:S.penalty,latePen:S.latePen,cashDelay:S.cashDelay,cashRing:S.cashRing,esc:S.esc,rooms:ls.get('jr_rooms',[]),staff:S.staff.map(s=>({name:s.name,sec:s.sec??''})),sections:S.sections,roomSec:S.roomSec,quietOn:S.quietOn,qFrom:S.qFrom,qTo:S.qTo,qSec:S.qSec,peak:S.peak,repAt:S.repAt,ptVal:S.ptVal,prepAlert:S.prepAlert,checkMin:S.checkMin,review:S.review,avgPrep:avgPrepMs()});
+  const cfgObj=()=>({name:S.name,color:S.color,logo:S.logo,hoursOn:S.hoursOn,from:S.from,to:S.to,pin:S.pin,lockOn:S.lockOn,lockMin:S.lockMin,apolOn:S.apolOn,apolReq:S.apolReq,gift:S.gift,penalty:S.penalty,latePen:S.latePen,cashDelay:S.cashDelay,cashRing:S.cashRing,esc:S.esc,rooms:ls.get('jr_rooms',[]),staff:S.staff.map(s=>({name:s.name,sec:s.sec??''})),sections:S.sections,roomSec:S.roomSec,quietOn:S.quietOn,qFrom:S.qFrom,qTo:S.qTo,qSec:S.qSec,peak:S.peak,repAt:S.repAt,ptVal:S.ptVal,prepAlert:S.prepAlert,checkMin:S.checkMin,review:S.review,avgPrep:avgPrepMs()});
   async function publishCfg(){const s=JSON.stringify(cfgObj()),v=Date.now(),n=Math.ceil(s.length/1200)||1;
     try{for(let i=0;i<n;i++)await pub(topic+'-cfg',{type:'cfg',v,i,n,d:s.slice(i*1200,i*1200+1200)});lastPub=v;ls.set('jr_lastpub',v)}catch(e){}}
   const saveS=()=>{ls.set('jr_settings',S);clearTimeout(pubT);pubT=setTimeout(publishCfg,2500)};
@@ -795,7 +811,7 @@ else{
     due.filter(c=>!c.rang).forEach(c=>{c.rang=1;ls.set('jr_checks',checks);if(quietFor(null))buzz();else if(soundOn){ding();speakL(()=>T('checkSay',{r:trRoom(c.room)}),700)}})}
   $('#checkList').onclick=e=>{const b=e.target.closest('[data-ck]');if(!b)return;checks=checks.filter(c=>c.id!==b.dataset.ck);ls.set('jr_checks',checks);renderChecks()};
   setInterval(()=>{checkPrep();renderChecks();renderLow()},15000);
-  function reassign(){reqs.filter(r=>r.status==='new'&&!r.hidden&&!r.cancelled).forEach(r=>{const add=assignees(r.sec).filter(n=>!(r.assigned||[]).includes(n));
+  function reassign(){reqs.filter(r=>r.status==='new'&&!r.hidden&&!r.cancelled&&!r.locked).forEach(r=>{const add=assignees(r.sec).filter(n=>!(r.assigned||[]).includes(n));
     if(!add.length)return;r.assigned=[...(r.assigned||[]),...add];saveQ();if(isStaff&&add.includes(me)&&!isBusy(me))ring(r)});renderReqs()}
   setInterval(reassign,5000);
   setInterval(()=>{reqs.filter(r=>r.status==='sched'&&r.ts<=Date.now()).forEach(r=>{r.status='new';r.assigned=assignees(r.sec);saveQ();alertNew(r,false)});renderReqs()},5000);
@@ -1010,7 +1026,7 @@ else{
     const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='تقرير-الطلبات.csv';a.click()};
 
   // ---- الإعدادات
-  const fill=()=>{$('#sName').value=S.name;$('#sColor').value=S.color||'#4d281f';$('#sUrl').value=S.url;$('#sTopic').value=S.topic;$('#sHoursOn').checked=S.hoursOn;$('#sFrom').value=S.from;$('#sTo').value=S.to;$('#sPin').checked=S.pin;$('#sEsc').value=S.esc;$('#sCashRing').checked=S.cashRing!==false;$('#sCashDelay').value=S.cashDelay;$('#sPrepAlert').value=S.prepAlert;$('#sApolOn').checked=S.apolOn!==false;$('#sApolReq').value=S.apolReq;$('#sGift').value=S.gift||'';$('#sPeak').value=S.peak;$('#sQuietOn').checked=!!S.quietOn;$('#sQFrom').value=S.qFrom;$('#sQTo').value=S.qTo;$('#sQSec').value=S.qSec;$('#sRepAt').value=S.repAt;$('#sCheck').value=S.checkMin;$('#sReview').value=S.review;$('#sPtVal').value=S.ptVal;$('#sPen').value=S.penalty;$('#sLatePen').value=S.latePen;
+  const fill=()=>{$('#sName').value=S.name;$('#sColor').value=S.color||'#4d281f';$('#sUrl').value=S.url;$('#sTopic').value=S.topic;$('#sHoursOn').checked=S.hoursOn;$('#sFrom').value=S.from;$('#sTo').value=S.to;$('#sPin').checked=S.pin;$('#sEsc').value=S.esc;$('#sCashRing').checked=S.cashRing!==false;$('#sCashDelay').value=S.cashDelay;$('#sPrepAlert').value=S.prepAlert;$('#sLockOn').checked=S.lockOn!==false;$('#sLockMin').value=S.lockMin||30;$('#sApolOn').checked=S.apolOn!==false;$('#sApolReq').value=S.apolReq;$('#sGift').value=S.gift||'';$('#sPeak').value=S.peak;$('#sQuietOn').checked=!!S.quietOn;$('#sQFrom').value=S.qFrom;$('#sQTo').value=S.qTo;$('#sQSec').value=S.qSec;$('#sRepAt').value=S.repAt;$('#sCheck').value=S.checkMin;$('#sReview').value=S.review;$('#sPtVal').value=S.ptVal;$('#sPen').value=S.penalty;$('#sLatePen').value=S.latePen;
     $('#mgrTopic').textContent=S.topic+'-mgr';const lp=$('#logoPrev');if(logoOk()){lp.src=S.logo;lp.classList.remove('hide');$('#logoDel').classList.remove('hide')}else{lp.classList.add('hide');$('#logoDel').classList.add('hide')}
     $('#pinPanel').style.display=S.pin&&!isStaff?'':'none';$('#pinToday').textContent=dailyPin(topic);qr($('#adminQr'),`${S.url}?link=${encodeURIComponent(S.topic)}`,170)};
   $('#sLogo').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=96,r=Math.min(s/img.width,s/img.height);c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
@@ -1018,7 +1034,7 @@ else{
     S.logo=d;saveS();applyBrand(S);fill();renderCards()};img.src=URL.createObjectURL(f)};
   $('#logoDel').onclick=()=>{S.logo='';saveS();applyBrand(S);fill();renderCards()};
   $('#saveSet').onclick=()=>{const t=$('#sTopic').value.trim().replace(/[^\w-]/g,'');if(t.length<10){$('#setMsg').textContent='كود الربط قصير';return}
-    const ch=t!==S.topic;Object.assign(S,{name:$('#sName').value.trim().slice(0,40),color:$('#sColor').value,url:$('#sUrl').value.trim(),topic:t,hoursOn:$('#sHoursOn').checked,from:$('#sFrom').value,to:$('#sTo').value,pin:$('#sPin').checked,esc:Math.max(1,+$('#sEsc').value||2),cashRing:$('#sCashRing').checked,cashDelay:Math.max(0,+$('#sCashDelay').value||0),prepAlert:Math.max(1,+$('#sPrepAlert').value||15),apolOn:$('#sApolOn').checked,apolReq:Math.max(1,+$('#sApolReq').value||3),gift:$('#sGift').value.trim().slice(0,40),peak:Math.max(2,+$('#sPeak').value||4),quietOn:$('#sQuietOn').checked,qFrom:$('#sQFrom').value||'13:00',qTo:$('#sQTo').value||'16:00',qSec:$('#sQSec').value,repAt:$('#sRepAt').value||'23:30',checkMin:Math.max(0,+$('#sCheck').value||0),review:/^https:\/\//.test($('#sReview').value.trim())?$('#sReview').value.trim():'',ptVal:Math.max(0,+$('#sPtVal').value||0),penalty:Math.max(0,+$('#sPen').value||0),latePen:Math.max(0,+$('#sLatePen').value||0)});
+    const ch=t!==S.topic;Object.assign(S,{name:$('#sName').value.trim().slice(0,40),color:$('#sColor').value,url:$('#sUrl').value.trim(),topic:t,hoursOn:$('#sHoursOn').checked,from:$('#sFrom').value,to:$('#sTo').value,pin:$('#sPin').checked,esc:Math.max(1,+$('#sEsc').value||2),cashRing:$('#sCashRing').checked,cashDelay:Math.max(0,+$('#sCashDelay').value||0),prepAlert:Math.max(1,+$('#sPrepAlert').value||15),lockOn:$('#sLockOn').checked,lockMin:Math.max(10,Math.min(240,+$('#sLockMin').value||30)),apolOn:$('#sApolOn').checked,apolReq:Math.max(1,+$('#sApolReq').value||3),gift:$('#sGift').value.trim().slice(0,40),peak:Math.max(2,+$('#sPeak').value||4),quietOn:$('#sQuietOn').checked,qFrom:$('#sQFrom').value||'13:00',qTo:$('#sQTo').value||'16:00',qSec:$('#sQSec').value,repAt:$('#sRepAt').value||'23:30',checkMin:Math.max(0,+$('#sCheck').value||0),review:/^https:\/\//.test($('#sReview').value.trim())?$('#sReview').value.trim():'',ptVal:Math.max(0,+$('#sPtVal').value||0),penalty:Math.max(0,+$('#sPen').value||0),latePen:Math.max(0,+$('#sLatePen').value||0)});
     ls.set('jr_settings',S);publishCfg();applyBrand(S);$('#aTitle').textContent=S.name||'طبق باها';$('#setMsg').textContent='تم الحفظ ✓';fill();renderCards();renderStaff();if(ch)location.reload()};
 
   if(isAdmin){fill();renderCards();renderStaff()}
