@@ -329,23 +329,60 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
 </div>
 
 <!-- ================= صفحة الزبون ================= -->
+<style>
+/* صفحة العميل: خلفية بنية بنقوش بهارات ذهبية، وبطاقات وأزرار ملفتة بألوان الشعار */
+#guest{min-height:100vh;background:radial-gradient(circle at 20% 10%,rgba(229,177,32,.18),transparent 40%),radial-gradient(circle at 85% 30%,rgba(226,35,42,.22),transparent 45%),#4d281f;position:relative;overflow:hidden}
+#guest:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(229,177,32,.16) 1.5px,transparent 1.6px),radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px);background-size:26px 26px,13px 13px;background-position:0 0,6px 7px;pointer-events:none}
+#guest>*{position:relative}
+#guest .gHead{border:0;background:none;padding:22px 16px 4px}#guest .gHead img{height:110px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+.gw{max-width:520px;margin:0 auto;padding:6px 16px 40px}
+.welcome{text-align:center;color:#fff8ef}.welcome h2{font-size:clamp(26px,7vw,34px);margin:4px 0 2px;line-height:1.2}.welcome h2 b{color:#f3d27a}
+.welcome p{margin:0;color:#ecd8cf;font-size:16px}
+.tchip{display:inline-flex;align-items:center;gap:8px;margin:12px auto 0;background:rgba(255,255,255,.12);border:1px solid rgba(243,210,122,.45);color:#fff;border-radius:99px;padding:8px 18px;font-weight:800;font-size:20px}
+.tchip small{font-weight:500;color:#f3d27a;font-size:14px}
+.sheet{background:#faf4ea;border-radius:26px;padding:18px;margin-top:18px;box-shadow:0 24px 50px rgba(0,0,0,.35)}
+#guest .status{border-radius:16px;font-size:17px;text-align:center}
+.invb{display:inline-block;background:var(--wine);color:#fff;border-radius:99px;padding:6px 16px;font-weight:800;margin:0 auto 10px}
+.lockc{text-align:center;padding:22px 10px}.lockc .lk{font-size:54px}.lockc h3{font-size:22px;margin:6px 0}.lockc p{color:var(--mute);margin:0}
+/* بطاقة العداد */
+.track{background:#fff;border-radius:22px;padding:16px;box-shadow:0 8px 24px rgba(77,40,31,.12);text-align:center;margin-bottom:14px}
+.ringw{position:relative;width:200px;height:200px;margin:6px auto 4px}.ringw svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringw .bg{stroke:#f0e5d6}.ringw .fg{stroke:var(--ok);transition:stroke-dashoffset .9s linear,stroke .3s}
+.cd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cd b{font:800 46px/1 ui-monospace,monospace;direction:ltr;color:var(--ink)}.cd span{font-size:14px;color:var(--mute);margin-top:6px;font-weight:700}
+.track h3{margin:2px 0 8px;font-size:18px}
+/* الأزرار */
+#guest .choices{gap:12px;margin-top:4px}
+#guest .choice{min-height:112px;border:0;border-radius:22px;background:#fff;box-shadow:0 6px 16px rgba(77,40,31,.12);font-size:17px;font-weight:800;transition:transform .12s}
+#guest .choice:active{transform:scale(.96)}
+#guest .choice span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:28px;margin-bottom:4px}
+#guest .choice[data-k=bill] span{background:#fff3cf}#guest .choice[data-k=water] span{background:#e3f1ff}#guest .choice[data-k=order] span{background:#e5f6ea}#guest .choice[data-k=complaint] span{background:#fde6e6}
+#guest .choice.main{background:linear-gradient(135deg,#e2232a,#b3141b);color:#fff;min-height:128px;font-size:22px;box-shadow:0 10px 26px rgba(226,35,42,.45);animation:glow 2.4s ease-in-out infinite}
+#guest .choice.main span{background:rgba(255,255,255,.18)}
+@keyframes glow{50%{box-shadow:0 10px 34px rgba(226,35,42,.7)}}
+#guest .panel{border-radius:20px}
+@media (prefers-reduced-motion:reduce){#guest .choice.main{animation:none}}
+</style>
 <div id="guest" class="hide">
 <header class="gHead"><img id="gLogo" src="assets/logo-hdr.webp" alt="طبق باها"><h1 id="gShop" class="hide">طبق باها</h1></header>
-<div class="g">
-  <p id="gHello" class="hide" style="font-size:20px;font-weight:800;color:var(--wine);margin:0 0 6px"></p>
-  <span class="mute">أنت في</span><p class="big" id="gRoom"></p>
-  <form id="nameBox" class="panel hide" style="margin-bottom:14px"><b>وش نناديك؟ 😊</b> <span class="mute">(اختياري، عشان نرحب فيك باسمك)</span>
-    <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="nameIn" maxlength="25" placeholder="اسمك" autocomplete="given-name"><button class="pri" style="flex:none">حفظ</button><button type="button" id="nameSkip" style="flex:none">تخطي</button></div></form>
+<div class="gw">
+  <div class="welcome"><h2 id="gHello">أهلاً وسهلاً في <b>طبق باها</b> 🌹</h2><p id="gSub">سعداء بزيارتك، وكل اللي تحتاجه بضغطة</p>
+    <div style="text-align:center"><span class="tchip"><small>طاولتك</small><span id="gRoom"></span></span></div></div>
+  <div class="sheet">
   <div id="gClosed" class="status bad hide">المطعم مغلق حالياً، نتشرف بزيارتك في أوقات الدوام.</div>
   <form id="gPin" class="hide"><p style="font-weight:700;margin:0 0 8px">اكتب "رمز اليوم" (اطلبه من الموظف أو تجده على الشاشة)</p>
     <div class="row" style="flex-wrap:nowrap"><input id="pinIn" class="pin" inputmode="numeric" maxlength="4" aria-label="رمز اليوم"><button class="pri" style="flex:none">تأكيد</button></div><p id="pinErr" style="color:var(--red);font-weight:700"></p></form>
-  <div id="gLock" class="status bad hide" style="text-align:center;font-size:20px;line-height:1.7">🔒 الخدمة تتفعّل بعد ما تطلب من الكاشير.<br><span style="font-size:16px;font-weight:500">أول ما يسجّل الكاشير فاتورتك على هذي الطاولة، تنفتح لك الخدمة هنا تلقائياً.</span></div>
-  <div id="gInv" class="hide" style="display:inline-block;background:var(--wine);color:#fff;border-radius:99px;padding:6px 16px;font-weight:800;margin-bottom:10px"></div>
+  <div id="gLock" class="lockc hide"><div class="lk">🔒</div><h3>الخدمة تتفعّل بعد ما تطلب من الكاشير</h3><p>أول ما يسجّل الكاشير فاتورتك على هذي الطاولة، تنفتح لك الخدمة هنا تلقائياً.</p></div>
+  <div style="text-align:center"><span id="gInv" class="invb hide"></span></div>
   <div id="gMain" class="hide">
-    <div class="status" id="gStatus" role="status">جاري إبلاغ الكاشير…</div>
+    <div class="panel hide" id="gTrack" style="padding:0;border:0;background:none">
+      <div class="track"><h3 id="trTitle">طلبك</h3>
+        <div class="ringw" id="ringW"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="fg" id="ringFg" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+          <div class="cd"><b id="cdTime">--:--</b><span id="cdLbl">متبقي على طلبك</span></div></div>
+        <div class="steps" id="trSteps"></div><p class="mute" id="trEta" style="margin:10px 0 0;font-weight:700"></p></div></div>
+    <div class="status" id="gStatus" role="status">اختر اللي تحتاجه، ويوصل للموظف فوراً 👇</div>
     <div class="panel award hide" id="apolBox" style="margin-top:14px"></div>
     <div class="panel award hide" id="byeBox" style="margin-top:14px"></div>
-    <div class="panel hide" id="gTrack" style="margin-top:14px"><h2 id="trTitle">طلبك</h2><div class="steps" id="trSteps"></div><p class="mute" id="trEta" style="margin:8px 0 0"></p></div>
     <div id="rateBox" class="panel hide" style="margin-top:14px;text-align:center"><h2>قيّم تجربتك</h2>
       <p class="rq">الخدمة بشكل عام</p><div class="stars" data-g="svc"></div>
       <p class="rq">سرعة وصول طلبك</p><div class="stars" data-g="spd"></div>
@@ -355,7 +392,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
         <p class="rq">لباقته وابتسامته</p><div class="stars sm" data-g="pol"></div>
         <p class="rq">نظافته ومظهره</p><div class="stars sm" data-g="look"></div></details>
       <textarea id="rateNote" rows="2" maxlength="300" placeholder="ملاحظة (اختياري)" style="margin-top:8px"></textarea><button class="pri" id="rateSend" style="margin-top:8px;width:100%" disabled>إرسال التقييم</button></div>
-    <div class="choices" id="choices">
+    <div class="choices" id="choices" style="margin-top:14px">
       <button class="choice main" data-k="call"><span>🛎️</span>نادِ الموظف</button>
       <button class="choice" data-k="bill"><span>🧾</span>طلب الحساب</button>
       <button class="choice" data-k="water"><span>💧</span>ماء / مناديل</button>
@@ -370,6 +407,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
       <div class="row hide" id="reasons" style="margin-bottom:10px"></div>
       <textarea id="noteIn" rows="3" maxlength="400"></textarea>
       <div class="row" style="margin-top:8px"><button class="pri" id="noteSend">إرسال</button><button type="button" id="noteCancel">إلغاء</button></div></form>
+  </div>
   </div>
 </div>
 </div>
@@ -501,10 +539,9 @@ if(P.get('t')&&P.get('r')){
   // العميل العائد: الاسم وعدد الزيارات محفوظة في جواله فقط
   const CK='jr_cust_'+topic,cust=ls.get(CK,{name:'',visits:0,last:''});
   if(cust.last!==dayKey()){cust.visits=(cust.visits||0)+1;cust.last=dayKey();ls.set(CK,cust)}
-  function hello(){const h=$('#gHello');if(cust.name){h.textContent=cust.visits>1?`أهلاً بعودتك يا ${cust.name} 🌹 (زيارتك رقم ${cust.visits})`:`أهلاً وسهلاً يا ${cust.name} 🌹`;h.classList.remove('hide')}else if(cust.visits>1){h.textContent='أهلاً بعودتك 🌹';h.classList.remove('hide')}}
-  hello();if(!cust.name&&!cust.skip)$('#nameBox').classList.remove('hide');
-  $('#nameBox').onsubmit=e=>{e.preventDefault();const n=$('#nameIn').value.trim().slice(0,25);if(!n)return;cust.name=n;ls.set(CK,cust);$('#nameBox').classList.add('hide');hello()};
-  $('#nameSkip').onclick=()=>{cust.skip=1;ls.set(CK,cust);$('#nameBox').classList.add('hide')};
+  function hello(shop){shop=shop||'طبق باها';$('#gHello').innerHTML=(cust.visits>1?'نورتنا من جديد في ':'أهلاً وسهلاً في ')+'<b>'+esc(shop)+'</b> 🌹';
+    $('#gSub').textContent=cust.visits>1?`زيارتك رقم ${cust.visits} — سعداء برجعتك`:'سعداء بزيارتك، وكل اللي تحتاجه بضغطة'}
+  hello();
   const say=(t,bad)=>{st.textContent=t;st.classList.toggle('bad',!!bad)};
   const myKind={},sentAt={},acked=new Set(),apolDone=new Set();
   // اعتذار تلقائي: طلب ما استلمه أحد، أو فاتورة تأخر تجهيزها
@@ -531,16 +568,22 @@ if(P.get('t')&&P.get('r')){
     $('#gLock').classList.toggle('hide',st.open);$('#gMain').classList.toggle('hide',!st.open);
     if(wasOpen===false&&st.open)say('✓ تفعّلت الخدمة لطاولتك، تقدر تطلب أي شي الحين.');wasOpen=st.open;return st.open}
   setInterval(()=>{if(started)gate()},15000);
-  function begin(){started=true;if(!gate())return;
-    const key='jr_'+topic+room,last=+(sessionStorage.getItem(key)||0);
-    if(Date.now()-last>120000){try{sessionStorage.setItem(key,Date.now())}catch(e){}send('scan')}else say('✓ تم إبلاغ الموظف قبل قليل.')}
+  function begin(){started=true;gate()}
   // تتبّع الطلب للعميل
   let cfgG=null;const track={};const STEPS=['تم الطلب','يتجهّز','جاهز','في الطريق','وصل'];
-  function renderTrack(){const L=Object.values(track).sort((a,b)=>b.t-a.t)[0];if(!L){return}$('#gTrack').classList.remove('hide');
+  function tick(){const L=Object.values(track).sort((a,b)=>b.t-a.t)[0];if(!L)return;const fg=$('#ringFg'),C=326.7,T=$('#cdTime'),lb=$('#cdLbl');
+    if(L.st>=2){fg.style.strokeDashoffset=0;fg.style.stroke='var(--ok)';T.textContent=L.st>=4?'✓':'🛎️';lb.textContent=L.st>=4?'وصل طلبك — بالعافية':L.st===3?'في الطريق لك':'طلبك جاهز';return}
+    const tot=(L.eta||+((cfgG&&cfgG.prepAlert)||15))*60000,left=tot-(Date.now()-L.t),pct=Math.max(0,Math.min(1,left/tot));
+    fg.style.strokeDashoffset=C*(1-pct);fg.style.stroke=left<0?'var(--red)':pct<.2?'#e08a00':'var(--ok)';
+    const a=Math.abs(left),mm=Math.floor(a/60000),ss=Math.floor(a%60000/1000);T.textContent=(left<0?'+':'')+String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');
+    T.style.color=left<0?'var(--red)':'var(--ink)';lb.textContent=left<0?'تأخرنا عليك — طلبك أولوية':'متبقي على طلبك'}
+  setInterval(tick,1000);
+  function renderTrack(){const L=Object.values(track).sort((a,b)=>b.t-a.t)[0];if(!L){$('#gTrack').classList.add('hide');return}$('#gTrack').classList.remove('hide');tick();
     $('#trTitle').textContent=`طلبك — فاتورة ${L.inv}`;$('#trSteps').innerHTML=STEPS.map((x,i)=>`<div class="${i<=L.st?'on':''}">${x}</div>`).join('');
     const tgt=L.eta?L.eta*60000:(cfgG&&cfgG.avgPrep)||null,eta=tgt?Math.max(1,Math.round((tgt-(Date.now()-L.t))/60000)):null;
     $('#trEta').textContent=L.st<=1?(eta?`الوقت المتوقع تقريباً ${eta} دقيقة`:'نجهّز طلبك الحين'):L.st===3?`${L.by||'الموظف'} جايب طلبك`:L.st===4?'بالعافية عليك 🌹':'طلبك جاهز وبيوصلك الحين'}
   function trackMsg(m,t){if(m.room!==room)return;const id=String(m.id||'');
+    if(m.type==='ord'){Object.keys(track).forEach(k=>{if(k!==id)delete track[k]})}
     if(m.type==='ord')track[id]={inv:String(m.inv||'').slice(0,20),st:1,t,eta:Math.max(0,Math.min(120,+m.eta||0))};
     if(m.type==='ack'&&track[id]&&m.status==='done')track[id].doneT=t;
     else if(track[id]){if(m.type==='ready')track[id].st=Math.max(track[id].st,2);
@@ -575,7 +618,7 @@ if(P.get('t')&&P.get('r')){
   $('#noteBox').onsubmit=e=>{e.preventDefault();const n=$('#noteIn').value.trim();if(pending==='complaint'){if(!reason&&!n){$('#noteTitle').textContent='اختر سبب الشكوى أو اكتبها';return}send('complaint',(reason?reason+(n?' — ':''):'')+n,{rs:reason})}else{if(!n)return;send(pending,n)}$('#noteIn').value='';$('#noteBox').classList.add('hide')};
   $('#noteCancel').onclick=()=>$('#noteBox').classList.add('hide');
   $('#gPin').onsubmit=e=>{e.preventDefault();if($('#pinIn').value.trim()===dailyPin(topic)){try{sessionStorage.setItem('jr_pin'+topic,dayKey())}catch(x){}$('#gPin').classList.add('hide');begin()}else $('#pinErr').textContent='الرمز غير صحيح'};
-  loadCfg(topic).then(async c=>{cfgG=c;await histP;renderTrack();if(c){applyBrand(c);if(c.name){$('#gShop').textContent=c.name;document.title=room+' — '+c.name}}
+  loadCfg(topic).then(async c=>{cfgG=c;await histP;renderTrack();if(c){applyBrand(c);if(c.name){$('#gShop').textContent=c.name;document.title=room+' — '+c.name;hello(c.name)}}
     if(!openNow(c)){$('#gClosed').classList.remove('hide');return}
     let ok=false;try{ok=sessionStorage.getItem('jr_pin'+topic)===dayKey()}catch(e){}
     if(c&&c.pin&&!ok){$('#gPin').classList.remove('hide');$('#pinIn').focus()}else begin()});
@@ -733,6 +776,7 @@ else{
     if(m.type==='busy'){const n=String(m.name||'').slice(0,30);if(n&&!blog.some(x=>x.t===t&&x.name===n)){blog.push({name:n,on:!!m.on,t});saveX()}if(n){pres[n]=pres[n]||{on:true,t};pres[n].busyUntil=m.on?t+15*60000:0;saveP();renderPres();renderDuty();reassign()}return}
     if(m.type==='ord'&&m.id&&!reqs.some(r=>r.id===String(m.id).slice(0,20))){
       const sc=m.sec==null||m.sec===''?null:Math.max(0,Math.min(1,+m.sec||0));const r={id:String(m.id).slice(0,20),kind:'ord',inv:String(m.inv||'').slice(0,20),room:String(m.room||'?').slice(0,30),note:'',created:t,ts:t,status:'prep',sec:sc,eta:Math.max(1,Math.min(120,+m.eta||0))||null};
+      reqs.filter(x=>x.kind==='ord'&&x.room===r.room&&!x.cancelled&&x.status!=='done'&&x.id!==r.id).forEach(x=>{x.cancelled=1;x.hidden=1;x.superseded=r.inv});
       reqs.push(r);saveQ();renderReqs();if(!silent&&isControl)ring(r);return}
     if(m.type==='ready'){const r=reqs.find(x=>x.id===m.id);if(r&&r.status==='prep'){r.readyAt=t;r.ts=t;r.status='new';r.assigned=assignees(r.sec);r.readyBy=String(m.by||'').slice(0,30);saveQ();renderReqs();alertNew(r,silent)}return}
     if(m.type==='cancel'){const r=reqs.find(x=>x.id===m.id);if(r){r.cancelled=1;r.hidden=1;saveQ();renderReqs()}return}
@@ -775,7 +819,8 @@ else{
     $('#invMsg').dataset.dup='';$('#invMsg').textContent='جاري الإرسال…';
     const sec=isCashier?(role.sec??0):+$('#invSec').value;
     const eta=Math.max(1,Math.min(120,+$('#invEta').value||+S.prepAlert||15));
-    try{await pub(topic,{type:'ord',id:rid(10),inv,room,sec,eta});$('#invMsg').textContent=`✓ فاتورة ${inv} (${room}) وصلت للكنترول — التجهيز خلال ${eta} د`;$('#invNo').value='';$('#invRoom').value='';$('#invNo').focus()}
+    const prev=reqs.filter(x=>x.kind==='ord'&&x.room===room&&!x.cancelled&&x.status!=='done').map(x=>'#'+x.inv);
+    try{await pub(topic,{type:'ord',id:rid(10),inv,room,sec,eta});$('#invMsg').textContent=`✓ فاتورة ${inv} (${room}) وصلت للكنترول — التجهيز خلال ${eta} د`+(prev.length?` · ألغيت السابقة ${prev.join('، ')}`:'');$('#invNo').value='';$('#invRoom').value='';$('#invNo').focus()}
     catch(x){$('#invMsg').textContent='تعذّر الإرسال، حاول مرة ثانية'}};
   function renderCtrl(){if(!isControl)return;const live=reqs.filter(r=>r.kind==='ord'&&!r.cancelled),lim=(+S.prepAlert||15)*60000;
     {const R0=todayReqs(),f=R0.filter(r=>r.rate&&r.rate.food).map(r=>r.rate.food),pr=R0.filter(r=>r.kind==='ord'&&r.readyAt).map(r=>r.readyAt-r.created);
