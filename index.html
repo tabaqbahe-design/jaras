@@ -324,6 +324,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
         <label class="f">كود الربط<input id="sTopic" dir="ltr"></label>
       </div>
       <div class="row" style="margin-top:12px"><button class="pri" id="saveSet">حفظ</button><span id="setMsg" class="mute"></span></div>
+      <h3>🔄 مزامنة من الجهاز الأساسي</h3><p class="mute" style="margin:0">إذا فتحت لوحة المالك على جوال ثاني وطلعت ناقصة، اضغط هنا وتنسحب الطاولات والموظفين والأقسام والإعدادات من آخر حفظ.</p>
+      <div class="row" style="margin-top:8px"><button id="syncBtn">🔄 مزامنة الحين</button><span id="syncMsg" class="mute"></span></div>
       <h3>جهاز كاشير ثاني</h3><p class="mute" style="margin:0">صوّر هذا الباركود من الجهاز الثاني، يفتح نفس اللوحة بنفس الإعدادات.</p>
       <div class="qc" style="max-width:200px;margin-top:8px"><div class="qr" id="adminQr"></div></div>
     </div>
@@ -825,7 +827,7 @@ else{
   async function publishCfg(){const s=JSON.stringify(cfgObj()),v=Date.now(),n=Math.ceil(s.length/1200)||1;
     try{for(let i=0;i<n;i++)await pub(topic+'-cfg',{type:'cfg',v,i,n,d:s.slice(i*1200,i*1200+1200)});lastPub=v;ls.set('jr_lastpub',v)}catch(e){}}
   const saveS=()=>{ls.set('jr_settings',S);clearTimeout(pubT);pubT=setTimeout(publishCfg,2500)};
-  if(isAdmin){if(Date.now()-lastPub>5*3600e3)publishCfg();setInterval(()=>{if(Date.now()-lastPub>5*3600e3)publishCfg()},600000)}
+  if(isAdmin){const fresh=!ls.get('jr_rooms',[]).length&&!S.staff.length;if(!fresh&&Date.now()-lastPub>5*3600e3)publishCfg();setInterval(()=>{if(Date.now()-lastPub>5*3600e3)publishCfg()},600000)}
 
   // ---- الفواتير (الكاشير) والكنترول
   const roomsKnown=()=>isAdmin?ls.get('jr_rooms',[]):(S.rooms||[]);
@@ -1107,6 +1109,15 @@ else{
     ls.set('jr_settings',S);publishCfg();applyBrand(S);$('#aTitle').textContent=S.name||'طبق باها';$('#setMsg').textContent='تم الحفظ ✓';fill();renderCards();renderStaff();if(ch)location.reload()};
 
   if(isAdmin){fill();renderCards();renderStaff()}
+  async function pullFromMain(force){const c=await loadCfg(topic);if(!c){if(force)$('#syncMsg').textContent='ما لقيت إعدادات منشورة. افتح اللوحة على الجهاز الأساسي واضغط حفظ، وبعدها جرّب مرة ثانية.';return false}
+    const K=['name','color','hoursOn','from','to','pin','lockOn','lockMin','apolOn','apolReq','gift','penalty','latePen','cashDelay','cashRing','esc','sections','roomSec','prepAlert','checkMin','peak','repAt','ptVal','quietOn','qFrom','qTo','qSec','review','social'];
+    const empty=!ls.get('jr_rooms',[]).length&&!S.staff.length;if(!force&&!empty)return false;
+    K.forEach(k=>{if(c[k]!==undefined&&c[k]!==null)S[k]=c[k]});if(Array.isArray(c.staff))S.staff=c.staff.map(x=>({name:String(x.name||'').slice(0,30),sec:x.sec??''})).filter(x=>x.name);
+    if(Array.isArray(c.rooms)&&c.rooms.length){rooms=c.rooms.map(r=>String(r).slice(0,30));ls.set('jr_rooms',rooms)}
+    ls.set('jr_settings',S);applyBrand(S);$('#aTitle').textContent=S.name||'طبق باها';fill();fillRooms();renderCards();renderStaff();renderPres();renderReqs();
+    if(force)$('#syncMsg').textContent=`✓ تمت المزامنة: ${rooms.length} طاولة و ${S.staff.length} موظف`;return true}
+  if(isAdmin)pullFromMain(false);
+  $('#syncBtn').onclick=()=>{$('#syncMsg').textContent='جاري المزامنة…';pullFromMain(true)};
   fillRooms();renderReqs();renderPres();renderDuty();renderLow();renderChecks();setTimeout(()=>{checkPeak();renderMgr();renderSup();renderAwards();renderPerf();renderMgrFraud()},2500);
   if(isControl)setInterval(renderCtrl,10000);
 }
