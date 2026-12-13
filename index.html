@@ -223,6 +223,15 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
     <div class="panel">
       <h2>أجهزة الكاشير والكنترول</h2>
       <p class="mute" style="margin:0">صوّر الباركود بكاميرا الجهاز المخصص له مرة وحدة، وبعدها يضغط <b>"ثبّت التطبيق"</b> ويطلع على شاشته الرئيسية بأيقونة خاصة. نفس الشي لباركود كل كومي.</p>
+      <div class="row" style="margin-top:10px;padding:10px;border:1px dashed var(--brass);border-radius:14px">
+        <b>📄 PDF للطباعة:</b>
+        <label class="row"><input type="checkbox" id="dpCash" checked> الكاشير</label>
+        <label class="row"><input type="checkbox" id="dpCtrl" checked> الكنترول</label>
+        <label class="row"><input type="checkbox" id="dpStaff" checked> الكومي (كل الموظفين)</label>
+        <label class="row" title="يفتح كل الإعدادات — للمالك فقط"><input type="checkbox" id="dpOwner"> المالك ⚠️</label>
+        <select id="devPdfPer" style="width:auto" aria-label="عدد في الصفحة"><option value="1">1 في الصفحة</option><option value="2">2 في الصفحة</option><option value="4" selected>4 في الصفحة</option><option value="6">6 في الصفحة</option></select>
+        <button class="pri" id="devPdfBtn">📄 تنزيل PDF</button><span id="devPdfMsg" class="mute"></span>
+      </div>
       <div class="cards"><div class="qc"><b id="cq0l">🧾 كاشير القسم الأول</b><div class="shop">يرسل فواتير قسمه</div><div class="qr" id="cashQr0"></div></div>
       <div class="qc"><b id="cq1l">🧾 كاشير القسم الثاني</b><div class="shop">يرسل فواتير قسمه</div><div class="qr" id="cashQr1"></div></div>
       <div class="qc"><b>👨‍🍳 شاشة الكنترول</b><div class="shop">يضغط "جاهز" ويرن عند الكومي</div><div class="qr" id="ctrlQr"></div></div>
@@ -886,15 +895,32 @@ else{
   const loadJsPDF=()=>window.jspdf?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
   const loadImg=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
   function qrCanvas(text,size){const d=document.createElement('div');new QRCode(d,{text,width:size,height:size,correctLevel:QRCode.CorrectLevel.M});return d.querySelector('canvas')}
-  async function drawCard(room,logo){const W=1000,H=1400,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),col=getComputedStyle(document.documentElement).getPropertyValue('--wine').trim()||'#7a1f2b';
+  async function drawCard(room,logo,o){o=o||{};const W=1000,H=1400,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),col=getComputedStyle(document.documentElement).getPropertyValue('--wine').trim()||'#7a1f2b';
     x.fillStyle='#fff';x.fillRect(0,0,W,H);x.strokeStyle=col;x.lineWidth=16;const r=60;x.beginPath();x.roundRect?x.roundRect(30,30,W-60,H-60,r):x.rect(30,30,W-60,H-60);x.stroke();
     x.direction='rtl';x.textAlign='center';let y=120;
     if(logo){const h=150,w=Math.min(400,logo.width*h/logo.height);x.drawImage(logo,(W-w)/2,y-20,w,h);y+=170}
     if(S.name){x.fillStyle='#76666a';x.font='700 46px Tajawal, sans-serif';x.fillText(S.name,W/2,y+30);y+=80}
-    x.fillStyle=col;x.font='800 120px Tajawal, sans-serif';x.fillText(room,W/2,y+100);y+=150;
-    const q=qrCanvas(link(room),640);if(q)x.drawImage(q,(W-640)/2,y,640,640);y+=700;
-    x.fillStyle='#22161a';x.font='800 54px Tajawal, sans-serif';x.fillText('صوّر الكود لطلب الخدمة',W/2,Math.min(y+20,H-110));
-    x.fillStyle='#76666a';x.font='500 32px Tajawal, sans-serif';x.fillText('نداء الموظف · طلب الحساب · التقييم',W/2,Math.min(y+80,H-60));return c}
+    x.fillStyle=o.color||col;let fs=120;x.font=`800 ${fs}px Tajawal, sans-serif`;while(x.measureText(room).width>W-140&&fs>60){fs-=6;x.font=`800 ${fs}px Tajawal, sans-serif`}x.fillText(room,W/2,y+100);y+=150;
+    const q=qrCanvas(o.url||link(room),640);if(q)x.drawImage(q,(W-640)/2,y,640,640);y+=700;
+    x.fillStyle='#22161a';x.font='800 54px Tajawal, sans-serif';x.fillText(o.l1||'صوّر الكود لطلب الخدمة',W/2,Math.min(y+20,H-110));
+    x.fillStyle='#76666a';x.font='500 32px Tajawal, sans-serif';x.fillText(o.l2||'نداء الموظف · طلب الحساب · التقييم',W/2,Math.min(y+80,H-60));return c}
+  async function buildPdf(items,per,fname,msg){await loadJsPDF();await document.fonts.ready;const logo=logoOk()?await loadImg(S.logo):null;const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+    const G={1:[1,1],2:[1,2],4:[2,2],6:[2,3],9:[3,3]}[per],PW=210,PH=297,M=8,cw=(PW-M*2)/G[0],ch=(PH-M*2)/G[1];
+    for(let i=0;i<items.length;i++){const k=i%per;if(i&&!k)doc.addPage();msg.textContent=`جاري التجهيز… ${i+1} من ${items.length}`;
+      const it=items[i],cv=await drawCard(it.title,logo,it),cx=k%G[0],cy=Math.floor(k/G[0]);let w=cw-6,h=w*1.4;if(h>ch-6){h=ch-6;w=h/1.4}
+      doc.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',M+(G[0]-1-cx)*cw+(cw-w)/2,M+cy*ch+(ch-h)/2,w,h);
+      if(per>1){doc.setDrawColor(190);doc.setLineDashPattern([2,2],0);doc.rect(M+(G[0]-1-cx)*cw+1,M+cy*ch+1,cw-2,ch-2)}await new Promise(r=>setTimeout(r,0))}
+    doc.save(fname);return Math.ceil(items.length/per)}
+  $('#devPdfBtn').onclick=async()=>{const b=$('#devPdfBtn'),msg=$('#devPdfMsg'),T0=encodeURIComponent(topic),items=[];
+    const sec='صوّر الكود من الجهاز المخصص له',inst='بعدها اضغط «ثبّت التطبيق» · لا تعلّقه قدام الزبائن';
+    if($('#dpCash').checked)S.sections.forEach((x,i)=>items.push({title:'كاشير '+x.name,url:`${S.url}?ca=${T0}&sec=${i}`,l1:sec,l2:inst,color:'#2f6b46'}));
+    if($('#dpCtrl').checked)items.push({title:'الكنترول',url:`${S.url}?ct=${T0}`,l1:sec,l2:inst,color:'#1f4e8c'});
+    if($('#dpStaff').checked)S.staff.forEach(st=>items.push({title:'الكومي: '+st.name,url:`${S.url}?st=${T0}&staff=${encodeURIComponent(st.name)}`,l1:'يصوّره '+st.name+' بجواله',l2:inst,color:'#c9772a'}));
+    if($('#dpOwner').checked)items.push({title:'المالك',url:`${S.url}?link=${T0}`,l1:'⚠️ للمالك فقط — يفتح كل الإعدادات',l2:'احفظه في مكان آمن ولا تعطيه لأحد',color:'#7a1f2b'});
+    if(!items.length){msg.textContent='اختر شي واحد على الأقل';return}
+    b.disabled=true;msg.textContent='جاري التجهيز…';
+    try{const pages=await buildPdf(items,+$('#devPdfPer').value,'باركودات-الأجهزة-والموظفين.pdf',msg);msg.textContent=`✓ تم تنزيل ${items.length} باركود في ${pages} صفحة`}
+    catch(e){msg.textContent='تعذّر تجهيز الملف، تأكد من الإنترنت وحاول مرة ثانية'}b.disabled=false};
   $('#pdfBtn').onclick=async()=>{const b=$('#pdfBtn'),msg=$('#pdfMsg'),f=$('#pdfSec').value,per=+$('#pdfPer').value;
     const list=rooms.filter(r=>f==='all'?true:f==='none'?secOfRoom(r)==null:secOfRoom(r)===+f);if(!list.length){msg.textContent='ما فيه طاولات في هذا الاختيار';return}
     b.disabled=true;msg.textContent='جاري التجهيز…';
