@@ -159,7 +159,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
     <form class="panel hide" id="invPanel"><h2>🧾 فاتورة جديدة للكنترول</h2>
       <div class="row" style="margin-top:8px"><input id="invNo" placeholder="رقم الفاتورة" inputmode="numeric" maxlength="20" style="width:180px" required aria-label="رقم الفاتورة">
       <input id="invRoom" placeholder="رقم الطاولة / الغرفة" list="roomList" maxlength="30" style="width:200px" required aria-label="رقم الطاولة"><datalist id="roomList"></datalist>
-      <select id="invSec" style="width:150px" aria-label="القسم"></select><button class="pri">إرسال للكنترول</button><span id="invMsg" class="mute"></span></div></form>
+      <select id="invSec" style="width:150px" aria-label="القسم"></select>
+      <label class="row" style="gap:6px;font-weight:700">⏱️ مدة التجهيز<select id="invEta" style="width:auto" aria-label="مدة التجهيز"><option value="5">5 د</option><option value="10">10 د</option><option value="15">15 د</option><option value="20">20 د</option><option value="25">25 د</option><option value="30">30 د</option><option value="40">40 د</option><option value="45">45 د</option><option value="60">60 د</option></select></label>
+      <button class="pri">إرسال للكنترول</button><span id="invMsg" class="mute"></span></div></form>
     <div class="panel alertP hide" id="peakPanel"></div>
     <div class="panel alertP hide" id="lowPanel"><h2>⚠️ عملاء يحتاجون تدخل الحين</h2><p class="mute" style="margin:0">قيّموا 3 نجوم أو أقل. روح لهم قبل لا يطلعون، وصلّح الموقف.</p><div id="lowList"></div></div>
     <div class="panel alertP hide" id="checkPanel"><h2 id="checkH">💬 اسأل عن رضا العميل</h2><div id="checkList"></div></div>
@@ -252,7 +254,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
       <div class="panel alertP hide" id="fraudBox" style="margin-top:12px"></div>
       <h3>🍽️ الفواتير: سرعة التجهيز وسرعة الكومي</h3>
       <div class="kpis" id="invKpis" style="margin-top:6px"></div>
-      <div class="scroll"><table><thead><tr><th>الفاتورة</th><th>الطاولة</th><th>وقت الإرسال</th><th>مدة التجهيز</th><th>انتظار الكومي</th><th>مدة التوصيل</th><th>الكومي</th><th>تقييم السرعة</th><th>تقييم الكومي</th></tr></thead><tbody id="invList"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>الفاتورة</th><th>الطاولة</th><th>وقت الإرسال</th><th>المدة المحددة</th><th>مدة التجهيز</th><th>انتظار الكومي</th><th>مدة التوصيل</th><th>الكومي</th><th>تقييم السرعة</th><th>تقييم الكومي</th></tr></thead><tbody id="invList"></tbody></table></div>
       <h3>⏱️ تقرير عدم الاستجابة</h3>
       <p class="mute" style="font-size:14px;margin:0">طلب متأخر = رن عند الموظفين الحاضرين وما استلمه أحد خلال <span id="lateLbl"></span>. كل حاضر رن عنده ينخصم عليه <span id="latePenLbl"></span>.</p>
       <div class="kpis" id="lateKpis" style="margin-top:10px"></div>
@@ -463,6 +465,7 @@ const D={
 foodToday:['تقييم الأكل اليوم','Food rating today','आज की खाने की रेटिंग','آج کھانے کی ریٹنگ','আজকের খাবারের রেটিং'],prepToday:['متوسط التجهيز اليوم','Avg prep time today','आज औसत बनने का समय','آج اوسط تیاری کا وقت','আজ গড় তৈরির সময়'],billsToday:['فواتير اليوم','Bills today','आज के बिल','آج کے بل','আজকের বিল'],
  quiet:['📳 اهتزاز فقط','📳 Vibrate only','📳 सिर्फ वाइब्रेट','📳 صرف وائبریٹ','📳 শুধু ভাইব্রেট'],loud:['🔔 رجّع الصوت','🔔 Sound on','🔔 आवाज़ चालू','🔔 آواز چالو','🔔 শব্দ চালু'],
 K_gift:['هدية اعتذار','Apology gift','माफ़ी का तोहफ़ा','معذرت کا تحفہ','ক্ষমার উপহার'],
+overBy:['⏰ متأخر {d} عن الموعد','⏰ {d} past the target','⏰ समय से {d} ज़्यादा','⏰ وقت سے {d} زیادہ','⏰ সময়ের চেয়ে {d} বেশি'],leftT:['⏱️ باقي {d} من {e} د','⏱️ {d} left of {e} min','⏱️ {e} मिनट में से {d} बाकी','⏱️ {e} منٹ میں سے {d} باقی','⏱️ {e} মিনিটের মধ্যে {d} বাকি'],
  K_scan:['زبون يطلب خدمة','Customer needs service','ग्राहक को सर्विस चाहिए','گاہک کو سروس چاہیے','গ্রাহকের সার্ভিস দরকার'],K_call:['نداء الموظف','Calling waiter','वेटर को बुला रहे हैं','ویٹر کو بلا رہے ہیں','ওয়েটারকে ডাকছে'],K_bill:['طلب الحساب','Bill please','बिल चाहिए','بل چاہیے','বিল চাই'],
  K_water:['ماء / مناديل','Water / tissues','पानी / टिशू','پانی / ٹشو','পানি / টিস্যু'],K_order:['طلب آخر','Other request','दूसरी रिक्वेस्ट','دوسری درخواست','অন্য অনুরোধ'],K_complaint:['شكوى','Complaint','शिकायत','شکایت','অভিযোগ'],K_ord:['طلب جاهز','Order ready','ऑर्डर तैयार','آرڈر تیار','অর্ডার তৈরি']};
 const LI={ar:0,en:1,hi:2,ur:3,bn:4};
@@ -509,7 +512,7 @@ if(P.get('t')&&P.get('r')){
     if(gift&&!gifted){try{sessionStorage.setItem('jr_gift'+topic,'1')}catch(e){}pub(topic,{type:'req',id:rid(10),room,kind:'gift',note:`${gift} — ${why==='ord'?'تأخر تجهيز الطلب':'تأخر استلام الطلب'}`,cn:cust.name||'',cv:cust.visits||1}).catch(()=>{})}}
   setInterval(()=>{if(!cfgG||cfgG.apolOn===false)return;const reqLim=(+cfgG.apolReq||3)*60000,prepLim=(+cfgG.prepAlert||15)*60000;
     Object.keys(sentAt).forEach(id=>{if(!acked.has(id)&&myKind[id]!=='gift'&&Date.now()-sentAt[id]>reqLim)apologize(id,'req')});
-    Object.entries(track).forEach(([id,o])=>{if(o.st<=1&&Date.now()-o.t>prepLim)apologize(id,'ord')})},15000);
+    Object.entries(track).forEach(([id,o])=>{if(o.st<=1&&Date.now()-o.t>(o.eta?o.eta*60000:prepLim))apologize(id,'ord')})},15000);
   async function send(kind,note,extra){
     const id=rid(10);mine.add(id);myKind[id]=kind;sentAt[id]=Date.now();say('جاري الإرسال…');
     try{await pub(topic,{type:'req',id,room,kind,note:note||'',cn:cust.name||'',cv:cust.visits||1,...(extra||{})});
@@ -523,10 +526,10 @@ if(P.get('t')&&P.get('r')){
   let cfgG=null;const track={};const STEPS=['تم الطلب','يتجهّز','جاهز','في الطريق','وصل'];
   function renderTrack(){const L=Object.values(track).sort((a,b)=>b.t-a.t)[0];if(!L){return}$('#gTrack').classList.remove('hide');
     $('#trTitle').textContent=`طلبك — فاتورة ${L.inv}`;$('#trSteps').innerHTML=STEPS.map((x,i)=>`<div class="${i<=L.st?'on':''}">${x}</div>`).join('');
-    const eta=cfgG&&cfgG.avgPrep?Math.max(1,Math.round((cfgG.avgPrep-(Date.now()-L.t))/60000)):null;
+    const tgt=L.eta?L.eta*60000:(cfgG&&cfgG.avgPrep)||null,eta=tgt?Math.max(1,Math.round((tgt-(Date.now()-L.t))/60000)):null;
     $('#trEta').textContent=L.st<=1?(eta?`الوقت المتوقع تقريباً ${eta} دقيقة`:'نجهّز طلبك الحين'):L.st===3?`${L.by||'الموظف'} جايب طلبك`:L.st===4?'بالعافية عليك 🌹':'طلبك جاهز وبيوصلك الحين'}
   function trackMsg(m,t){if(m.room!==room)return;const id=String(m.id||'');
-    if(m.type==='ord')track[id]={inv:String(m.inv||'').slice(0,20),st:1,t};
+    if(m.type==='ord')track[id]={inv:String(m.inv||'').slice(0,20),st:1,t,eta:Math.max(0,Math.min(120,+m.eta||0))};
     else if(track[id]){if(m.type==='ready')track[id].st=Math.max(track[id].st,2);
       if(m.type==='ack'){track[id].by=String(m.by||'').slice(0,30);track[id].st=Math.max(track[id].st,m.status==='done'?4:3)}
       if(m.type==='cancel')delete track[id]}renderTrack()}
@@ -714,7 +717,7 @@ else{
     if(m.type==='award'){const n=String(m.name||'').slice(0,30);if(n&&!awards.some(a=>a.t===t&&a.name===n)){awards.push({name:n,period:m.period==='month'?'month':'week',pts:+m.pts||0,t});saveX();if(!silent&&isStaff&&n===me){ding();setTimeout(ding,400)}renderPerf()}return}
     if(m.type==='busy'){const n=String(m.name||'').slice(0,30);if(n&&!blog.some(x=>x.t===t&&x.name===n)){blog.push({name:n,on:!!m.on,t});saveX()}if(n){pres[n]=pres[n]||{on:true,t};pres[n].busyUntil=m.on?t+15*60000:0;saveP();renderPres();renderDuty();reassign()}return}
     if(m.type==='ord'&&m.id&&!reqs.some(r=>r.id===String(m.id).slice(0,20))){
-      const sc=m.sec==null||m.sec===''?null:Math.max(0,Math.min(1,+m.sec||0));const r={id:String(m.id).slice(0,20),kind:'ord',inv:String(m.inv||'').slice(0,20),room:String(m.room||'?').slice(0,30),note:'',created:t,ts:t,status:'prep',sec:sc};
+      const sc=m.sec==null||m.sec===''?null:Math.max(0,Math.min(1,+m.sec||0));const r={id:String(m.id).slice(0,20),kind:'ord',inv:String(m.inv||'').slice(0,20),room:String(m.room||'?').slice(0,30),note:'',created:t,ts:t,status:'prep',sec:sc,eta:Math.max(1,Math.min(120,+m.eta||0))||null};
       reqs.push(r);saveQ();renderReqs();if(!silent&&isControl)ring(r);return}
     if(m.type==='ready'){const r=reqs.find(x=>x.id===m.id);if(r&&r.status==='prep'){r.readyAt=t;r.ts=t;r.status='new';r.assigned=assignees(r.sec);r.readyBy=String(m.by||'').slice(0,30);saveQ();renderReqs();alertNew(r,silent)}return}
     if(m.type==='cancel'){const r=reqs.find(x=>x.id===m.id);if(r){r.cancelled=1;r.hidden=1;saveQ();renderReqs()}return}
@@ -744,7 +747,8 @@ else{
 
   // ---- الفواتير (الكاشير) والكنترول
   const roomsKnown=()=>isAdmin?ls.get('jr_rooms',[]):(S.rooms||[]);
-  function fillRooms(){$('#pdfSec').innerHTML='<option value="all">كل الطاولات</option>'+S.sections.map((x,i)=>`<option value="${i}">طاولات ${esc(x.name)}</option>`).join('')+'<option value="none">بدون قسم</option>';
+  function fillRooms(){{const e=$('#invEta');if(e&&!e.dataset.set){const v=+S.prepAlert||15,o=[...e.options].map(x=>+x.value);e.value=String(o.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a));e.dataset.set=1}}
+    $('#pdfSec').innerHTML='<option value="all">كل الطاولات</option>'+S.sections.map((x,i)=>`<option value="${i}">طاولات ${esc(x.name)}</option>`).join('')+'<option value="none">بدون قسم</option>';
     $('#tSec').innerHTML='<option value="">بدون قسم</option>'+S.sections.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');if(S.sections.length)$('#tSec').value='0';
     $('#invSec').innerHTML=S.sections.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');$('#invSec').classList.toggle('hide',!isAdmin);
     $('#sfSec').innerHTML='<option value="">كل الأقسام</option>'+S.sections.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');
@@ -754,7 +758,8 @@ else{
     if(reqs.some(r=>r.kind==='ord'&&r.inv===inv&&!r.cancelled&&Date.now()-r.created<12*3600e3)&&$('#invMsg').dataset.dup!==inv){$('#invMsg').dataset.dup=inv;$('#invMsg').textContent='⚠️ هذي الفاتورة مرسلة قبل، اضغط إرسال مرة ثانية للتأكيد';return}
     $('#invMsg').dataset.dup='';$('#invMsg').textContent='جاري الإرسال…';
     const sec=isCashier?(role.sec??0):+$('#invSec').value;
-    try{await pub(topic,{type:'ord',id:rid(10),inv,room,sec});$('#invMsg').textContent=`✓ فاتورة ${inv} (${room}) وصلت للكنترول`;$('#invNo').value='';$('#invRoom').value='';$('#invNo').focus()}
+    const eta=Math.max(1,Math.min(120,+$('#invEta').value||+S.prepAlert||15));
+    try{await pub(topic,{type:'ord',id:rid(10),inv,room,sec,eta});$('#invMsg').textContent=`✓ فاتورة ${inv} (${room}) وصلت للكنترول — التجهيز خلال ${eta} د`;$('#invNo').value='';$('#invRoom').value='';$('#invNo').focus()}
     catch(x){$('#invMsg').textContent='تعذّر الإرسال، حاول مرة ثانية'}};
   function renderCtrl(){if(!isControl)return;const live=reqs.filter(r=>r.kind==='ord'&&!r.cancelled),lim=(+S.prepAlert||15)*60000;
     {const R0=todayReqs(),f=R0.filter(r=>r.rate&&r.rate.food).map(r=>r.rate.food),pr=R0.filter(r=>r.kind==='ord'&&r.readyAt).map(r=>r.readyAt-r.created);
@@ -764,7 +769,7 @@ else{
       const on=S.staff.filter(s=>isOn(s.name)&&inSec(s,i)).map(s=>s.name);
       return `<div class="panel ccol"><h2><span>👨‍🍳 ${esc(sx.name)}</span><span class="mute" style="font-size:15px">${T('nPrep',{n:prep.length})}</span></h2>
       <div class="meta">${T('present')}: ${on.length?esc(on.join(', ')):'<span class="wait">'+T('nobody')+'</span>'}</div>
-      <div class="cgrid">${prep.length?prep.map(r=>{const w=Date.now()-r.created;return `<div class="oc ${w>lim?'slow':''}"><div class="mute">${T('invoice')}</div><div class="inv">#${esc(r.inv)}</div><div class="rm">${esc(trRoom(r.room))}</div><div class="meta">${T('prepFor',{d:'<b>'+dur(w)+'</b>'})}${w>lim?' '+T('late'):''}</div><button class="go" data-ready="${esc(r.id)}">${T('readyBtn')}</button></div>`}).join(''):'<div class="empty" style="grid-column:1/-1">'+T('noPrep')+'</div>'}</div>
+      <div class="cgrid">${prep.length?prep.map(r=>{const w=Date.now()-r.created,L=r.eta?r.eta*60000:lim,left=L-w;return `<div class="oc ${w>L?'slow':''}"><div class="mute">${T('invoice')}</div><div class="inv">#${esc(r.inv)}</div><div class="rm">${esc(trRoom(r.room))}</div><div class="meta">${T('prepFor',{d:'<b>'+dur(w)+'</b>'})}${w>L?' '+T('late'):''}</div>${r.eta?`<div class="meta" style="font-weight:800;color:${left<0?'var(--red)':left<120000?'#b7791f':'var(--ok)'}">${left<0?T('overBy',{d:dur(-left)}):T('leftT',{d:dur(left),e:r.eta})}</div>`:''}<button class="go" data-ready="${esc(r.id)}">${T('readyBtn')}</button></div>`}).join(''):'<div class="empty" style="grid-column:1/-1">'+T('noPrep')+'</div>'}</div>
       <h3>${T('atCommis')}</h3>${rd.length?rd.map(r=>`<div class="line"><span><b dir="ltr">#${esc(r.inv)}</b> · ${esc(trRoom(r.room))}</span><span class="${r.status==='new'?'wait':''}">${r.status==='new'?`${T('waitCommis',{d:dur(Date.now()-r.ts)})}${(r.assigned||[]).length?'':' · '+T('noFree')}`:esc(T('withN',{n:r.by,d:dur(r.seenAt-r.ts)}))}</span></div>`).join(''):'<p class="mute">'+T('nothing')+'</p>'}</div>`}).join('');
     const dn=live.filter(r=>r.status==='done').sort((a,b)=>b.doneAt-a.doneAt).slice(0,8);
     $('#ctrlDone').innerHTML=dn.length?dn.map(r=>`<div class="line"><span><b dir="ltr">#${esc(r.inv)}</b> · ${esc(trRoom(r.room))}</span><span class="mute">${esc(T('deliveredIn',{p:dur(r.readyAt-r.created),n:r.by,d:dur(r.doneAt-r.ts)}))}</span></div>`).join(''):'<p class="mute">'+T('nothing')+'</p>'}
@@ -777,7 +782,7 @@ else{
   // ---- رضا العميل: متوسط التجهيز، تأخر التجهيز، التقييم المنخفض، والسؤال بعد التسليم
   function avgPrepMs(){const a=reqs.filter(r=>r.kind==='ord'&&r.readyAt).slice(-30).map(r=>r.readyAt-r.created).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null}
   function checkPrep(){if(!canCash)return;const lim=(+S.prepAlert||15)*60000;
-    reqs.filter(r=>r.kind==='ord'&&r.status==='prep'&&!r.cancelled&&!r.prepAlerted&&Date.now()-r.created>lim).forEach(r=>{r.prepAlerted=1;saveQ();
+    reqs.filter(r=>r.kind==='ord'&&r.status==='prep'&&!r.cancelled&&!r.prepAlerted&&Date.now()-r.created>(r.eta?r.eta*60000:lim)).forEach(r=>{r.prepAlerted=1;saveQ();
       if(soundOn){siren();try{const u=new SpeechSynthesisUtterance(`فاتورة ${r.inv} تأخر تجهيزها`);u.lang='ar-SA';setTimeout(()=>speechSynthesis.speak(u),1900)}catch(e){}}
       if(isAdmin)pub(topic+'-mgr',`فاتورة ${r.inv} (${r.room}) لها ${Math.round((Date.now()-r.created)/60000)} دقيقة ولم تجهز`,{Title:'تأخر تجهيز',Priority:'4',Tags:'hourglass'}).catch(()=>{})})}
   function renderLow(){if(!canCash)return;const L=reqs.filter(r=>r.rate&&Math.min(r.rate.svc,r.rate.spd,r.rate.stf,r.rate.food||5)<=3&&!r.resolved&&Date.now()-r.ts<6*3600e3);
@@ -981,8 +986,8 @@ else{
     const fl=fraudFlags(R,start,end);$('#fraudBox').classList.toggle('hide',!fl.length);$('#fraudBox').innerHTML=fl.length?'<h3 style="margin-top:0">⚠️ تنبيهات تحايل محتملة</h3>'+fl.map(x=>`<div class="line">${esc(x)}</div>`).join(''):'';
     $('#byStaff').innerHTML=rows.length?rows.map((x,i)=>`<tr><td>${i===0&&x.pts>0?'🥇':i===1&&x.pts>0?'🥈':i===2&&x.pts>0?'🥉':i+1}</td><td><b>${esc(x.n)}</b></td><td class="n"><b style="color:${x.pts<0?'var(--red)':'var(--ok)'}">${x.pts}</b></td><td class="n">${x.pph!=null?x.pph.toFixed(1):'—'}</td><td class="n">${pv?(x.pts>=0?'+':'−')+Math.abs(x.pts*pv)+' ر.س':'—'}</td><td class="n">${x.acc}</td><td class="n">${x.fast}</td><td class="n">${dur(x.avg)}</td><td class="n">${dur(x.del)}</td><td class="n">${x.st!=null?x.st.toFixed(1)+' ⭐':'—'}</td><td class="n">${x.pol!=null?x.pol.toFixed(1)+' ⭐':'—'}</td><td class="n">${x.look!=null?x.look.toFixed(1)+' ⭐':'—'}</td><td class="n">${x.sup!=null?x.sup.toFixed(1)+' ⭐':'—'}</td><td class="n">${x.cmp}</td><td class="n">${x.late}</td><td class="n">${x.h?dur(x.h):'—'}</td></tr>`).join(''):'<tr><td colspan="16" class="mute">لا بيانات</td></tr>';
     const O=R.filter(r=>r.kind==='ord'&&!r.cancelled),OR=O.filter(r=>r.readyAt),OS=O.filter(r=>r.seenAt&&r.readyAt),OD=O.filter(r=>r.doneAt&&r.readyAt),ORt=O.filter(r=>r.rate);
-    $('#invKpis').innerHTML=[['فواتير',O.length],['متوسط التجهيز',dur(avg(OR.map(r=>r.readyAt-r.created)))],['متوسط انتظار الكومي',dur(avg(OS.map(r=>r.seenAt-r.readyAt)))],['متوسط التوصيل بعد الجاهزية',dur(avg(OD.map(r=>r.doneAt-r.readyAt)))],['تقييم سرعة الطلب',ORt.length?avg(ORt.map(r=>r.rate.spd)).toFixed(1)+' ⭐':'—'],['تقييم الكومي',ORt.length?avg(ORt.map(r=>r.rate.stf)).toFixed(1)+' ⭐':'—']].map(([a,b])=>`<div class="kpi"><b>${esc(b)}</b><span>${a}</span></div>`).join('');
-    $('#invList').innerHTML=O.length?O.slice().sort((a,b)=>b.created-a.created).slice(0,60).map(r=>`<tr><td dir="ltr"><b>#${esc(r.inv)}</b></td><td>${esc(r.room)}</td><td>${esc(dt(r.created))}</td><td class="n">${r.readyAt?dur(r.readyAt-r.created):'يتجهّز'}</td><td class="n">${r.seenAt&&r.readyAt?dur(r.seenAt-r.readyAt):r.readyAt?'<span class="wait">ينتظر</span>':'—'}</td><td class="n">${r.doneAt&&r.readyAt?dur(r.doneAt-r.readyAt):'—'}</td><td>${esc(r.by||'—')}</td><td class="n">${r.rate?r.rate.spd+' ⭐':'—'}</td><td class="n">${r.rate?r.rate.stf+' ⭐':'—'}</td></tr>`).join(''):'<tr><td colspan="9" class="mute">لا فواتير في هذي الفترة</td></tr>';
+    $('#invKpis').innerHTML=[['فواتير',O.length],['تأخرت عن موعدها',O.filter(r=>r.eta&&(r.readyAt||Date.now())-r.created>r.eta*60000).length],['متوسط التجهيز',dur(avg(OR.map(r=>r.readyAt-r.created)))],['متوسط انتظار الكومي',dur(avg(OS.map(r=>r.seenAt-r.readyAt)))],['متوسط التوصيل بعد الجاهزية',dur(avg(OD.map(r=>r.doneAt-r.readyAt)))],['تقييم سرعة الطلب',ORt.length?avg(ORt.map(r=>r.rate.spd)).toFixed(1)+' ⭐':'—'],['تقييم الكومي',ORt.length?avg(ORt.map(r=>r.rate.stf)).toFixed(1)+' ⭐':'—']].map(([a,b])=>`<div class="kpi"><b>${esc(b)}</b><span>${a}</span></div>`).join('');
+    $('#invList').innerHTML=O.length?O.slice().sort((a,b)=>b.created-a.created).slice(0,60).map(r=>`<tr><td dir="ltr"><b>#${esc(r.inv)}</b></td><td>${esc(r.room)}</td><td>${esc(dt(r.created))}</td><td class="n">${r.eta?r.eta+' د':'—'}</td><td class="n" style="${r.eta&&r.readyAt&&r.readyAt-r.created>r.eta*60000?'color:var(--red);font-weight:800':''}">${r.readyAt?dur(r.readyAt-r.created):'يتجهّز'}${r.eta&&r.readyAt&&r.readyAt-r.created>r.eta*60000?' ⏰':''}</td><td class="n">${r.seenAt&&r.readyAt?dur(r.seenAt-r.readyAt):r.readyAt?'<span class="wait">ينتظر</span>':'—'}</td><td class="n">${r.doneAt&&r.readyAt?dur(r.doneAt-r.readyAt):'—'}</td><td>${esc(r.by||'—')}</td><td class="n">${r.rate?r.rate.spd+' ⭐':'—'}</td><td class="n">${r.rate?r.rate.stf+' ⭐':'—'}</td></tr>`).join(''):'<tr><td colspan="10" class="mute">لا فواتير في هذي الفترة</td></tr>';
     $('#lateLbl').textContent=dur(Math.max(0,+S.cashDelay||60)*1000);$('#latePenLbl').textContent=$('#latePenLbl2').textContent=(+S.latePen||0)+' نقطة';
     const rang=R.filter(r=>(r.assigned||[]).length),L2=rang.filter(isLate),never=R.filter(r=>!r.seenAt&&Date.now()-r.ts>Math.max(0,+S.cashDelay||60)*1000),byCash=R.filter(r=>r.by==='الكاشير'),noOne=R.filter(r=>!(r.assigned||[]).length);
     $('#lateKpis').innerHTML=[['طلبات تأخرت',L2.length],['نسبة التأخير',rang.length?Math.round(L2.length/rang.length*100)+'%':'—'],['ما استلمها أحد أبداً',never.length],['استلمها الكاشير',byCash.length],['وصلت وما فيه موظف حاضر',noOne.length]].map(([a,b])=>`<div class="kpi"><b>${esc(b)}</b><span>${a}</span></div>`).join('');
