@@ -102,6 +102,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
 @media print{body{background:#fff}header,nav,.noprint{display:none!important}.wrap{padding:0}.panel{border:0;padding:0}
  .cards{grid-template-columns:repeat(2,1fr);gap:12px}.qc{padding:22px;break-inside:avoid}
  .qc .qr img,.qc .qr canvas{width:210px;height:210px}.qc b{font-size:30px}.qc .x{display:none}.pfoot{display:block}}
+.chgC{border:3px solid var(--red);background:#fff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;animation:p2 .9s infinite}
+.chgC .inv{font:800 34px/1 ui-monospace,monospace;direction:ltr;text-align:start;unicode-bidi:isolate}.chgC .it{font-size:22px;font-weight:800;overflow-wrap:anywhere}
+.chgC button{min-height:60px;font-size:20px;background:var(--ok);color:#fff;border:0}
+.chgN{background:#fff4d6;border:1px solid #ecd48a;border-radius:10px;padding:6px 10px;font-weight:700;overflow-wrap:anywhere}
 /* guest */
 .g{max-width:540px;margin:0 auto;padding:20px 16px 40px}
 .big{font-size:clamp(34px,8vw,52px);font-weight:800;line-height:1.05;margin:4px 0 12px}
@@ -150,6 +154,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
 
   <section id="t-ctrl" class="hide" aria-live="polite">
     <p class="mute" style="margin:0 0 10px" id="ctrlHint">إذا جهز الطلب اضغط "جاهز"، ويرن بس عند كومي نفس القسم اللي أرسل منه الكاشير.</p>
+    <div class="panel alertP hide" id="chgPanel"></div>
     <div class="kpis" id="ctrlKpis" style="margin-bottom:12px"></div>
     <div class="ccols" id="ctrlCols"></div>
     <div class="panel"><h2 id="ctrlDoneH">✅ تم التسليم مؤخراً</h2><div id="ctrlDone"></div></div>
@@ -162,6 +167,11 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
       <select id="invSec" style="width:150px" aria-label="القسم"></select>
       <label class="row" style="gap:6px;font-weight:700">⏱️ مدة التجهيز<select id="invEta" style="width:auto" aria-label="مدة التجهيز"><option value="5">5 د</option><option value="10">10 د</option><option value="15">15 د</option><option value="20">20 د</option><option value="25">25 د</option><option value="30">30 د</option><option value="40">40 د</option><option value="45">45 د</option><option value="60">60 د</option></select></label>
       <button class="pri">إرسال للكنترول</button><span id="invMsg" class="mute"></span></div></form>
+    <form class="panel hide" id="chgForm"><h2>✏️ تغيير على فاتورة</h2><span class="mute" style="font-size:14px">يرن عند الكنترول لين يضغط "شفت التغيير".</span>
+      <div class="row" style="margin-top:8px"><input id="chgInv" placeholder="رقم الفاتورة" inputmode="numeric" maxlength="20" list="chgInvs" autocomplete="off" style="width:180px" required aria-label="رقم الفاتورة اللي بتتغير"><datalist id="chgInvs"></datalist>
+      <input id="chgFrom" placeholder="الصنف اللي بيتغير" maxlength="100" autocomplete="off" style="width:230px" required aria-label="الصنف اللي بيتغير">
+      <input id="chgTo" placeholder="يتغير إلى / ملاحظة (اختياري)" maxlength="100" autocomplete="off" style="width:250px" aria-label="يتغير إلى أو ملاحظة">
+      <button class="pri" id="chgBtn">🔔 إرسال التغيير</button><span id="chgMsg" class="mute" role="status"></span></div><div id="chgList" style="margin-top:8px"></div></form>
     <div class="panel alertP hide" id="peakPanel"></div>
     <div class="panel alertP hide" id="lowPanel"><h2>⚠️ عملاء يحتاجون تدخل الحين</h2><p class="mute" style="margin:0">قيّموا 3 نجوم أو أقل. روح لهم قبل لا يطلعون، وصلّح الموقف.</p><div id="lowList"></div></div>
     <div class="panel alertP hide" id="checkPanel"><h2 id="checkH">💬 اسأل عن رضا العميل</h2><div id="checkList"></div></div>
@@ -524,6 +534,7 @@ foodToday:['تقييم الأكل اليوم','Food rating today','आज की
  quiet:['📳 اهتزاز فقط','📳 Vibrate only','📳 सिर्फ वाइब्रेट','📳 صرف وائبریٹ','📳 শুধু ভাইব্রেট'],loud:['🔔 رجّع الصوت','🔔 Sound on','🔔 आवाज़ चालू','🔔 آواز چالو','🔔 শব্দ চালু'],
 K_gift:['هدية اعتذار','Apology gift','माफ़ी का तोहफ़ा','معذرت کا تحفہ','ক্ষমার উপহার'],
 overBy:['⏰ متأخر {d} عن الموعد','⏰ {d} past the target','⏰ समय से {d} ज़्यादा','⏰ وقت سے {d} زیادہ','⏰ সময়ের চেয়ে {d} বেশি'],leftT:['⏱️ باقي {d} من {e} د','⏱️ {d} left of {e} min','⏱️ {e} मिनट में से {d} बाकी','⏱️ {e} منٹ میں سے {d} باقی','⏱️ {e} মিনিটের মধ্যে {d} বাকি'],
+ chgH:['✏️ تغيير على فاتورة','✏️ Bill changed','✏️ बिल में बदलाव','✏️ بل میں تبدیلی','✏️ বিলে পরিবর্তন'],chgSay:['انتبه، تغيير على','Attention, change on','ध्यान दें, बदलाव','توجہ، تبدیلی','মনোযোগ দিন, পরিবর্তন'],chgItem:['الصنف','Item','आइटम','آئٹم','আইটেম'],chgTo:['التغيير إلى','Change to','बदलकर','تبدیل کر کے','বদলে'],chgOk:['شفت التغيير ✓','Got it ✓','देख लिया ✓','دیکھ لیا ✓','দেখেছি ✓'],
  K_scan:['زبون يطلب خدمة','Customer needs service','ग्राहक को सर्विस चाहिए','گاہک کو سروس چاہیے','গ্রাহকের সার্ভিস দরকার'],K_call:['نداء الموظف','Calling waiter','वेटर को बुला रहे हैं','ویٹر کو بلا رہے ہیں','ওয়েটারকে ডাকছে'],K_bill:['طلب الحساب','Bill please','बिल चाहिए','بل چاہیے','বিল চাই'],
  K_water:['ماء / مناديل','Water / tissues','पानी / टिशू','پانی / ٹشو','পানি / টিস্যু'],K_order:['طلب آخر','Other request','दूसरी रिक्वेस्ट','دوسری درخواست','অন্য অনুরোধ'],K_complaint:['شكوى','Complaint','शिकायत','شکایت','অভিযোগ'],K_ord:['طلب جاهز','Order ready','ऑर्डर तैयार','آرڈر تیار','অর্ডার তৈরি']};
 const LI={ar:0,en:1,hi:2,ur:3,bn:4};
@@ -542,6 +553,7 @@ function speakL(build,delay){if(!('speechSynthesis'in window))return;try{const v
   speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),delay||0)}catch(e){}}
 let quietFor=()=>false;
 function buzz(strong){try{navigator.vibrate&&navigator.vibrate(strong?[600,200,600,200,600]:[300,150,300])}catch(e){}const f=document.getElementById('flash');if(f){f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}}
+function ringChg(c){buzz(true);if(!soundOn)return;[0,350,700].forEach(d=>setTimeout(ding,d));speakL(()=>`${T('chgSay')} ${T('invoice')} ${c.inv}، ${c.from}${c.to?'، '+T('chgTo')+' '+c.to:''}`,1300)}
 function ring(r){if(quietFor(r)){buzz(r&&r.kind==='complaint');return}if(!soundOn)return;if(r&&r.kind==='complaint')siren();else{ding();setTimeout(ding,350)}
   if(r&&r.room)speakL(()=>r.kind==='ord'?`${T(r.status==='prep'?'newBill':'orderReady')}، ${T('invoice')} ${r.inv}، ${trRoom(r.room)}`:`${trRoom(r.room)}، ${r.cname?r.cname+'، ':''}${kindT(r.kind)}`,r.kind==='complaint'?1900:900)}
 const P=new URLSearchParams(location.search);
@@ -672,7 +684,7 @@ else{
   if(/^https?:/.test(location.protocol))S.url=S.url||location.origin+location.pathname;else if(!S.url)$('#fileWarn').classList.remove('hide');
   ls.set('jr_settings',S);
   const topic=isAdmin?S.topic:role.topic;
-  let reqs=ls.get('jr_reqs_'+topic,[]),pres=ls.get('jr_pres_'+topic,{}),plog=ls.get('jr_plog_'+topic,[]),sup=ls.get('jr_sup_'+topic,{}),blog=ls.get('jr_blog_'+topic,[]),awards=ls.get('jr_awards_'+topic,[]),filter='open';
+  let reqs=ls.get('jr_reqs_'+topic,[]),pres=ls.get('jr_pres_'+topic,{}),plog=ls.get('jr_plog_'+topic,[]),sup=ls.get('jr_sup_'+topic,{}),blog=ls.get('jr_blog_'+topic,[]),awards=ls.get('jr_awards_'+topic,[]),filter='open',chgs=ls.get('jr_chg_'+topic,[]);
   const saveX=()=>{ls.set('jr_sup_'+topic,sup);ls.set('jr_blog_'+topic,blog.slice(-2000));ls.set('jr_awards_'+topic,awards.slice(-50))};
   const saveQ=()=>ls.set('jr_reqs_'+topic,reqs.slice(-3000)),saveP=()=>{ls.set('jr_pres_'+topic,pres);ls.set('jr_plog_'+topic,plog.slice(-3000))};
 
@@ -697,7 +709,7 @@ else{
     ls2.onchange=()=>{ls.set('jr_lang',ls2.value);location.reload()};
     document.documentElement.lang=LANG;if(LANG!=='ar'&&LANG!=='ur')document.documentElement.dir='ltr';
     $$('[data-i]').forEach(e=>e.textContent=T(e.dataset.i));$('#aRole').textContent=isStaff?T('roleStaff')+': '+me:T('roleCtrl');$('#soundBtn').textContent=T('soundOff');$('#ctrlHint').textContent=T('ctrlHint');$('#ctrlDoneH').textContent=T('recent');$('#checkH').textContent=T('checkH')}
-  if(canCash){$('#invPanel').classList.remove('hide');$('#presPanel').classList.remove('hide')}
+  if(canCash){$('#invPanel').classList.remove('hide');$('#chgForm').classList.remove('hide');$('#presPanel').classList.remove('hide')}
   if(isControl){$('#tabs').classList.add('hide');$('#t-reqs').classList.add('hide');$('#t-ctrl').classList.remove('hide')}
   if(isMgr){$('#tabs').classList.add('hide');$('#t-reqs').classList.add('hide');$('#t-mgr').classList.remove('hide')}
   if(isAdmin){applyBrand(S);if(S.name)$('#aTitle').textContent=S.name}
@@ -802,6 +814,9 @@ else{
       const sc=m.sec==null||m.sec===''?null:Math.max(0,Math.min(1,+m.sec||0));const r={id:String(m.id).slice(0,20),kind:'ord',inv:String(m.inv||'').slice(0,20),room:String(m.room||'?').slice(0,30),note:'',created:t,ts:t,status:'prep',sec:sc,eta:Math.max(1,Math.min(120,+m.eta||0))||null};
       reqs.filter(x=>x.kind==='ord'&&x.room===r.room&&!x.cancelled&&x.status!=='done'&&x.id!==r.id).forEach(x=>{x.cancelled=1;x.hidden=1;x.superseded=r.inv});
       reqs.push(r);saveQ();renderReqs();if(!silent&&isControl)ring(r);return}
+    if(m.type==='chg'){const id=String(m.id||'').slice(0,20);if(!id||isStaff||chgs.some(c=>c.id===id))return;
+      const c={id,ord:String(m.ord||'').slice(0,20),inv:String(m.inv||'').slice(0,20),from:String(m.from||'').slice(0,100),to:String(m.to||'').slice(0,100),t};chgs.push(c);saveC();renderChg();renderCtrl();if(!silent&&isControl)ringChg(c);return}
+    if(m.type==='chgok'){const c=chgs.find(x=>x.id===m.id);if(c&&!c.ok){c.ok=t;saveC();renderChg();renderCtrl()}return}
     if(m.type==='ready'){const r=reqs.find(x=>x.id===m.id);if(r&&r.status==='prep'){r.readyAt=t;r.ts=t;r.status='new';r.assigned=assignees(r.sec);r.readyBy=String(m.by||'').slice(0,30);saveQ();renderReqs();alertNew(r,silent)}return}
     if(m.type==='cancel'){const r=reqs.find(x=>x.id===m.id);if(r){r.cancelled=1;r.hidden=1;saveQ();renderReqs()}return}
     if(m.type==='req'&&m.id&&!reqs.some(r=>r.id===String(m.id).slice(0,20))){const room=String(m.room||'?').slice(0,30);
@@ -815,11 +830,12 @@ else{
     if(m.type==='rate'){const r=reqs.find(x=>x.id===m.id);const c=v=>Math.max(1,Math.min(5,Math.round(+v)||3));if(r){r.rate={svc:c(m.svc??m.stars),spd:c(m.spd??m.stars),stf:c(m.stf??m.stars),food:+m.food?c(m.food):null,pol:+m.pol?c(m.pol):null,look:+m.look?c(m.look):null};r.stars=r.rate.stf;
       if(!silent&&canCash&&Math.min(r.rate.svc,r.rate.spd,r.rate.stf,r.rate.food||5)<=3){renderLow();if(soundOn){siren();try{const u=new SpeechSynthesisUtterance(`تقييم منخفض من ${r.room}، تدخّل الحين`);u.lang='ar-SA';setTimeout(()=>speechSynthesis.speak(u),1900)}catch(e){}}
         if(isAdmin)pub(topic+'-mgr',`تقييم منخفض من ${r.room}: الخدمة ${r.rate.svc} السرعة ${r.rate.spd} الأكل ${r.rate.food||'—'} الموظف ${r.rate.stf} (${r.by||'—'}) ${m.note||''}`,{Title:'عميل غير راضي',Priority:'5',Tags:'warning'}).catch(()=>{})}r.rateNote=String(m.note||'').slice(0,300);if(!r.by&&m.by)r.by=String(m.by).slice(0,30);saveQ();renderReqs()}}}
-  catchUp(topic,onMsg).then(()=>{renderReqs();renderPres();renderDuty();listen(topic,onMsg,ok=>{$('#conn').textContent=ok?'● متصل':'● يحاول الاتصال…'})});
+  catchUp(topic,onMsg).then(()=>{renderReqs();renderChg();renderPres();renderDuty();listen(topic,onMsg,ok=>{$('#conn').textContent=ok?'● متصل':'● يحاول الاتصال…'})});
   setInterval(()=>{const nw=reqs.filter(r=>r.status==='new'&&!r.hidden&&!r.cancelled&&shouldRing(r));if(nw.length)ring(nw.find(r=>r.kind==='complaint')?{kind:'complaint'}:null);
     if(canCash)reqs.filter(r=>r.status==='new'&&r.kind==='complaint'&&!r.escalated&&Date.now()-r.ts>(+S.esc||2)*60000).forEach(r=>{r.escalated=1;saveQ();
       pub(topic+'-mgr',`شكوى من ${r.room} لم يستلمها أحد منذ ${Math.round((Date.now()-r.ts)/60000)} دقيقة: ${r.note}`,{Title:'شكوى بدون استلام',Priority:'5',Tags:'warning'}).catch(()=>{r.escalated=0})});
-    renderReqs()},15000);
+    if(isControl){const w=chgWait();if(w.length)ringChg(w[0])}
+    renderReqs();renderChg()},15000);
 
   // ---- نشر الإعدادات للزبائن والموظفين
   let pubT=null,lastPub=ls.get('jr_lastpub',0);
@@ -846,7 +862,27 @@ else{
     const prev=reqs.filter(x=>x.kind==='ord'&&x.room===room&&!x.cancelled&&x.status!=='done').map(x=>'#'+x.inv);
     try{await pub(topic,{type:'ord',id:rid(10),inv,room,sec,eta});$('#invMsg').textContent=`✓ فاتورة ${inv} (${room}) وصلت للكنترول — التجهيز خلال ${eta} د`+(prev.length?` · ألغيت السابقة ${prev.join('، ')}`:'');$('#invNo').value='';$('#invRoom').value='';$('#invNo').focus()}
     catch(x){$('#invMsg').textContent='تعذّر الإرسال، حاول مرة ثانية'}};
-  function renderCtrl(){if(!isControl)return;const live=reqs.filter(r=>r.kind==='ord'&&!r.cancelled),lim=(+S.prepAlert||15)*60000;
+  // ---- تغيير على فاتورة: الكاشير يرسل، والكنترول يرن عنده لين يأكد
+  function saveC(){chgs=chgs.filter(c=>Date.now()-c.t<24*3600e3).slice(-300);ls.set('jr_chg_'+topic,chgs)}
+  function chgWait(){return chgs.filter(c=>!c.ok&&Date.now()-c.t<12*3600e3).sort((a,b)=>a.t-b.t)}
+  function chgOrd(inv){return reqs.filter(r=>r.kind==='ord'&&r.inv===inv&&!r.cancelled&&Date.now()-r.created<12*3600e3).sort((a,b)=>b.created-a.created)[0]}
+  const chgTxt=c=>esc(c.from)+(c.to?` ⟵ ${esc(c.to)}`:'');
+  function renderChg(){if(!canCash)return;
+    $('#chgInvs').innerHTML=reqs.filter(r=>r.kind==='ord'&&!r.cancelled&&r.status!=='done'&&Date.now()-r.created<12*3600e3).map(r=>`<option value="${esc(r.inv)}">${esc(r.room)}</option>`).join('');
+    $('#chgList').innerHTML=chgs.filter(c=>Date.now()-c.t<12*3600e3).sort((a,b)=>b.t-a.t).slice(0,5).map(c=>`<div class="line"><span><b dir="ltr">#${esc(c.inv)}</b> · ${chgTxt(c)}</span><span class="${c.ok?'mute':'wait'}">${c.ok?'✓ شافه الكنترول '+esc(clock(c.ok)):'🔔 ينتظر الكنترول'}</span></div>`).join('')}
+  $('#chgForm').oninput=()=>{$('#chgMsg').dataset.sure='';$('#chgMsg').textContent=''};
+  $('#chgForm').onsubmit=async e=>{e.preventDefault();const M=$('#chgMsg'),b=$('#chgBtn'),inv=$('#chgInv').value.trim().replace(/^#/,''),from=$('#chgFrom').value.trim(),to=$('#chgTo').value.trim();if(!inv||!from||b.disabled)return;
+    const r=chgOrd(inv),warn=!r?'ما لقيت فاتورة بهذا الرقم':r.status==='done'?'هذي الفاتورة تسلّمت للعميل':r.status!=='prep'?'هذي الفاتورة طلعت جاهزة من الكنترول':'';
+    if(warn&&M.dataset.sure!=='1'){M.dataset.sure='1';M.textContent=`⚠️ ${warn}، اضغط إرسال مرة ثانية للتأكيد`;return}
+    M.dataset.sure='';M.textContent='جاري الإرسال…';b.disabled=true;
+    try{await pub(topic,{type:'chg',id:rid(10),ord:r?r.id:'',inv,from,to});M.textContent=`✓ انرسل تغيير فاتورة ${inv} للكنترول`;['#chgInv','#chgFrom','#chgTo'].forEach(x=>$(x).value='')}
+    catch(x){M.textContent='تعذّر الإرسال، حاول مرة ثانية'}b.disabled=false};
+  $('#chgPanel').onclick=async e=>{const b=e.target.closest('[data-chg]');if(!b)return;b.disabled=true;const c=chgs.find(x=>x.id===b.dataset.chg);
+    try{await pub(topic,{type:'chgok',id:b.dataset.chg});if(c&&!c.ok){c.ok=Date.now();saveC()}try{speechSynthesis.cancel()}catch(x){}renderCtrl()}catch(x){b.disabled=false;b.textContent=T('netErr')}};
+  function renderCtrl(){if(!isControl)return;{const w=chgWait();$('#chgPanel').classList.toggle('hide',!w.length);
+      $('#chgPanel').innerHTML=w.length?`<h2>${T('chgH')} (${w.length})</h2><div class="cgrid">${w.map(c=>{const r=reqs.find(x=>x.id===c.ord);return `<div class="chgC"><div class="inv">#${esc(c.inv)}</div>${r?`<div class="meta"><b>${esc(trRoom(r.room))}</b> · ${esc((S.sections[r.sec??0]||{}).name||'')}</div>`:''}<div class="it"><span class="mute" style="font-size:14px">${T('chgItem')}:</span> ${esc(c.from)}</div>${c.to?`<div class="it" style="color:var(--ok)"><span class="mute" style="font-size:14px">${T('chgTo')}:</span> ${esc(c.to)}</div>`:''}<div class="meta">${esc(clock(c.t))}</div><button data-chg="${esc(c.id)}">${T('chgOk')}</button></div>`}).join('')}</div>`:''}
+    const chgOf=r=>chgs.filter(c=>c.ord===r.id).map(c=>`<div class="chgN">✏️ ${chgTxt(c)}</div>`).join('');
+    const live=reqs.filter(r=>r.kind==='ord'&&!r.cancelled),lim=(+S.prepAlert||15)*60000;
     {const R0=todayReqs(),f=R0.filter(r=>r.rate&&r.rate.food).map(r=>r.rate.food),pr=R0.filter(r=>r.kind==='ord'&&r.readyAt).map(r=>r.readyAt-r.created);
      $('#ctrlKpis').innerHTML=[[T('foodToday'),f.length?(f.reduce((a,b)=>a+b,0)/f.length).toFixed(1)+' ⭐ ('+f.length+')':'—'],[T('prepToday'),pr.length?dur(pr.reduce((a,b)=>a+b,0)/pr.length):'—'],[T('billsToday'),R0.filter(r=>r.kind==='ord'&&!r.cancelled).length]].map(([a,b])=>`<div class="kpi"><b>${esc(b)}</b><span>${a}</span></div>`).join('')}
     $('#ctrlCols').innerHTML=S.sections.map((sx,i)=>{const mineS=r=>(r.sec??0)===i;
@@ -854,7 +890,7 @@ else{
       const on=S.staff.filter(s=>isOn(s.name)&&inSec(s,i)).map(s=>s.name);
       return `<div class="panel ccol"><h2><span>👨‍🍳 ${esc(sx.name)}</span><span class="mute" style="font-size:15px">${T('nPrep',{n:prep.length})}</span></h2>
       <div class="meta">${T('present')}: ${on.length?esc(on.join(', ')):'<span class="wait">'+T('nobody')+'</span>'}</div>
-      <div class="cgrid">${prep.length?prep.map(r=>{const w=Date.now()-r.created,L=r.eta?r.eta*60000:lim,left=L-w;return `<div class="oc ${w>L?'slow':''}"><div class="mute">${T('invoice')}</div><div class="inv">#${esc(r.inv)}</div><div class="rm">${esc(trRoom(r.room))}</div><div class="meta">${T('prepFor',{d:'<b>'+dur(w)+'</b>'})}${w>L?' '+T('late'):''}</div>${r.eta?`<div class="meta" style="font-weight:800;color:${left<0?'var(--red)':left<120000?'#b7791f':'var(--ok)'}">${left<0?T('overBy',{d:dur(-left)}):T('leftT',{d:dur(left),e:r.eta})}</div>`:''}<button class="go" data-ready="${esc(r.id)}">${T('readyBtn')}</button></div>`}).join(''):'<div class="empty" style="grid-column:1/-1">'+T('noPrep')+'</div>'}</div>
+      <div class="cgrid">${prep.length?prep.map(r=>{const w=Date.now()-r.created,L=r.eta?r.eta*60000:lim,left=L-w;return `<div class="oc ${w>L?'slow':''}"><div class="mute">${T('invoice')}</div><div class="inv">#${esc(r.inv)}</div><div class="rm">${esc(trRoom(r.room))}</div>${chgOf(r)}<div class="meta">${T('prepFor',{d:'<b>'+dur(w)+'</b>'})}${w>L?' '+T('late'):''}</div>${r.eta?`<div class="meta" style="font-weight:800;color:${left<0?'var(--red)':left<120000?'#b7791f':'var(--ok)'}">${left<0?T('overBy',{d:dur(-left)}):T('leftT',{d:dur(left),e:r.eta})}</div>`:''}<button class="go" data-ready="${esc(r.id)}">${T('readyBtn')}</button></div>`}).join(''):'<div class="empty" style="grid-column:1/-1">'+T('noPrep')+'</div>'}</div>
       <h3>${T('atCommis')}</h3>${rd.length?rd.map(r=>`<div class="line"><span><b dir="ltr">#${esc(r.inv)}</b> · ${esc(trRoom(r.room))}</span><span class="${r.status==='new'?'wait':''}">${r.status==='new'?`${T('waitCommis',{d:dur(Date.now()-r.ts)})}${(r.assigned||[]).length?'':' · '+T('noFree')}`:esc(T('withN',{n:r.by,d:dur(r.seenAt-r.ts)}))}</span></div>`).join(''):'<p class="mute">'+T('nothing')+'</p>'}</div>`}).join('');
     const dn=live.filter(r=>r.status==='done').sort((a,b)=>b.doneAt-a.doneAt).slice(0,8);
     $('#ctrlDone').innerHTML=dn.length?dn.map(r=>`<div class="line"><span><b dir="ltr">#${esc(r.inv)}</b> · ${esc(trRoom(r.room))}</span><span class="mute">${esc(T('deliveredIn',{p:dur(r.readyAt-r.created),n:r.by,d:dur(r.doneAt-r.ts)}))}</span></div>`).join(''):'<p class="mute">'+T('nothing')+'</p>'}
