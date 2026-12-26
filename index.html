@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-v="82af8fe628">
+<html lang="ar" dir="rtl" data-v="82af8fe629">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1496,7 +1496,7 @@ else{
         if(own){if(cur&&m.c===cur.c&&(m.v==='call'||m.v==='join'))cur.joined=true;return}
         if(!vname(r)||!from)return;if(m.v==='ice'){if(r==='owner')setRelay(m.i);return}if(m.i&&(!relay.length||r==='owner'))setRelay(m.i);if(r==='waiter'&&(m.v==='call'||m.v==='recall'||!isAdmin))return;
         if(m.v==='recall'){if(cur||starting||ringing||PAUSED||gone.has(String(m.c))||m.to!=='all'&&m.to!==vrole)return;m={...m,v:'call'}}
-        if(m.v==='call'){if(m.to!=='all'&&m.to!==vrole)return;if(cur||starting||ringing||PAUSED){vpub({v:'no',c:m.c}).catch(()=>{});return}
+        if(m.v==='call'){if(m.to!=='all'&&m.to!==vrole)return;if(ringing&&ringing.c===String(m.c)||cur&&cur.c===m.c)return;if(cur||starting||ringing||PAUSED){vpub({v:'no',c:m.c}).catch(()=>{});return}
           ringing={c:String(m.c).slice(0,20),r,f:from,to:m.to,timer:setTimeout(stopRing,40000)};$('#vInWho').textContent=vname(r);$('#vInTxt').textContent=V('incoming');$('#vAns').textContent=V('answer');$('#vDec').textContent=V('decline');inc.classList.remove('hide');$('#vAns').focus();
           const rg=()=>{buzz(true);if(soundOn){ding();setTimeout(ding,300)}};rg();ringT=setInterval(rg,2500);if(soundOn)speakL(()=>`${vname(r)} ${V('incoming')}`,900);return}
         if(ringing&&m.c===ringing.c){if(m.v==='end'||m.v==='join'&&ringing.to!=='all'&&r===vrole)stopRing();return}
