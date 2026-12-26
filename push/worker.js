@@ -53,8 +53,11 @@ const API={
     const x=await db('m/'+topic+'/'+key);if(!x||Date.now()-x.t>120000)throw new Bad(400);let m;try{m=JSON.parse(x.m)}catch(e){throw new Bad(400)}if(m.type!=='req'||!KINDS[m.kind]||+m.due>0)return{skip:1};
     await caches.default.put(mark,new Response('1',{headers:{'Cache-Control':'max-age=300'}}));
     const room=String(m.room||'').slice(0,30),c=await cfgOf(topic);
-    if(c.lockOn!==false&&m.kind!=='gift'){const win=Math.min(60,+c.lockMin||60)*60000,h=await db('m/'+topic,'orderBy=%22t%22&startAt='+(Date.now()-win-5000))||{};
-      const L=Object.values(h).map(r=>{try{return JSON.parse(r.m)}catch(e){return{}}}),off=new Set(L.filter(r=>r.type==='cancel').map(r=>r.id));if(!L.some(r=>r.type==='ord'&&r.room===room&&!off.has(r.id)))return{locked:1}}
+    if(c.lockOn!==false&&m.kind!=='gift'){const win=Math.min(60,+c.lockMin||60)*60000,h=await db('m/'+topic,'orderBy=%22t%22&startAt='+(Date.now()-3*3600000))||{};
+      const L=Object.values(h).map(r=>{try{return{...JSON.parse(r.m),at:r.t}}catch(e){return{}}}),off=new Set(L.filter(r=>r.type==='cancel').map(r=>r.id));
+      // مفتوحة: فاتورة ما تسلّمت خلال المدة، أو تسلّمت من أقل من نص ساعة
+      const open=o=>{const d=L.filter(r=>r.type==='ack'&&r.id===o.id&&r.status==='done').map(r=>r.at);return d.length?Date.now()<=Math.min(...d)+30*60000:Date.now()-o.at<=win};
+      if(!L.some(r=>r.type==='ord'&&r.room===room&&!off.has(r.id)&&open(r)))return{locked:1}}
     const sec=secOf(c,room);return sendTo(env,s=>(s.r==='waiter'&&m.kind!=='complaint'||s.r==='cashier')&&inSec(s,sec)||s.r==='owner'&&m.kind==='complaint',{t:'🔔 '+room,b:KINDS[m.kind]+(m.note?' — '+String(m.note).slice(0,120):''),g:'r'+m.id,k:'req'},600)},
   async evt(b,env,ctx){const u=await who(b.token),sec=b.sec==null||b.sec===''?null:+b.sec,room=String(b.room||'').slice(0,30),inv=String(b.inv||'').slice(0,20),id=String(b.id||'').replace(/[^\w-]/g,'').slice(0,24);
     const name=u.r==='cashier'?'كاشير':u.r==='waiter'?'الكومي '+u.n:ROLE[u.r],boss=u.r==='owner'||u.r==='cashier';

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-v="82af8fe620">
+<html lang="ar" dir="rtl" data-v="82af8fe621">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -320,7 +320,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
       <div class="g2">
         <label class="f">تنبيه إذا تأخر تجهيز الفاتورة أكثر من (دقائق)<input id="sPrepAlert" type="number" min="1" max="120" value="15"></label>
         <label class="f row"><input type="checkbox" id="sLockOn" checked> قفل باركود الطاولة إذا ما عليها فاتورة من الكاشير</label>
-        <label class="f">مدة صلاحية الفاتورة من تسجيلها (دقائق) — الحد الأقصى ساعة، بعدها تنقفل الطاولة<input id="sLockMin" type="number" min="10" max="60" value="60"></label>
+        <label class="f">مدة صلاحية الفاتورة من تسجيلها (دقائق) — الحد الأقصى ساعة. وبعد تسليم الأكل تنقفل الطاولة خلال 30 دقيقة<input id="sLockMin" type="number" min="10" max="60" value="60"></label>
         <label class="f row"><input type="checkbox" id="sApolOn" checked> اعتذار تلقائي للعميل إذا تأخر طلبه</label>
         <label class="f">اعتذار إذا ما استلم أحد طلب العميل خلال (دقائق)<input id="sApolReq" type="number" min="1" max="30" value="3"></label>
         <label class="f">هدية الاعتذار (اختياري، تنرسل للكومي يوصلها)<input id="sGift" maxlength="40" placeholder="مثلاً: كرك مجاني ☕"></label>
@@ -482,6 +482,8 @@ const dt=t=>new Date(t).toLocaleString('ar-SA',{weekday:'short',hour:'numeric',m
 const AKEY='AIzaSyB7YTrAdzoH-qPwD4D6gV2aX3WdjnPe8Qc',ADOM='baha-jaras.firebaseapp.com',IDT='https://identitytoolkit.googleapis.com/v1/',STS='https://securetoken.googleapis.com/v1/token';
 let SS=null,SKEY='',tokP=null;
 // خادم الإشعارات (المجلد push): يوصل الطلب والمكالمة والشاشة مقفلة
+// بعد تسليم الأكل: تنقفل الطاولة بعد نص ساعة
+const AFTER=30*60000;
 const PUSH='https://baha-push.tabaqbahe.workers.dev';
 const pushTo=(p,b)=>fetch(PUSH+'/'+p,{method:'POST',body:JSON.stringify(b),keepalive:true});
 const pushEvt=async o=>{try{return await pushTo('evt',{...o,token:await tok()})}catch(e){}};
@@ -649,12 +651,14 @@ if(P.get('t')&&P.get('r')){
   // قفل الباركود: الطاولة تنفتح بفاتورة من الكاشير، وتنقفل بعد المدة من آخر فاتورة أو آخر تسليم
   let started=false,wasOpen=null;
   function tableState(){const lockOn=!cfgG||cfgG.lockOn!==false,win=Math.min(60,+((cfgG&&cfgG.lockMin)||60))*60000,L=Object.values(track);
-    const act=L.filter(o=>Date.now()-o.t<=win),invs=act.map(o=>o.inv),left=act.length?Math.max(...act.map(o=>win-(Date.now()-o.t))):0;return{open:!lockOn||invs.length>0,invs,lockOn,left}}
-  function gate(){const st=tableState();$('#gInv').classList.toggle('hide',!st.invs.length);if(st.invs.length)$('#gInv').textContent='🧾 فاتورتك: #'+st.invs.slice(-1)[0]+(st.lockOn&&st.left?` · الخدمة مفعّلة ${Math.max(1,Math.ceil(st.left/60000))} د`:'');
+    const end=o=>(o.doneT?o.doneT+AFTER:o.t+win)-Date.now(),act=L.filter(o=>end(o)>0),invs=act.map(o=>o.inv),left=act.length?Math.max(...act.map(end)):0;return{open:!lockOn||invs.length>0,invs,lockOn,left}}
+  function gate(){const st=tableState();if(!st.invs.length&&Object.keys(track).length){Object.keys(track).forEach(k=>delete track[k]);renderTrack();fresh()}$('#gInv').classList.toggle('hide',!st.invs.length);if(st.invs.length)$('#gInv').textContent='🧾 فاتورتك: #'+st.invs.slice(-1)[0]+(st.lockOn&&st.left?` · الخدمة مفعّلة ${Math.max(1,Math.ceil(st.left/60000))} د`:'');
     $('#gLock').classList.toggle('hide',st.open);$('#gMain').classList.toggle('hide',!st.open);
     if(wasOpen===false&&st.open)say('✓ تفعّلت الخدمة لطاولتك، تقدر تطلب أي شي الحين.');wasOpen=st.open;return st.open}
   setInterval(()=>{if(started)gate()},15000);
   function begin(){started=true;gate()}
+  // طاولة انقفلت أو فاتورة جديدة: نمسح كل شي من الزيارة السابقة
+  function fresh(){['#apolBox','#byeBox','#rateBox'].forEach(x=>$(x).classList.add('hide'));Object.keys(sentAt).forEach(k=>delete sentAt[k]);mine.clear()}
   // تتبّع الطلب للعميل
   let cfgG=null;const track={};const STEPS=['تم الطلب','يتجهّز','جاهز','في الطريق','وصل'];
   function tick(){const L=Object.values(track).sort((a,b)=>b.t-a.t)[0];if(!L)return;const fg=$('#ringFg'),C=326.7,T=$('#cdTime'),lb=$('#cdLbl');
@@ -668,16 +672,17 @@ if(P.get('t')&&P.get('r')){
     $('#trTitle').textContent=`طلبك — فاتورة ${L.inv}`;$('#trSteps').innerHTML=STEPS.map((x,i)=>`<div class="${i<=L.st?'on':''}">${x}</div>`).join('');
     const tgt=L.eta?L.eta*60000:(cfgG&&cfgG.avgPrep)||null,eta=tgt?Math.max(1,Math.round((tgt-(Date.now()-L.t))/60000)):null;
     $('#trEta').textContent=L.st<=1?(eta?`الوقت المتوقع تقريباً ${eta} دقيقة`:'نجهّز طلبك الحين'):L.st===3?`${L.by||'الموظف'} جايب طلبك`:L.st===4?'بالعافية عليك 🌹':'طلبك جاهز وبيوصلك الحين'}
-  function trackMsg(m,t){if(m.room!==room)return;const id=String(m.id||'');
+  function trackMsg(m,t){const id=String(m.id||'');if(m.room!==room&&!(m.type==='cancel'&&track[id]))return;
     if(m.type==='ord'){Object.keys(track).forEach(k=>{if(k!==id)delete track[k]})}
     if(m.type==='ord')track[id]={inv:String(m.inv||'').slice(0,20),st:1,t,eta:Math.max(0,Math.min(120,+m.eta||0))};
-    if(m.type==='ack'&&track[id]&&m.status==='done')track[id].doneT=t;
-    else if(track[id]){if(m.type==='ready')track[id].st=Math.max(track[id].st,2);
+    if(m.type==='ack'&&track[id]&&m.status==='done'&&!track[id].doneT)track[id].doneT=t;
+    if(track[id]){if(m.type==='ready')track[id].st=Math.max(track[id].st,2);
       if(m.type==='ack'){track[id].by=String(m.by||'').slice(0,30);track[id].st=Math.max(track[id].st,m.status==='done'?4:3)}
       if(m.type==='cancel')delete track[id]}renderTrack();if(started)gate()}
   const histP=hist(topic,{hours:6}).then(l=>l.forEach(([k,v])=>{try{trackMsg(pm(v),v.t)}catch(e){}})).catch(()=>{});
   setInterval(renderTrack,30000);
-  histP.then(()=>listen(topic,(m,t)=>{trackMsg(m,t);if(m.room===room&&m.type==='ready'){say(`🍽️ طلبك (فاتورة ${String(m.inv||'').slice(0,20)}) جاهز وبيوصلك الحين.`);return}
+  histP.then(()=>listen(topic,(m,t)=>{if(m.type==='ord'&&m.room===room&&!track[m.id]){if(!$('#rateTitle')){location.reload();return}fresh()}trackMsg(m,t);if(m.type==='ord'&&m.room===room){say(`🧾 فاتورتك الجديدة #${String(m.inv||'').slice(0,20)}${+m.eta?` — الوقت المتوقع ${Math.min(120,+m.eta)} دقيقة`:''}`);return}
+    if(m.room===room&&m.type==='ready'){say(`🍽️ طلبك (فاتورة ${String(m.inv||'').slice(0,20)}) جاهز وبيوصلك الحين.`);return}
     if(m.type==='ack'&&m.ord&&m.room===room)mine.add(m.id);
     if(m.type!=='ack'||!mine.has(m.id))return;acked.add(m.id);const by=String(m.by||'').slice(0,30);
     if(m.status==='done'&&myKind[m.id]==='bill'){let rated=false;try{rated=sessionStorage.getItem('jr_rated'+topic)==='1'}catch(x){}const rv=cfgG&&/^https:\/\//.test(cfgG.review||'')?cfgG.review:'';
@@ -803,7 +808,7 @@ else{
   // مشغول = استلم طلب وما خلّصه (آخر 30 دقيقة) أو ضغط "مشغول مع عميل"
   const isBusy=n=>{const p=pres[n];if(p&&p.busyUntil>Date.now())return true;return reqs.some(r=>r.status==='seen'&&r.by===n&&!r.hidden&&!r.cancelled&&Date.now()-r.seenAt<30*60000)};
   // الطاولة مفتوحة إذا عليها فاتورة ما وصلت، أو فاتورة/تسليم خلال مدة الفتح
-  const tableOpen=(room,t)=>{const win=Math.min(60,+S.lockMin||60)*60000;return reqs.some(r=>r.kind==='ord'&&!r.cancelled&&r.room===room&&r.created<=t+5000&&t-r.created<=win)};
+  const tableOpen=(room,t)=>{const win=Math.min(60,+S.lockMin||60)*60000;return reqs.some(r=>r.kind==='ord'&&!r.cancelled&&r.room===room&&r.created<=t+5000&&(r.doneAt?t<=r.doneAt+AFTER:t-r.created<=win))};
   // الشكوى ما توصل للويتر: يعالجها كاشير القسم وتوصل نسخة للمالك
   const toWho=r=>r.kind==='complaint'?[]:assignees(r.sec);
   const assignees=sec=>S.staff.filter(s=>isOn(s.name)&&inSec(s,sec)&&!isBusy(s.name)).map(s=>s.name);
