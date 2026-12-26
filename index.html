@@ -727,8 +727,14 @@ else{
       <form id="lgF" class="panel" style="text-align:start"><h2 style="margin-top:0">🔐 تسجيل الدخول <span class="mute" style="font-size:15px" dir="ltr">Sign in</span></h2>
       <label class="f">اسم المستخدم · Username<input id="lgU" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required></label>
       <label class="f" style="margin-top:10px">كلمة المرور · Password<input id="lgP" type="password" dir="ltr" autocomplete="current-password" required></label>
-      <button class="pri" id="lgB" style="width:100%;margin-top:14px">دخول · Sign in</button><div id="lgM" class="wait" role="alert" style="margin-top:10px;min-height:24px"></div></form></div>`;
+      <button class="pri" id="lgB" style="width:100%;margin-top:14px">دخول · Sign in</button><div id="lgM" class="wait" role="alert" style="margin-top:10px;min-height:24px"></div><button type="button" class="x" id="lgR" style="width:100%">نسيت كلمة المرور؟ · Forgot password?</button></form></div>`;
     $('#lgU').value=pu;(pu?$('#lgP'):$('#lgU')).focus();
+    // نسيت كلمة المرور: يرسل رابط التعيين للبريد المربوط بالحساب
+    $('#lgR').onclick=async()=>{const M=$('#lgM'),R=$('#lgR'),u=$('#lgU').value.trim().toLowerCase();if(!/^[a-z0-9_-]{3,20}$/.test(u)){M.textContent='اكتب اسم المستخدم أول · Type your username first';$('#lgU').focus();return}
+      R.disabled=true;M.textContent='…';
+      try{const rec=await dbx('u/'+u),em=rec&&rec.e||'';if(em&&!em.endsWith('@'+ADOM))await idt('sendOobCode',{requestType:'PASSWORD_RESET',email:em});
+        M.textContent='إذا كان الحساب مربوط ببريد، بيوصله رابط التعيين. شيّك على الرسائل غير المرغوبة. غير كذا راجع المالك · If an email is linked, a reset link was sent'}
+      catch(x){M.textContent=/TOO_MANY|RESET_PASSWORD_EXCEED/.test(x.message)?'محاولات كثيرة، انتظر شوي وجرّب · Too many tries, wait a little':'تعذّر الإرسال، جرّب مرة ثانية · Could not send, try again'}R.disabled=false};
     $('#lgF').onsubmit=async e=>{e.preventDefault();const M=$('#lgM'),B=$('#lgB'),u=$('#lgU').value.trim().toLowerCase(),pw=$('#lgP').value;if(!/^[a-z0-9_-]{3,20}$/.test(u)){M.textContent='اسم المستخدم بالإنجليزي والأرقام فقط · Letters and numbers only';return}
       B.disabled=true;M.textContent='';
       try{const rec=await dbx('u/'+u).catch(()=>null),em=rec&&rec.e||u+'@'+ADOM;const j=await idt('signInWithPassword',{email:em,password:pw,returnSecureToken:true}),id=j.idToken;
