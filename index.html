@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-v="82af8fe61c">
+<html lang="ar" dir="rtl" data-v="82af8fe61d">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -889,13 +889,26 @@ else{
   if(ls.get('jr_sound_'+APP,false)){const f=e=>{document.removeEventListener('pointerdown',f,true);if(!soundOn&&!(e&&e.target.closest&&e.target.closest('#soundBtn')))$('#soundBtn').click()};document.addEventListener('pointerdown',f,true);try{const t=new (window.AudioContext||window.webkitAudioContext)();if(t.state==='running')f();t.close()}catch(e){}}
   const cashDelay=()=>Math.max(0,+S.cashDelay||0)*1000;
   // الكاشير: يرن فوراً إذا ما فيه موظف حاضر، وإلا بس إذا ما استلم أحد خلال المدة المحددة
-  const shouldRing=r=>r.status==='prep'||r.status==='sched'||r.locked?false:isStaff?(isOn(me)&&!isBusy(me)&&(r.assigned||[]).includes(me)):isControl?false:S.cashRing!==false&&(!(r.assigned||[]).length||Date.now()-r.ts>=cashDelay());
-  function alertNew(r,silent){if(silent||r.status!=='new'||r.locked)return;if(shouldRing(r))ring(r);
-    else if(canCash&&S.cashRing!==false)setTimeout(()=>{if(r.status==='new'&&!r.hidden){ring(r);renderReqs()}},Math.max(0,cashDelay()-(Date.now()-r.ts))+300)}
+  // كاشير كل قسم يخصه طلبات قسمه، والطاولة اللي بدون قسم توصل للكل
+  const mySec=r=>!isCashier||r.sec==null||+r.sec===(+role.sec||0);
+  // رسالة فورية للكاشير أول ما يطلب الزبون من الباركود
+  let gMsgs=[];
+  const drawG=()=>{if(!isCashier)return;gMsgs=gMsgs.filter(id=>{const r=reqs.find(x=>x.id===id);return r&&r.status==='new'&&!r.hidden&&!r.cancelled});let el=$('#gMsgs');
+    if(!gMsgs.length){if(el)el.remove();return}
+    if(!el){el=document.createElement('div');el.id='gMsgs';el.className='noprint';el.setAttribute('role','alert');el.style.cssText='position:fixed;top:10px;inset-inline:12px;margin:auto;max-width:520px;z-index:88;display:grid;gap:8px';document.body.append(el);
+      el.onclick=e=>{const b=e.target.closest('[data-gm]');if(b){gMsgs=gMsgs.filter(x=>x!==b.dataset.gm);drawG()}}}
+    const h=gMsgs.slice(-3).reverse().map(id=>{const r=reqs.find(x=>x.id===id);return `<div style="background:#fff;border:3px solid ${r.kind==='complaint'?'var(--red)':'var(--brass)'};border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;justify-content:space-between"><div><b style="font-size:19px">💬 ${esc(r.room)}: ${esc(KINDS[r.kind]||'')}</b>${r.locked?' <span class="tag">🔒 بدون فاتورة</span>':''}${r.note?`<div style="font-size:17px">${esc(r.note)}</div>`:''}<div class="mute" style="font-size:14px">${r.sec!=null&&secName(r.sec)?esc(secName(r.sec))+' · ':''}من ${dur(Date.now()-r.ts)}</div></div><button data-gm="${esc(id)}">شفتها</button></div>`}).join('')+(gMsgs.length>3?`<div class="tag" style="justify-self:center">و ${gMsgs.length-3} رسائل ثانية في القائمة</div>`:'');
+    if(el.innerHTML!==h)el.innerHTML=h};
+  const guestMsg=r=>{if(!isCashier||r.kind==='ord'||!mySec(r)||gMsgs.includes(r.id))return;gMsgs.push(r.id);drawG();if(r.locked)return;if(soundOn&&!shouldRing(r))ding();
+    try{if(window.Notification&&Notification.permission==='granted'&&document.hidden)navigator.serviceWorker.ready.then(g=>g.showNotification('طلب من '+r.room,{body:(KINDS[r.kind]||'')+(r.note?' — '+r.note:''),icon:'icons/cashier-192.png',dir:'rtl',lang:'ar',tag:r.id})).catch(()=>{})}catch(e){}};
+  if(isCashier)document.addEventListener('click',e=>{if(e.target.closest('#soundBtn')&&window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})});
+  const shouldRing=r=>r.status==='prep'||r.status==='sched'||r.locked?false:isStaff?(isOn(me)&&!isBusy(me)&&(r.assigned||[]).includes(me)):isControl||!mySec(r)?false:S.cashRing!==false&&(!(r.assigned||[]).length||Date.now()-r.ts>=cashDelay());
+  function alertNew(r,silent){if(silent||r.status!=='new')return;guestMsg(r);if(r.locked)return;if(shouldRing(r))ring(r);
+    else if(canCash&&mySec(r)&&S.cashRing!==false)setTimeout(()=>{if(r.status==='new'&&!r.hidden){ring(r);renderReqs()}},Math.max(0,cashDelay()-(Date.now()-r.ts))+300)}
 
   // ---- الطلبات
   const visible=r=>!r.cancelled&&!(isStaff&&r.locked)&&(!isStaff||(r.status!=='prep'&&r.status!=='sched'&&(filter==='all'||(r.assigned||[]).includes(me)||r.by===me)));
-  function renderReqs(){renderCtrl();renderMgr();
+  function renderReqs(){drawG();renderCtrl();renderMgr();
     const vis=reqs.filter(r=>!r.hidden&&visible(r)),open=vis.filter(r=>r.status!=='done'),nw=open.filter(r=>r.status==='new').length;
     $('#count').textContent=open.length?T('openN',{n:open.length}):T('noOpen');
     document.title=nw?`🔔 (${nw}) طبق باها`:'طبق باها';
