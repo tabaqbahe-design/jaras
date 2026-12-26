@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-v="82af8fe627">
+<html lang="ar" dir="rtl" data-v="82af8fe628">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -550,7 +550,7 @@ const audioMode=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}
 const tone=(f,type,g,t0,d,f2)=>{const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.linearRampToValueAtTime(f2,t0+d);v.gain.setValueAtTime(g,t0);v.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(v).connect(out());o.start(t0);o.stop(t0+d+.05)};
 let PAUSED='';
 // تطبيق أندرويد: الرنين يطلع من الجوال نفسه بصوت المنبه وعلى أعلى مستوى
-const NA=window.BahaApp||null;
+const NA=window.BahaApp||null,APK=!NA&&/android/i.test(navigator.userAgent);
 const wakeAc=()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})};document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeAc()});
 let dingW=0;const ding=()=>{if(NA||!ac||PAUSED)return;if(ac.state!=='running'){if(!dingW){dingW=1;ac.resume().then(()=>{dingW=0;ding()}).catch(()=>{dingW=0})}return}const t=ac.currentTime;[0,.22,.44].forEach(k=>[[1320,.5],[1980,.4],[2640,.35]].forEach(([f,g])=>tone(f,k<.4?'triangle':'sine',g,t+k,k<.4?.3:1.4)))};
 const siren=()=>{if(NA||!ac||PAUSED)return;if(ac.state!=='running')return ding();const t=ac.currentTime;for(let i=0;i<3;i++){tone(700,'sawtooth',.18,t+i*.6,.3,1200);tone(1200,'sawtooth',.18,t+i*.6+.3,.3,700)}};
@@ -741,7 +741,7 @@ else{
       <form id="lgF" class="panel" style="text-align:start"><h2 style="margin-top:0">🔐 تسجيل الدخول <span class="mute" style="font-size:15px" dir="ltr">Sign in</span></h2>
       <label class="f">اسم المستخدم · Username<input id="lgU" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required></label>
       <label class="f" style="margin-top:10px">كلمة المرور · Password<input id="lgP" type="password" dir="ltr" autocomplete="current-password" required></label>
-      <button class="pri" id="lgB" style="width:100%;margin-top:14px">دخول · Sign in</button><div id="lgM" class="wait" role="alert" style="margin-top:10px;min-height:24px"></div><button type="button" class="x" id="lgR" style="width:100%">نسيت كلمة المرور؟ · Forgot password?</button></form></div>`;
+      <button class="pri" id="lgB" style="width:100%;margin-top:14px">دخول · Sign in</button><div id="lgM" class="wait" role="alert" style="margin-top:10px;min-height:24px"></div>${APK?'<a href="app/" style="display:block;text-align:center;margin-bottom:10px;padding:12px;border-radius:14px;background:var(--brass);color:#2a1d05;font-weight:800;text-decoration:none">⬇️ حمّل تطبيق أندرويد · Android app</a>':''}<button type="button" class="x" id="lgR" style="width:100%">نسيت كلمة المرور؟ · Forgot password?</button></form></div>`;
     $('#lgU').value=pu;(pu?$('#lgP'):$('#lgU')).focus();
     // نسيت كلمة المرور: يرسل رابط التعيين للبريد المربوط بالحساب
     $('#lgR').onclick=async()=>{const M=$('#lgM'),R=$('#lgR'),u=$('#lgU').value.trim().toLowerCase();if(!/^[a-z0-9_-]{3,20}$/.test(u)){M.textContent='اكتب اسم المستخدم أول · Type your username first';$('#lgU').focus();return}
@@ -1170,17 +1170,22 @@ else{
   // ---- التثبيت على الجوال + إبقاء الشاشة شغالة
   {const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
    const NM={owner:'المالك',cashier:'الكاشير',waiter:'الكومي',control:'الكنترول'}[APP];let dp=null;
-   const show=()=>{if(NA||standalone||ls.get('jr_instx_'+APP,false))return;$('#instTitle').textContent=`📲 ثبّت تطبيق "${NM}" على جوالك`;$('#installBox').classList.remove('hide')};
+   const show=()=>{if(NA||APK||standalone||ls.get('jr_instx_'+APP,false))return;$('#instTitle').textContent=`📲 ثبّت تطبيق "${NM}" على جوالك`;$('#installBox').classList.remove('hide')};
    const IX={t:['📲 حمّل التطبيق على جوالك','📲 Install the app on your phone','📲 ऐप अपने फ़ोन पर लगाएं','📲 ایپ اپنے فون پر لگائیں','📲 অ্যাপটি ফোনে ইনস্টল করুন'],s:['يطلع على شاشتك الرئيسية ويفتح على شغلك مباشرة','It opens straight to your screen','सीधे आपकी स्क्रीन पर खुलेगा','سیدھا آپ کی اسکرین پر کھلے گی','সরাসরি আপনার স্ক্রিনে খুলবে'],b:['⬇️ تحميل التطبيق','⬇️ Install','⬇️ इंस्टॉल करें','⬇️ انسٹال کریں','⬇️ ইনস্টল করুন'],l:['لاحقًا','Later','बाद में','بعد میں','পরে'],d:['✓ سويتها','✓ Done','✓ हो गया','✓ ہو گیا','✓ হয়েছে'],
      a:[['اضغط النقاط الثلاث ⋮ فوق في المتصفح','اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»','اضغط «تثبيت» أو «إضافة»'],['Tap the 3 dots ⋮ at the top','Choose “Add to Home screen” or “Install app”','Tap “Install” or “Add”'],['ऊपर 3 बिंदु ⋮ दबाएं','“Add to Home screen” या “Install app” चुनें','“Install” या “Add” दबाएं'],['اوپر 3 نقطے ⋮ دبائیں','“Add to Home screen” یا “Install app” چنیں','“Install” یا “Add” دبائیں'],['উপরে ৩ ডট ⋮ চাপুন','“Add to Home screen” বা “Install app” বাছুন','“Install” বা “Add” চাপুন']],
      m:[['اضغط قائمة المتصفح ☰ تحت','اختر «إضافة الصفحة إلى» ثم «الشاشة الرئيسية»','اضغط «إضافة»'],['Tap the browser menu ☰ at the bottom','Choose “Add page to”, then “Home screen”','Tap “Add”'],['नीचे मेनू ☰ दबाएं','“Add page to” फिर “Home screen” चुनें','“Add” दबाएं'],['نیچے مینو ☰ دبائیں','“Add page to” پھر “Home screen” چنیں','“Add” دبائیں'],['নিচে মেনু ☰ চাপুন','“Add page to”, তারপর “Home screen” বাছুন','“Add” চাপুন']],
      i:[['اضغط زر المشاركة ⬆️ في المتصفح','انزل واختر «إضافة إلى الشاشة الرئيسية»','اضغط «إضافة»، وافتح التطبيق وسجّل دخولك مرة وحدة'],['Tap Share ⬆️ in the browser','Scroll and choose “Add to Home Screen”','Tap “Add”, open the app and sign in once'],['Share ⬆️ दबाएं','“Add to Home Screen” चुनें','“Add” दबाएं, ऐप खोलकर एक बार साइन इन करें'],['Share ⬆️ دبائیں','“Add to Home Screen” چنیں','“Add” دبائیں، ایپ کھول کر ایک بار سائن ان کریں'],['Share ⬆️ চাপুন','“Add to Home Screen” বাছুন','“Add” চাপুন, অ্যাপ খুলে একবার সাইন ইন করুন']]};
    const IL=isStaff||isControl?LI[LANG]||0:0,ua=navigator.userAgent,phone=ios||/android/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),steps=()=>IX[ios||(!/android/i.test(ua)&&phone)?'i':/SamsungBrowser/i.test(ua)?'m':'a'][IL];
-   const full=()=>{if(NA||standalone||ls.get('jr_inst1_'+APP,false)||$('#instFull')||(!phone&&!dp))return;const f=document.createElement('div');f.id='instFull';f.className='vin noprint';f.style.zIndex=97;
+   const full=()=>{if(NA||APK||standalone||ls.get('jr_inst1_'+APP,false)||$('#instFull')||(!phone&&!dp))return;const f=document.createElement('div');f.id='instFull';f.className='vin noprint';f.style.zIndex=97;
      const done=()=>{ls.set('jr_inst1_'+APP,true);f.remove()},st=()=>`<ol style="text-align:start;font-size:19px;line-height:1.9;margin:0;padding-inline-start:26px">${steps().map(x=>`<li>${x}</li>`).join('')}</ol>`;
      const paint=()=>{f.innerHTML=`<img src="icons/${APP}-192.png" alt="" style="width:110px;border-radius:24px"><div style="font-size:26px;font-weight:800">${IX.t[IL]}</div><div style="font-size:17px">${IX.s[IL]}</div>${dp?'':st()}<div class="row" style="justify-content:center">${dp?`<button id="ifGo" style="background:var(--ok);color:#fff;border:0">${IX.b[IL]}</button>`:`<button id="ifOk" style="background:var(--ok);color:#fff;border:0">${IX.d[IL]}</button>`}<button id="ifNo" style="font-size:17px;min-width:90px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)">${IX.l[IL]}</button></div>`};
      f.onclick=async e=>{if(e.target.closest('#ifNo,#ifOk'))return done();if(e.target.closest('#ifGo')&&dp){const p=dp;dp=null;window.__dip=null;p.prompt();const r=await p.userChoice;if(r.outcome==='accepted'){done();$('#installBox').classList.add('hide')}else paint()}};
      paint();f.repaint=paint;document.body.append(f)};
+   // أندرويد من المتصفح: ندله على التطبيق الحقيقي بدل أيقونة المتصفح
+   if(APK&&ls.get('jr_apk_x','')!==dayKey()){const AT=[['📲 نزّل تطبيق باها الجديد','يرن بأعلى صوت حتى والشاشة مقفلة أو الجوال صامت','⬇️ حمّل تطبيق أندرويد'],['📲 Get the new Baha app','Rings at full volume even when locked or silent','⬇️ Download Android app'],['📲 नया बाहा ऐप लें','लॉक या साइलेंट होने पर भी तेज़ घंटी','⬇️ Android ऐप डाउनलोड करें'],['📲 نئی باہا ایپ لیں','لاک یا سائلنٹ ہونے پر بھی اونچی گھنٹی','⬇️ Android ایپ ڈاؤن لوڈ کریں'],['📲 নতুন বাহা অ্যাপ নিন','লক বা সাইলেন্ট থাকলেও জোরে বাজবে','⬇️ Android অ্যাপ ডাউনলোড']][isStaff||isControl?LI[LANG]||0:0];
+     const a=document.createElement('div');a.id='apkBox';a.className='noprint';a.style.cssText='margin:10px max(4vw,16px) 0;padding:14px;border:2px solid var(--brass);border-radius:16px;background:#fff8e3;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap';
+     a.innerHTML=`<div><b style="font-size:18px">${AT[0]}</b><div class="mute" style="font-size:15px">${AT[1]}</div></div><div class="row"><a href="app/" style="display:inline-flex;align-items:center;min-height:48px;padding:4px 18px;border-radius:14px;background:var(--ok);color:#fff;font-weight:800;text-decoration:none">${AT[2]}</a><button class="x" id="apkX" aria-label="إخفاء">✕</button></div>`;
+     ($('#stBar')||document.querySelector('header')).after(a);$('#apkX').onclick=()=>{ls.set('jr_apk_x',dayKey());a.remove()}}
    const gotP=()=>{dp=window.__dip;show();const f=$('#instFull');if(f)f.repaint();else full()};window.__dipOn=gotP;if(window.__dip)gotP();setTimeout(full,2500);if(phone)show();
    if(ios&&!standalone){show();$('#instHint').innerHTML='في سفاري: اضغط زر المشاركة <b>⬆️</b> تحت، ثم <b>"إضافة إلى الشاشة الرئيسية"</b>.';$('#instBtn').classList.add('hide')}
    $('#instBtn').onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice;if(r.outcome==='accepted')$('#installBox').classList.add('hide');dp=null}else{ls.set('jr_inst1_'+APP,false);full()}};
