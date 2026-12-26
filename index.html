@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-v="82af8fe61e">
+<html lang="ar" dir="rtl" data-v="82af8fe61f">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -639,7 +639,7 @@ if(P.get('t')&&P.get('r')){
   async function send(kind,note,extra){
     const id=rid(10);mine.add(id);myKind[id]=kind;sentAt[id]=Date.now();say('جاري الإرسال…');
     try{await pub(topic,{type:'req',id,room,kind,note:note||'',cn:cust.name||'',cv:cust.visits||1,...(extra||{})});
-      say(`✓ وصل طلبك (${KINDS[kind]})، الموظف جاي لك.`);
+      say(kind==='complaint'?'✓ وصلت شكواك للإدارة، ونعالجها لك الآن.':`✓ وصل طلبك (${KINDS[kind]})، الموظف جاي لك.`);
       $$('.choice').forEach(b=>b.disabled=true);setTimeout(()=>$$('.choice').forEach(b=>b.disabled=false),15000)}
     catch(e){say('تعذّر الإرسال، تأكد من الإنترنت واضغط "نادِ الموظف".',true)}}
   // قفل الباركود: الطاولة تنفتح بفاتورة من الكاشير، وتنقفل بعد المدة من آخر فاتورة أو آخر تسليم
@@ -800,6 +800,8 @@ else{
   const isBusy=n=>{const p=pres[n];if(p&&p.busyUntil>Date.now())return true;return reqs.some(r=>r.status==='seen'&&r.by===n&&!r.hidden&&!r.cancelled&&Date.now()-r.seenAt<30*60000)};
   // الطاولة مفتوحة إذا عليها فاتورة ما وصلت، أو فاتورة/تسليم خلال مدة الفتح
   const tableOpen=(room,t)=>{const win=Math.min(60,+S.lockMin||60)*60000;return reqs.some(r=>r.kind==='ord'&&!r.cancelled&&r.room===room&&r.created<=t+5000&&t-r.created<=win)};
+  // الشكوى ما توصل للويتر: يعالجها كاشير القسم وتوصل نسخة للمالك
+  const toWho=r=>r.kind==='complaint'?[]:assignees(r.sec);
   const assignees=sec=>S.staff.filter(s=>isOn(s.name)&&inSec(s,sec)&&!isBusy(s.name)).map(s=>s.name);
   const secName=i=>i==null||!S.sections[i]?'':S.sections[i].name;
   const secOfRoom=room=>{const rs=S.roomSec||{};if(rs[room]!==undefined&&rs[room]!==''&&rs[room]!==null)return S.sections[+rs[room]]?+rs[room]:null;const n=roomNo(room);const i=S.sections.findIndex(x=>hasZone(x.rooms)&&inRanges(n,x.rooms));return i<0?null:i};
@@ -893,21 +895,21 @@ else{
   const mySec=r=>!isCashier||r.sec==null||+r.sec===(+role.sec||0);
   // رسالة فورية للكاشير أول ما يطلب الزبون من الباركود
   let gMsgs=[];
-  const drawG=()=>{if(!isCashier)return;gMsgs=gMsgs.filter(id=>{const r=reqs.find(x=>x.id===id);return r&&r.status==='new'&&!r.hidden&&!r.cancelled});let el=$('#gMsgs');
+  const drawG=()=>{if(!canCash)return;gMsgs=gMsgs.filter(id=>{const r=reqs.find(x=>x.id===id);return r&&r.status==='new'&&!r.hidden&&!r.cancelled});let el=$('#gMsgs');
     if(!gMsgs.length){if(el)el.remove();return}
     if(!el){el=document.createElement('div');el.id='gMsgs';el.className='noprint';el.setAttribute('role','alert');el.style.cssText='position:fixed;top:10px;inset-inline:12px;margin:auto;max-width:520px;z-index:88;display:grid;gap:8px';document.body.append(el);
-      el.onclick=e=>{const b=e.target.closest('[data-gm]');if(b){gMsgs=gMsgs.filter(x=>x!==b.dataset.gm);drawG()}}}
-    const h=gMsgs.slice(-3).reverse().map(id=>{const r=reqs.find(x=>x.id===id);return `<div style="background:#fff;border:3px solid ${r.kind==='complaint'?'var(--red)':'var(--brass)'};border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;justify-content:space-between"><div><b style="font-size:19px">💬 ${esc(r.room)}: ${esc(KINDS[r.kind]||'')}</b>${r.locked?' <span class="tag">🔒 بدون فاتورة</span>':''}${r.note?`<div style="font-size:17px">${esc(r.note)}</div>`:''}<div class="mute" style="font-size:14px">${r.sec!=null&&secName(r.sec)?esc(secName(r.sec))+' · ':''}من ${dur(Date.now()-r.ts)}</div></div><button data-gm="${esc(id)}">شفتها</button></div>`}).join('')+(gMsgs.length>3?`<div class="tag" style="justify-self:center">و ${gMsgs.length-3} رسائل ثانية في القائمة</div>`:'');
+      el.onclick=e=>{const h=e.target.closest('[data-gh]');if(h){setStatus(h.dataset.gh,'seen');return}const b=e.target.closest('[data-gm]');if(b){gMsgs=gMsgs.filter(x=>x!==b.dataset.gm);drawG()}}}
+    const h=gMsgs.slice(-3).reverse().map(id=>{const r=reqs.find(x=>x.id===id);return `<div style="background:#fff;border:3px solid ${r.kind==='complaint'?'var(--red)':'var(--brass)'};border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;justify-content:space-between"><div><b style="font-size:19px">${r.kind==='complaint'?'⚠️':'💬'} ${esc(r.room)}: ${esc(KINDS[r.kind]||'')}</b>${isAdmin?' <span class="tag">نسخة للمالك</span>':''}${r.locked?' <span class="tag">🔒 بدون فاتورة</span>':''}${r.note?`<div style="font-size:17px">${esc(r.note)}</div>`:''}<div class="mute" style="font-size:14px">${r.sec!=null&&secName(r.sec)?esc(secName(r.sec))+' · ':''}من ${dur(Date.now()-r.ts)}</div></div><div class="row" style="flex-wrap:nowrap">${isCashier&&r.kind==='complaint'?`<button class="pri" data-gh="${esc(id)}">أعالجها</button>`:''}<button data-gm="${esc(id)}">شفتها</button></div></div>`}).join('')+(gMsgs.length>3?`<div class="tag" style="justify-self:center">و ${gMsgs.length-3} رسائل ثانية في القائمة</div>`:'');
     if(el.innerHTML!==h)el.innerHTML=h};
-  const guestMsg=r=>{if(!isCashier||r.kind==='ord'||!mySec(r)||gMsgs.includes(r.id))return;gMsgs.push(r.id);drawG();if(r.locked)return;if(soundOn&&!shouldRing(r))ding();
+  const guestMsg=r=>{if(!(isCashier&&r.kind!=='ord'&&mySec(r)||isAdmin&&r.kind==='complaint')||gMsgs.includes(r.id))return;gMsgs.push(r.id);drawG();if(r.locked)return;if(isAdmin)ring(r);else if(soundOn&&!shouldRing(r))ding();
     try{if(window.Notification&&Notification.permission==='granted'&&document.hidden)navigator.serviceWorker.ready.then(g=>g.showNotification('طلب من '+r.room,{body:(KINDS[r.kind]||'')+(r.note?' — '+r.note:''),icon:'icons/cashier-192.png',dir:'rtl',lang:'ar',tag:r.id})).catch(()=>{})}catch(e){}};
   if(isCashier)document.addEventListener('click',e=>{if(e.target.closest('#soundBtn')&&window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})});
-  const shouldRing=r=>r.status==='prep'||r.status==='sched'||r.locked?false:isStaff?(isOn(me)&&!isBusy(me)&&(r.assigned||[]).includes(me)):isControl||!mySec(r)?false:S.cashRing!==false&&(!(r.assigned||[]).length||Date.now()-r.ts>=cashDelay());
+  const shouldRing=r=>r.status==='prep'||r.status==='sched'||r.locked?false:isStaff?(isOn(me)&&!isBusy(me)&&(r.assigned||[]).includes(me)):isControl||!mySec(r)||isAdmin&&r.kind==='complaint'?false:S.cashRing!==false&&(!(r.assigned||[]).length||Date.now()-r.ts>=cashDelay());
   function alertNew(r,silent){if(silent||r.status!=='new')return;guestMsg(r);if(r.locked)return;if(shouldRing(r))ring(r);
     else if(canCash&&mySec(r)&&S.cashRing!==false)setTimeout(()=>{if(r.status==='new'&&!r.hidden){ring(r);renderReqs()}},Math.max(0,cashDelay()-(Date.now()-r.ts))+300)}
 
   // ---- الطلبات
-  const visible=r=>!r.cancelled&&!(isStaff&&r.locked)&&(!isStaff||(r.status!=='prep'&&r.status!=='sched'&&(filter==='all'||(r.assigned||[]).includes(me)||r.by===me)));
+  const visible=r=>!r.cancelled&&!(isStaff&&r.locked)&&!(r.kind==='complaint'&&(isStaff||isControl||!mySec(r)))&&(!isStaff||(r.status!=='prep'&&r.status!=='sched'&&(filter==='all'||(r.assigned||[]).includes(me)||r.by===me)));
   // تسليم مباشر بدون ضغط استلمت: ما له وقت توصيل منفصل
   const isDirect=r=>r.status==='done'&&r.doneAt&&r.seenAt&&r.doneAt-r.seenAt<1500;
   function renderReqs(){drawG();renderCtrl();renderMgr();
@@ -917,7 +919,7 @@ else{
     const RK={new:0,prep:1,sched:1,seen:2,done:3};const list=vis.filter(r=>filter==='all'||r.status!=='done').slice().sort((a,b)=>RK[a.status]-RK[b.status]||(b.kind==='complaint')-(a.kind==='complaint')||b.ts-a.ts).slice(0,150);
     $('#reqs').innerHTML=list.length?list.map(r=>{const parts=String(trRoom(r.room)).split(' ');const n=parts.pop();
       const inv=r.kind==='ord'?` · ${T('invoice')} <b dir="ltr">#${esc(r.inv)}</b>`:'';
-      const who=r.status==='sched'?`⏰ مطلوب الساعة <b>${esc(clock(r.ts))}</b> (بعد ${dur(r.ts-Date.now())}) — جهّز الفاتورة`:r.status==='prep'?`👨‍🍳 عند الكنترول يتجهّز من ${dur(Date.now()-r.created)}`:r.status==='new'?`<span class="wait">${!isStaff&&r.assigned&&r.assigned.length&&Date.now()-r.ts>=cashDelay()?(r.kind==='ord'?'⚠️ لم يُسجَّل تسليمه بعد · ':'⚠️ ما استلمه أي موظف · '):''}${T('waiting',{d:dur(Date.now()-r.ts)})}</span> · ${r.assigned&&r.assigned.length?T('ringsTo',{n:r.assigned.length}):T('noFree')}`
+      const who=r.status==='sched'?`⏰ مطلوب الساعة <b>${esc(clock(r.ts))}</b> (بعد ${dur(r.ts-Date.now())}) — جهّز الفاتورة`:r.status==='prep'?`👨‍🍳 عند الكنترول يتجهّز من ${dur(Date.now()-r.created)}`:r.status==='new'?`<span class="wait">${!isStaff&&r.assigned&&r.assigned.length&&Date.now()-r.ts>=cashDelay()?(r.kind==='ord'?'⚠️ لم يُسجَّل تسليمه بعد · ':'⚠️ ما استلمه أي موظف · '):''}${T('waiting',{d:dur(Date.now()-r.ts)})}</span> · ${r.kind==='complaint'?(r.sec!=null&&secName(r.sec)?'عند كاشير '+esc(secName(r.sec)):'عند الكاشير'):r.assigned&&r.assigned.length?T('ringsTo',{n:r.assigned.length}):T('noFree')}`
         :isDirect(r)?`<b>✅ ${T(r.kind==='ord'?'gaveBy':'doneBy',{n:esc(r.by||'—')})}</b> · ${T('totalT',{d:dur(r.doneAt-r.ts)})}`:`${r.status==='done'&&r.kind==='ord'?`<b>✅ ${T('gaveBy',{n:esc(r.by||'—')})}</b> · `:''}${T('takenBy',{n:'<b>'+esc(r.by||'—')+'</b>',d:'<b>'+dur(r.seenAt-r.ts)+'</b>'})}${r.status==='seen'?` · <b>🚶 ${T(r.kind==='ord'?'onWay':'working',{d:dur(Date.now()-r.seenAt)})}</b>`:r.status==='done'&&r.doneAt&&r.seenAt?` · <b>${T(r.kind==='ord'?'gaveIn':'doneIn',{d:dur(r.doneAt-r.seenAt)})}</b> · ${T('totalT',{d:dur(r.doneAt-r.ts)})}`:''}${r.kind==='ord'&&r.readyAt?` · التجهيز ${dur(r.readyAt-r.created)}`:''}`;
       return `<div class="req ${r.status}${r.kind==='complaint'?' cmp':''}"><div class="num"><div><small>${esc(parts.join(' '))}</small>${esc(n)}</div></div>
       <div><div class="kind">${r.locked?'<span class="tag" style="background:#fdecec;color:var(--red)">🔒 طاولة بدون فاتورة — ما رن عند أحد</span> ':''}${ICON[r.kind]||''} ${r.kind==='ord'?T(r.status==='prep'?'preparing':r.status==='done'?'delivered':'readyDeliver'):esc(kindT(r.kind))}${r.reason?` <span class="tag">${esc(trNote(r.reason))}</span>`:''}${inv}${r.sec!=null&&secName(r.sec)?`<span class="secTag">${esc(secName(r.sec))}</span>`:''}${r.escalated?'<span class="tag">أُبلغ المدير</span>':''}${r.stars&&!isStaff?`<span class="tag">${'⭐'.repeat(Math.min(5,+r.stars))}</span>`:''}</div>
@@ -925,7 +927,7 @@ else{
       <div class="meta">${esc(clock(r.status==='sched'?r.schedAt:r.ts))} · ${who}</div>
       ${r.note?`<div class="note">${esc(trNote(r.note))}</div>`:''}${r.rate&&!isStaff?`<div class="meta">الخدمة ${r.rate.svc}⭐ · السرعة ${r.rate.spd}⭐${r.rate.food?` · الأكل ${r.rate.food}⭐`:''} · الموظف ${r.rate.stf}⭐${r.rate.pol?` · اللباقة ${r.rate.pol}⭐`:''}${r.rate.look?` · المظهر ${r.rate.look}⭐`:''}</div>`:''}
       ${r.kind==='complaint'?(isStaff?(r.against?`<div class="meta">${esc(T('against',{n:r.against,p:+S.penalty||5}))}</div>`:''):`<label class="meta row" style="margin-top:6px">الشكوى على: <select data-ag="${esc(r.id)}" style="width:auto;min-height:36px;padding:2px 8px"><option value="">لا أحد</option>${S.staff.map(s=>`<option ${r.against===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`):''}${r.rateNote&&!isStaff?`<div class="note mute">💬 ${esc(r.rateNote)}</div>`:''}</div>
-      <div class="acts">${r.status==='prep'?(canCash?`<button data-cancel="${esc(r.id)}">إلغاء</button>`:''):`${r.status==='new'?`<button class="pri" data-s="seen" data-id="${esc(r.id)}">${T('accept')}</button>`:''}${r.status==='seen'||r.status!=='done'&&(!isStaff||r.kind==='ord')?`<button ${r.status==='seen'&&isStaff?'class="pri" ':''}data-s="done" data-id="${esc(r.id)}">${T(r.kind==='ord'?'delivered':'done')}</button>`:''}`}</div></div>`}).join('')
+      <div class="acts">${r.status==='prep'?(canCash?`<button data-cancel="${esc(r.id)}">إلغاء</button>`:''):`${r.status==='new'?`<button class="pri" data-s="seen" data-id="${esc(r.id)}">${r.kind==='complaint'?'أعالجها':T('accept')}</button>`:''}${r.status==='seen'||r.status!=='done'&&(!isStaff||r.kind==='ord')?`<button ${r.status==='seen'&&isStaff?'class="pri" ':''}data-s="done" data-id="${esc(r.id)}">${r.kind==='complaint'?'تمت المعالجة':T(r.kind==='ord'?'delivered':'done')}</button>`:''}`}</div></div>`}).join('')
       :`<div class="empty">${T(isStaff&&!isOn(me)?'checkinFirst':'noReqs')}</div>`}
   function apply(r,m,t,srv){const order={prep:-1,sched:-1,new:0,seen:1,done:2};if(!(m.status in order))return;
     const by=String(m.by||'').slice(0,30);
@@ -956,7 +958,7 @@ else{
     if(m.type==='ready'){const r=reqs.find(x=>x.id===m.id);if(r&&r.status==='prep'){r.readyAt=t;r.ts=t;r.status='new';r.assigned=assignees(r.sec);r.readyBy=String(m.by||'').slice(0,30);saveQ();renderReqs();alertNew(r,silent)}return}
     if(m.type==='cancel'){const r=reqs.find(x=>x.id===m.id);if(r){r.cancelled=1;r.hidden=1;saveQ();renderReqs()}return}
     if(m.type==='req'&&m.kind!=='ord'&&m.id&&!reqs.some(r=>r.id===String(m.id).slice(0,20))){const room=String(m.room||'?').slice(0,30);
-      const r={id:String(m.id).slice(0,20),room,kind:KINDS[m.kind]?m.kind:'call',note:String(m.note||'').slice(0,400),ts:t,status:'new',reason:REASONS.includes(m.rs)?m.rs:'',cname:String(m.cn||'').slice(0,25),visits:Math.max(1,Math.min(999,+m.cv||1))};r.sec=secOfRoom(room);r.assigned=assignees(r.sec);
+      const r={id:String(m.id).slice(0,20),room,kind:KINDS[m.kind]?m.kind:'call',note:String(m.note||'').slice(0,400),ts:t,status:'new',reason:REASONS.includes(m.rs)?m.rs:'',cname:String(m.cn||'').slice(0,25),visits:Math.max(1,Math.min(999,+m.cv||1))};r.sec=secOfRoom(room);r.assigned=toWho(r);
       if(S.lockOn!==false&&r.kind!=='gift'&&!tableOpen(room,t)){r.locked=1;r.assigned=[]}
       const due=Math.max(0,Math.min(3600e3,+m.due||0));if(due){r.status='sched';r.schedAt=t;r.ts=t+due}if(r.kind==='complaint')r.against=guessAgainst(room,t);
       reqs.push(r);saveQ();renderReqs();alertNew(r,silent)}
@@ -1052,14 +1054,14 @@ else{
     due.filter(c=>!c.rang).forEach(c=>{c.rang=1;ls.set('jr_checks',checks);if(quietFor(null))buzz();else if(soundOn){ding();speakL(()=>T('checkSay',{r:trRoom(c.room)}),700)}})}
   $('#checkList').onclick=e=>{const b=e.target.closest('[data-ck]');if(!b)return;checks=checks.filter(c=>c.id!==b.dataset.ck);ls.set('jr_checks',checks);renderChecks()};
   setInterval(()=>{checkPrep();renderChecks();renderLow()},15000);
-  function reassign(){reqs.filter(r=>r.status==='new'&&!r.hidden&&!r.cancelled&&!r.locked).forEach(r=>{const add=assignees(r.sec).filter(n=>!(r.assigned||[]).includes(n));
+  function reassign(){reqs.filter(r=>r.status==='new'&&r.kind!=='complaint'&&!r.hidden&&!r.cancelled&&!r.locked).forEach(r=>{const add=assignees(r.sec).filter(n=>!(r.assigned||[]).includes(n));
     if(!add.length)return;r.assigned=[...(r.assigned||[]),...add];saveQ();if(isStaff&&add.includes(me)&&!isBusy(me))ring(r)});renderReqs()}
   setInterval(reassign,5000);
-  setInterval(()=>{reqs.filter(r=>r.status==='sched'&&r.ts<=Date.now()).forEach(r=>{r.status='new';r.assigned=assignees(r.sec);saveQ();alertNew(r,false)});renderReqs()},5000);
+  setInterval(()=>{reqs.filter(r=>r.status==='sched'&&r.ts<=Date.now()).forEach(r=>{r.status='new';r.assigned=toWho(r);saveQ();alertNew(r,false)});renderReqs()},5000);
 
   // ---- لوحة المدير + ساعة الذروة + التقرير اليومي
   const avgA=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-  const waitingIn=i=>reqs.filter(r=>r.status==='new'&&!r.hidden&&!r.cancelled&&(S.sections.length<2||(r.sec??0)===i||r.sec==null&&i===0));
+  const waitingIn=i=>reqs.filter(r=>r.status==='new'&&r.kind!=='complaint'&&!r.hidden&&!r.cancelled&&(S.sections.length<2||(r.sec??0)===i||r.sec==null&&i===0));
   function peakInfo(){return S.sections.map((sx,i)=>{const w=waitingIn(i),on=S.staff.filter(s=>isOn(s.name)&&inSec(s,i)).map(s=>s.name);
     const free=S.staff.filter(s=>isOn(s.name)&&effSec(s)!==''&&effSec(s)!=null&&+effSec(s)!==i&&!reqs.some(r=>r.status==='seen'&&r.by===s.name)).map(s=>s.name);
     return{i,name:sx.name,w:w.length,on,free,hot:w.length>=Math.max(2,+S.peak||4)}})}
