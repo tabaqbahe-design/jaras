@@ -4,6 +4,7 @@ const DB='https://baha-jaras-default-rtdb.europe-west1.firebasedatabase.app',ORI
 const enc=new TextEncoder(),b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb=s=>Uint8Array.from(atob(String(s).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const cat=(...a)=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
+const RE=globalThis.__RE||12000;
 const ROLE={owner:'المالك',cashier:'الكاشير',control:'الكنترول',waiter:'الكومي'};
 const KINDS={gift:'هدية اعتذار',scan:'زبون يطلب خدمة',call:'نداء الموظف',bill:'طلب الحساب',water:'ماء / مناديل',order:'طلب آخر',complaint:'شكوى'};
 const okPush=u=>{try{const x=new URL(u);return x.protocol==='https:'&&/(^|\.)(fcm\.googleapis\.com|push\.apple\.com|notify\.windows\.com|push\.services\.mozilla\.com)$/.test(x.hostname)}catch(e){return false}};
@@ -41,6 +42,10 @@ function secOf(c,room){const S=c.sections||[],x=(c.roomSec||{})[room];if(x!==und
   const i=S.findIndex(s=>String(s.rooms||'').split(/[,،\s]+/).some(p=>{const q=p.match(/^(\d+)(?:-(\d+))?$/);return q&&n>=+q[1]&&n<=+(q[2]||q[1])}));return i<0?null:i}
 const inSec=(s,sec)=>sec==null||s.sec===''||s.sec==null||+s.sec===+sec;
 
+// يعيد الرنين مرتين لين أحد يستلم
+async function ringAll(env,ctx,topic,id,pick,msg){const first=await sendTo(env,pick,msg,600);
+  if(first.sent&&first.sent<=12&&topic)ctx.waitUntil((async()=>{for(let i=0;i<2;i++){await new Promise(r=>setTimeout(r,RE));
+    const h=Object.values(await db('m/'+topic,'orderBy=%22%24key%22&limitToLast=40')||{});if(h.some(r=>{try{const m=JSON.parse(r.m);return(m.type==='ack'||m.type==='cancel')&&m.id===id}catch(e){return false}}))return;await sendTo(env,pick,msg,60)}})().catch(()=>{}));return first}
 const API={
   async sub(b,env){const u=await who(b.token),s=b.sub;if(!s||!okPush(s.endpoint)||!s.keys||unb(s.keys.p256dh).length!==65||unb(s.keys.auth).length!==16)throw new Bad(400);
     const id=await hash(s.endpoint+u.r),subs=await env.KV.get('subs','json')||{},sec=u.r==='cashier'?String(u.sec||0):u.r==='waiter'&&['0','1',''].includes(b.sec)?b.sec:'';
@@ -48,7 +53,7 @@ const API={
     if(JSON.stringify(subs[id])!==JSON.stringify(v)){subs[id]=v;const k=Object.keys(subs);while(k.length>150)delete subs[k.shift()];await env.KV.put('subs',JSON.stringify(subs))}
     const t=await db('secret/topic','auth='+encodeURIComponent(b.token));if(t&&t!==await env.KV.get('topic'))await env.KV.put('topic',t);return{ok:1}},
   // طلب زبون: نتأكد إنه موجود فعلاً في القاعدة وجديد، وما نرسله مرتين
-  async req(b,env){const topic=await env.KV.get('topic'),key=String(b.key||'');if(!topic||b.topic!==topic||!/^-[\w-]{10,30}$/.test(key))throw new Bad(400);
+  async req(b,env,ctx){const topic=await env.KV.get('topic'),key=String(b.key||'');if(!topic||b.topic!==topic||!/^-[\w-]{10,30}$/.test(key))throw new Bad(400);
     const mark=new Request('https://seen.local/'+key);if(await caches.default.match(mark))return{dup:1};
     const x=await db('m/'+topic+'/'+key);if(!x||Date.now()-x.t>120000)throw new Bad(400);let m;try{m=JSON.parse(x.m)}catch(e){throw new Bad(400)}if(m.type!=='req'||!KINDS[m.kind]||+m.due>0)return{skip:1};
     await caches.default.put(mark,new Response('1',{headers:{'Cache-Control':'max-age=300'}}));
@@ -58,13 +63,13 @@ const API={
       // مفتوحة: فاتورة ما تسلّمت خلال المدة، أو تسلّمت من أقل من نص ساعة
       const open=o=>{const d=L.filter(r=>r.type==='ack'&&r.id===o.id&&r.status==='done').map(r=>r.at);return d.length?Date.now()<=Math.min(...d)+30*60000:Date.now()-o.at<=win};
       if(!L.some(r=>r.type==='ord'&&r.room===room&&!off.has(r.id)&&open(r)))return{locked:1}}
-    const sec=secOf(c,room);return sendTo(env,s=>(s.r==='waiter'&&m.kind!=='complaint'||s.r==='cashier')&&inSec(s,sec)||s.r==='owner'&&m.kind==='complaint',{t:'🔔 '+room,b:KINDS[m.kind]+(m.note?' — '+String(m.note).slice(0,120):''),g:'r'+m.id,k:'req'},600)},
+    const sec=secOf(c,room);return ringAll(env,ctx,topic,m.id,s=>(s.r==='waiter'&&m.kind!=='complaint'||s.r==='cashier')&&inSec(s,sec)||s.r==='owner'&&m.kind==='complaint',{t:'🔔 '+room,b:KINDS[m.kind]+(m.note?' — '+String(m.note).slice(0,120):''),g:'r'+m.id,k:'req'})},
   async evt(b,env,ctx){const u=await who(b.token),sec=b.sec==null||b.sec===''?null:+b.sec,room=String(b.room||'').slice(0,30),inv=String(b.inv||'').slice(0,20),id=String(b.id||'').replace(/[^\w-]/g,'').slice(0,24);
     const name=u.r==='cashier'?'كاشير':u.r==='waiter'?'الكومي '+u.n:ROLE[u.r],boss=u.r==='owner'||u.r==='cashier';
     if(b.k==='test'){ctx.waitUntil(new Promise(r=>setTimeout(r,10000)).then(()=>sendTo(env,s=>s.uid===u.uid,{t:'✅ الإشعارات شغالة',b:'هكذا يوصلك الطلب والاتصال والشاشة مقفلة',g:'test',k:'test'},60)));return{ok:1}}
     if(b.k==='who'&&u.r==='owner'){const S=await env.KV.get('subs','json')||{},on={};for(const s of Object.values(S))on[s.uid]=!!on[s.uid]||s.on;return{on}}
     if(b.k==='drop'&&u.r==='owner'){const S=await env.KV.get('subs','json')||{},n=Object.keys(S).length;for(const i in S)if(S[i].uid===b.uid)delete S[i];if(Object.keys(S).length!==n)await env.KV.put('subs',JSON.stringify(S));return{ok:1}}
-    if(b.k==='ready'&&(u.r==='control'||u.r==='owner'))return sendTo(env,s=>s.r==='waiter'&&inSec(s,sec),{t:'🍽️ طلب جاهز — '+room,b:'فاتورة '+inv+'، استلمه من الكنترول',g:'o'+id,k:'req'},600);
+    if(b.k==='ready'&&(u.r==='control'||u.r==='owner'))return ringAll(env,ctx,await env.KV.get('topic'),id,s=>s.r==='waiter'&&inSec(s,sec),{t:'🍽️ طلب جاهز — '+room,b:'فاتورة '+inv+'، استلمه من الكنترول',g:'o'+id,k:'req'});
     if(b.k==='ord'&&boss)return sendTo(env,s=>s.r==='control',{t:'🧾 فاتورة جديدة '+inv,b:room,g:'o'+id,k:'req'},600);
     if(b.k==='chg'&&boss)return sendTo(env,s=>s.r==='control',{t:'✏️ تغيير على فاتورة '+inv,b:'افتح التطبيق وشوف التغيير',g:'c'+id,k:'req'},600);
     if(b.k==='call'||b.k==='msg'){const to=String(b.to||'');if(u.r==='waiter')throw new Bad(403);if(to==='waiter'&&u.r!=='owner')throw new Bad(403);
