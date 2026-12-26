@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-v="82af8fe625">
+<html lang="ar" dir="rtl" data-v="82af8fe626">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -228,7 +228,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
   <section id="t-staff" class="hide">
     <div class="panel">
       <h2>👥 حسابات الفريق</h2>
-      <p class="mute" style="margin:0">كل واحد له اسم مستخدم وكلمة مرور وباركود. الويتر يختار من تطبيقه وين يشتغل (قسم أو القسمين)، وتوصله طلبات كاشير القسم تلقائي. كل موظف متصل تلقائياً ويرن عنده دايم، إلا إذا ضغط «غير متصل».</p>
+      <p class="mute" style="margin:0">كل واحد له اسم مستخدم وكلمة مرور وباركود. الويتر يختار من تطبيقه وين يشتغل (قسم أو القسمين)، وتوصله طلبات كاشير القسم تلقائي. كل موظف متصل تلقائياً ويرن عنده دايم، إلا إذا سجّل خروج من التطبيق.</p>
       <form id="acF" autocomplete="off" style="margin-top:12px"><div class="g2">
         <label class="f">الوظيفة<select id="acR"><option value="waiter">ويتر (كومي)</option><option value="cashier">كاشير</option><option value="control">كنترول</option><option value="owner">مالك (كل الصلاحيات)</option></select></label>
         <label class="f">القسم<select id="sfSec"></select></label>
@@ -545,10 +545,12 @@ async function loadCfg(topic){try{const ctl=new AbortController();setTimeout(()=
   for(const v of Object.keys(groups).sort((a,b)=>b-a)){const g=groups[v];if(Object.keys(g.parts).length===g.n)return JSON.parse(Array.from({length:g.n},(_,i)=>g.parts[i]).join(''))}}catch(e){}return null}
 // الأصوات
 let ac=null,soundOn=false;
-const tone=(f,type,g,t0,d,f2)=>{const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.linearRampToValueAtTime(f2,t0+d);v.gain.setValueAtTime(g,t0);v.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(v).connect(ac.destination);o.start(t0);o.stop(t0+d+.05)};
+let outN=null;const out=()=>{if(outN&&outN.context===ac)return outN;const g=ac.createGain(),c=ac.createDynamicsCompressor();g.gain.value=5;c.threshold.value=-10;c.knee.value=0;c.ratio.value=20;c.attack.value=.002;c.release.value=.1;const m=ac.createGain();m.gain.value=.85;g.connect(c).connect(m).connect(ac.destination);return outN=g};
+const audioMode=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
+const tone=(f,type,g,t0,d,f2)=>{const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.linearRampToValueAtTime(f2,t0+d);v.gain.setValueAtTime(g,t0);v.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(v).connect(out());o.start(t0);o.stop(t0+d+.05)};
 let PAUSED='';
 const wakeAc=()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})};document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeAc()});
-let dingW=0;const ding=()=>{if(!ac||PAUSED)return;if(ac.state!=='running'){if(!dingW){dingW=1;ac.resume().then(()=>{dingW=0;ding()}).catch(()=>{dingW=0})}return}const t=ac.currentTime;[[1320,.5],[1980,.25],[2640,.12]].forEach(([f,g])=>tone(f,'sine',g,t,1.6))};
+let dingW=0;const ding=()=>{if(!ac||PAUSED)return;if(ac.state!=='running'){if(!dingW){dingW=1;ac.resume().then(()=>{dingW=0;ding()}).catch(()=>{dingW=0})}return}const t=ac.currentTime;[0,.22,.44].forEach(k=>[[1320,.5],[1980,.4],[2640,.35]].forEach(([f,g])=>tone(f,k<.4?'triangle':'sine',g,t+k,k<.4?.3:1.4)))};
 const siren=()=>{if(!ac||PAUSED)return;if(ac.state!=='running')return ding();const t=ac.currentTime;for(let i=0;i<3;i++){tone(700,'sawtooth',.18,t+i*.6,.3,1200);tone(1200,'sawtooth',.18,t+i*.6+.3,.3,700)}};
 // ===== لغات الموظفين: عربي، English، हिन्दी، اردو، বাংলা =====
 let LANG='ar';
@@ -764,12 +766,12 @@ else{
   const PX={on:['🟢 متصل','🟢 Online','🟢 ऑनलाइन','🟢 آن لائن','🟢 অনলাইন'],rest:['☕ وقت راحة','☕ On break','☕ ब्रेक पर','☕ وقفے پر','☕ বিরতিতে'],leave:['⚪ غير متصل','⚪ Offline','⚪ ऑफ़लाइन','⚪ آف لائن','⚪ অফলাইন'],dev:['🛠️ التطبيق تحت التطوير','🛠️ App under maintenance','🛠️ ऐप पर काम चल रहा है','🛠️ ایپ پر کام جاری ہے','🛠️ অ্যাপের কাজ চলছে'],
     by:['المالك أوقف التطبيق عندك مؤقتاً، ويرجع لحاله أول ما يشغّله','The owner paused your app. It comes back by itself','मालिक ने ऐप रोका है, अपने आप चालू होगा','مالک نے ایپ روکی ہے، خود چل جائے گی','মালিক অ্যাপ থামিয়েছেন, নিজে থেকেই চালু হবে'],own:['ما يوصلك جرس ولا مكالمات لين ترجع','No bells or calls until you are back','वापस आने तक घंटी नहीं बजेगी','واپسی تک گھنٹی نہیں بجے گی','ফেরা পর্যন্ত বেল বাজবে না'],back:['🟢 متصل','🟢 Go online','🟢 ऑनलाइन हों','🟢 آن لائن ہوں','🟢 অনলাইন হোন']};
   const X=k=>PX[k][(rk==='staff'||rk==='control')?LI[LANG]||0:0];
-  if(rk!=='admin'){let own=ls.get('jr_own_'+APP,''),adm=ls.get('jr_adm_'+APP,'');
+  if(rk!=='admin'){ls.set('jr_own_'+APP,'');let own='',adm=ls.get('jr_adm_'+APP,'');
     const ov=document.createElement('div');ov.className='vin hide noprint';ov.id='pauseOv';ov.style.zIndex=98;document.body.append(ov);
     const bar=document.createElement('div');bar.className='row noprint';bar.id='stBar';bar.style.cssText='padding:8px max(4vw,16px);background:#fff;border-bottom:1px solid var(--line)';document.querySelector('header').after(bar);
     const beat=()=>dbx('live/'+SS.uid,'PUT',{s:own||'on',t:{'.sv':'timestamp'}}).catch(()=>{});
     const duty=on=>{if(rk==='staff')pub(role.topic,{type:'presence',name:role.name,on}).then(()=>{ls.set('jr_myduty',on);if(on&&window.__goPlace)__goPlace()}).catch(()=>{})};
-    const paint=()=>{const p=adm||own;PAUSED=p;ov.classList.toggle('hide',!p);bar.innerHTML=`<b id="stNow">${X('on')}</b><button class="x" data-st="leave">${X('leave')}</button>`;
+    const paint=()=>{const p=adm||own;PAUSED=p;ov.classList.toggle('hide',!p);bar.innerHTML=`<b id="stNow">${X('on')}</b>`;
       if(p)ov.innerHTML=`<div style="font-size:30px;font-weight:800">${X(p)}</div><div style="font-size:18px;max-width:420px">${X(adm?'by':'own')}</div>${adm?'':`<button id="stBack" style="background:var(--ok);color:#fff;border:0">${X('back')}</button>`}`;if(p)try{speechSynthesis.cancel()}catch(e){}};
     // قبل التوقف نحفظ إذا كان الويتر حاضر، عشان يرجع حضوره لحاله
     const remember=()=>{if(!ls.get('jr_was_'+APP,null))ls.set('jr_was_'+APP,ls.get('jr_myduty',false)?1:2)},restore=()=>{const w=ls.get('jr_was_'+APP,null);ls.set('jr_was_'+APP,null);if(w)duty(true)};
@@ -830,7 +832,7 @@ else{
   if(isControl){$('#tabs').classList.add('hide');$('#t-reqs').classList.add('hide');$('#t-ctrl').classList.remove('hide')}
   if(isMgr){$('#tabs').classList.add('hide');$('#t-reqs').classList.add('hide');$('#t-mgr').classList.remove('hide')}
   if(isAdmin){applyBrand(S);if(S.name)$('#aTitle').textContent=S.name}
-  $('#resetRole').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){const go=()=>{ls.set('jr_myduty',false);kick()};if(isStaff&&isOn(me))pub(topic,{type:'presence',name:me,on:false}).then(go,go);else go()}else{b.dataset.sure=1;b.textContent='متأكد؟ · Sure?'}};
+  $('#resetRole').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){const go=()=>{ls.set('jr_myduty',false);const f=()=>kick();Promise.race([dbx('live/'+SS.uid,'PUT',{s:'leave',t:{'.sv':'timestamp'}}),new Promise(r=>setTimeout(r,1500))]).then(f,f)};if(isStaff&&isOn(me))pub(topic,{type:'presence',name:me,on:false}).then(go,go);else go()}else{b.dataset.sure=1;b.textContent='متأكد؟ · Sure?'}};
   let cfgSig='';const refreshCfg=()=>loadCfg(topic).then(c=>{const sg=c?JSON.stringify(c):'';if(c&&!isAdmin&&sg!==cfgSig){cfgSig=sg;applyBrand(c);if(c.name)$('#aTitle').textContent=c.name;S.staff=c.staff||[];S.rooms=c.rooms||[];['penalty','latePen','cashDelay','cashRing','esc','sections','roomSec','lockOn','lockMin','prepAlert','checkMin','peak','repAt','ptVal','quietOn','qFrom','qTo','qSec'].forEach(k=>{if(c[k]!=null)S[k]=c[k]});fillRooms();renderReqs();renderDuty();renderPres()}}).catch(()=>{});refreshCfg();if(!isAdmin){setInterval(refreshCfg,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCfg()})}
 
   // ---- تسجيل الحضور (جوال الموظف)
@@ -897,8 +899,8 @@ else{
   $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
     $$('section[id^=t-]').forEach(s=>s.classList.toggle('hide',s.id!=='t-'+b.dataset.t));if(b.dataset.t==='report')renderReport();if(b.dataset.t==='mgr'){renderMgr();renderMgrFraud();renderSup()}if(b.dataset.t==='staff'){renderSup();renderAwards()}};
   // الرنين دايم شغال بدون زر. المتصفح يطلب لمسة وحدة بعد فتح الصفحة، ونطلبها بشريط واضح
-  function startSound(){soundOn=true;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();wakeAc()}catch(e){}setTimeout(soundHint,300)}
-  const SH=['👆 المس الشاشة مرة وحدة ليشتغل الرنين','👆 Tap the screen once to turn on ringing','👆 घंटी चालू करने के लिए स्क्रीन को एक बार छुएं','👆 گھنٹی چالو کرنے کے لیے اسکرین کو ایک بار چھوئیں','👆 রিং চালু করতে স্ক্রিনে একবার ছুঁয়ে দিন'];
+  function startSound(){soundOn=true;if(!window.__inCall)audioMode('playback');try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();wakeAc()}catch(e){}setTimeout(soundHint,300)}
+  const SH=['👆 المس الشاشة مرة ليشتغل الرنين، وارفع صوت الجوال لأعلى شي','👆 Tap the screen once to turn on ringing, and set the volume to maximum','👆 घंटी चालू करने के लिए स्क्रीन को एक बार छुएं','👆 گھنٹی چالو کرنے کے لیے اسکرین کو ایک بار چھوئیں','👆 রিং চালু করতে স্ক্রিনে একবার ছুঁয়ে দিন'];
   function soundHint(){const need=ac&&ac.state!=='running'&&!document.hidden;let e=$('#sndHint');if(!need){if(e)e.remove();return}
     if(!e){e=document.createElement('div');e.id='sndHint';e.className='noprint';e.setAttribute('role','status');e.style.cssText='position:fixed;bottom:0;inset-inline:0;z-index:87;background:var(--brass);color:#2a1d05;font-weight:800;font-size:18px;text-align:center;padding:14px';document.body.append(e)}
     e.textContent=SH[isStaff||isControl?LI[LANG]||0:0]}
@@ -1175,12 +1177,12 @@ else{
    addEventListener('appinstalled',()=>{ls.set('jr_inst1_'+APP,true);$('#installBox').classList.add('hide');$('#instFull')?.remove()});
    // ---- الصلاحيات الإجبارية وإشعارات الخلفية
    {const G={t:['🔔 فعّل الاتصال والإشعارات','🔔 Turn on calls and alerts','🔔 कॉल और सूचनाएं चालू करें','🔔 کال اور اطلاعات چالو کریں','🔔 কল ও নোটিফিকেশন চালু করুন'],
-      s:['لازم تسمح بالإشعارات والمايك عشان يوصلك الطلب والاتصال حتى والشاشة مقفلة','Allow notifications and the microphone so orders and calls reach you even when the screen is locked','सूचनाएं और माइक की अनुमति दें, ताकि स्क्रीन लॉक होने पर भी ऑर्डर और कॉल आएं','اطلاعات اور مائیک کی اجازت دیں تاکہ اسکرین لاک ہونے پر بھی آرڈر اور کال آئے','নোটিফিকেশন ও মাইকের অনুমতি দিন, স্ক্রিন লক থাকলেও অর্ডার ও কল আসবে'],
+      s:['لازم تسمح بالإشعارات والمايك عشان يوصلك الطلب والاتصال حتى والشاشة مقفلة. وارفع صوت الجوال والإشعارات لأعلى شي، وألغِ الوضع الصامت','Allow notifications and the microphone so orders and calls reach you even when the screen is locked. Turn volume to maximum and silent mode off','सूचनाएं और माइक की अनुमति दें, ताकि स्क्रीन लॉक होने पर भी ऑर्डर और कॉल आएं','اطلاعات اور مائیک کی اجازت دیں تاکہ اسکرین لاک ہونے پر بھی آرڈر اور کال آئے','নোটিফিকেশন ও মাইকের অনুমতি দিন, স্ক্রিন লক থাকলেও অর্ডার ও কল আসবে'],
       b:['السماح','Allow','अनुमति दें','اجازت دیں','অনুমতি দিন'],
       x:['الصلاحية مرفوضة. افتح إعدادات الجوال ← التطبيقات ← المتصفح أو «باها» ← الأذونات، واسمح بالإشعارات والمايك، ثم ارجع هنا','Permission is blocked. Open phone Settings → Apps → browser or “باها” → Permissions, allow notifications and microphone, then come back','अनुमति बंद है। फ़ोन सेटिंग → ऐप्स → ब्राउज़र → अनुमतियां में सूचनाएं और माइक चालू करें, फिर वापस आएं','اجازت بند ہے۔ فون سیٹنگز ← ایپس ← براؤزر ← اجازتیں میں اطلاعات اور مائیک چالو کریں، پھر واپس آئیں','অনুমতি বন্ধ। ফোন সেটিংস → অ্যাপ → ব্রাউজার → অনুমতি থেকে চালু করে ফিরে আসুন']};
     const can='Notification'in window&&'serviceWorker'in navigator&&'PushManager'in window,micK='jr_mic_ok';let gate=null,last='',busyP=false;
     const micSt=async()=>{try{const q=await navigator.permissions.query({name:'microphone'});if(q.state==='granted')return 'granted';if(q.state==='denied')return 'denied'}catch(e){}return ls.get(micK,false)?'granted':'prompt'};
-    const askMic=async()=>{try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop());ls.set(micK,true)}catch(e){if(e&&(e.name==='NotFoundError'||e.name==='NotReadableError')||!navigator.mediaDevices)ls.set(micK,true)}};
+    const askMic=async()=>{audioMode('play-and-record');try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop());ls.set(micK,true)}catch(e){if(e&&(e.name==='NotFoundError'||e.name==='NotReadableError')||!navigator.mediaDevices)ls.set(micK,true)}};
     const subscribe=async()=>{if(!can||Notification.permission!=='granted'||busyP||!SS)return;busyP=true;
       try{const reg=await navigator.serviceWorker.ready,key=(await(await fetch(PUSH+'/key')).json()).key;let x=await reg.pushManager.getSubscription();if(x&&ls.get('jr_vapid','')!==key){await x.unsubscribe();x=null}
         if(!x){x=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});ls.set('jr_vapid',key)}
@@ -1191,7 +1193,7 @@ else{
       if(isAdmin&&!phone&&ls.get('jr_gate_later',0)>Date.now()-864e5){subscribe();return true}
       const bad=n==='denied'||m==='denied';if(!gate){gate=document.createElement('div');gate.id='permGate';gate.className='vin noprint';gate.style.zIndex=96;document.body.append(gate);
         gate.onclick=async e=>{if(e.target.closest('#pgNo')){ls.set('jr_gate_later',Date.now());gate.remove();gate=null;return}if(!e.target.closest('#pgGo'))return;
-          try{if(can&&Notification.permission==='default')await Notification.requestPermission()}catch(x){}await askMic();startSound();check()}}
+          try{if(can&&Notification.permission==='default')await Notification.requestPermission()}catch(x){}await askMic();audioMode('playback');startSound();check()}}
       gate.innerHTML=`<img src="icons/${APP}-192.png" alt="" style="width:100px;border-radius:24px"><div style="font-size:26px;font-weight:800">${inst?IX.t[IL]:G.t[IL]}</div><div style="font-size:18px;max-width:440px;line-height:1.7">${inst?IX.s[IL]+`<ol style="text-align:start;line-height:1.9">${IX.i[IL].map(x=>`<li>${x}</li>`).join('')}</ol>`:G[bad?'x':'s'][IL]}</div><button id="pgGo" ${inst?'style="display:none"':''} style="background:var(--ok);color:#fff;border:0">${G.b[IL]}</button>${isAdmin&&!phone?'<button id="pgNo" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)">لاحقًا</button>':''}`;return false};
     const tb=document.createElement('button');tb.id='pushTest';tb.className='x hide noprint';tb.style.cssText='margin:10px max(4vw,16px) 0';const TT=['🔒 جرّب الإشعار والشاشة مقفلة','🔒 Test with the screen locked','🔒 लॉक स्क्रीन पर जांचें','🔒 لاک اسکرین پر آزمائیں','🔒 লক স্ক্রিনে পরীক্ষা'][IL],TL=['اقفل الشاشة الآن… يوصلك إشعار بعد 10 ثواني','Lock the screen now… an alert comes in 10 seconds','अभी स्क्रीन लॉक करें… 10 सेकंड में सूचना आएगी','ابھی اسکرین لاک کریں… 10 سیکنڈ میں اطلاع آئے گی','এখন স্ক্রিন লক করুন… ১০ সেকেন্ডে নোটিফিকেশন আসবে'][IL];
     tb.textContent=TT;tb.onclick=()=>{tb.textContent=TL;pushEvt({k:'test'});setTimeout(()=>tb.textContent=TT,20000)};document.querySelector('main')?.prepend(tb)||document.querySelector('header').after(tb);
@@ -1261,7 +1263,7 @@ else{
 
   // ---- الموظفين
   let live={},allP='',pushOn=null;const PN={rest:'☕ وقت راحة',leave:'🚪 مستأذن',dev:'🛠️ موقوف للتطوير'};
-  const liveTxt=(id,a)=>{if(allP)return PN.dev;if(a.p)return '⏸️ أوقفته أنت: '+PN[a.p];const l=live[id];if(!l||Date.now()-l.t>150000){const seen=l?' · آخر ظهور '+clock(l.t):'';if(!pushOn)return '⚫ التطبيق مغلق'+seen;return pushOn[id]===true?'🟢 متصل · في الخلفية':pushOn[id]===false?'⚪ غير متصل (اختارها بنفسه)'+seen:'⚠️ لازم يفتح التطبيق ويضغط السماح'+seen};return l.s==='on'?'🟢 متصل':(l.s==='leave'?'⚪ غير متصل':PN[l.s])+' (اختارها بنفسه)'};
+  const liveTxt=(id,a)=>{if(allP)return PN.dev;if(a.p)return '⏸️ أوقفته أنت: '+PN[a.p];const l=live[id];if(!l||Date.now()-l.t>150000){const seen=l?' · آخر ظهور '+clock(l.t):'';if(!pushOn)return '⚫ التطبيق مغلق'+seen;return pushOn[id]===true?'🟢 متصل · في الخلفية':pushOn[id]===false?'⚪ غير متصل (اختارها بنفسه)'+seen:(l&&l.s==='leave'?'⚪ سجّل خروج':'⚠️ لازم يفتح التطبيق ويضغط السماح')+seen};return l.s==='on'?'🟢 متصل':(l.s==='leave'?'⚪ غير متصل':PN[l.s])+' (اختارها بنفسه)'};
   let accs={};const ROLES={owner:'المالك',cashier:'الكاشير',control:'الكنترول',waiter:'الكومي'};
   const accUrl=a=>`${S.url}?app=${a.r}&u=${encodeURIComponent(a.u)}`,secLbl=a=>a.r==='waiter'?(a.sec===''||a.sec==null?'كل الأقسام':secName(+a.sec)):a.r==='cashier'?secName(+a.sec||0):'';
   const loadAcc=async()=>{if(!isAdmin)return;try{accs=await dbx('users')||{};live=await dbx('live')||{};pushEvt({k:'who'}).then(r=>r&&r.ok?r.json():null).then(j=>{if(j&&j.on&&JSON.stringify(j.on)!==JSON.stringify(pushOn)){pushOn=j.on;if(!$('#staffCards').querySelector('input,[data-pz]'))renderStaff()}}).catch(()=>{});for(const [id,a] of Object.entries(accs))if(a.r==='waiter'&&!a.k){const k=rid(24);a.k=k;dbx('users/'+id+'/k','PUT',k).catch(()=>{delete a.k})}
@@ -1439,11 +1441,11 @@ else{
         $('#vWho').textContent=on.length?on.map(p=>vname(p.r)).join(' + '):cur.to?vname(cur.to):'';
         const s=cur.t0?Math.floor((Date.now()-cur.t0)/1000):0;$('#vState').textContent=on.length?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:any||!cur.to?V('linking'):V('calling');
         $('#vMute').textContent=V(cur.muted?'unmute':'mute');$('#vHang').textContent=V('hang')};
-      const mic=()=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+      const mic=()=>(window.__inCall=true,audioMode('play-and-record'),navigator.mediaDevices).getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
       function stopRing(){clearInterval(ringT);ringT=null;if(ringing){clearTimeout(ringing.timer);ringing=null}inc.classList.add('hide')}
       function dropPeer(id){if(!cur||!cur.peers[id])return;const p=cur.peers[id];delete cur.peers[id];clearTimeout(p.timer);p.pc.onconnectionstatechange=null;try{p.pc.close()}catch(e){}p.au.srcObject=null;p.au.remove();
         if(!Object.keys(cur.peers).length)finish(V(p.ok?'ended':'fail'));else draw()}
-      function finish(msg,silentEnd){if(!cur)return;const x=cur;cur=null;gone.add(x.c);clearTimeout(x.timer);clearInterval(x.tick);clearInterval(x.re);
+      function finish(msg,silentEnd){if(!cur)return;const x=cur;cur=null;window.__inCall=false;setTimeout(()=>{if(!window.__inCall)audioMode('playback')},800);gone.add(x.c);clearTimeout(x.timer);clearInterval(x.tick);clearInterval(x.re);
         // المتصل أنهى قبل ما يرد الكل: نوقف الرنين عندهم
         if(x.to&&!x.over&&!silentEnd)vpub({v:'end',c:x.c}).catch(()=>{});
         Object.values(x.peers).forEach(p=>{clearTimeout(p.timer);p.pc.onconnectionstatechange=null;try{p.dc&&p.dc.readyState==='open'&&p.dc.send('bye')}catch(e){}p.au.remove();setTimeout(()=>{try{p.pc.close()}catch(e){}},300)});
@@ -1465,7 +1467,7 @@ else{
           while(new Blob([JSON.stringify(s.join('\r\n'))]).size>3800){let i=s.map(l=>/^a=candidate.* typ host/.test(l)).lastIndexOf(true);if(i<0)i=s.map(l=>l.startsWith('a=candidate')).lastIndexOf(true);if(i<0)break;s.splice(i,1)}res(s.join('\r\n'))};
         if(pc.iceGatheringState==='complete')go();else{pc.addEventListener('icegatheringstatechange',()=>pc.iceGatheringState==='complete'&&go());if(relay.length)pc.addEventListener('icecandidate',e=>e.candidate&&/ typ relay/.test(e.candidate.candidate)&&setTimeout(go,300));setTimeout(go,relay.length?5000:2500)}});
       async function begin(to,c,rg,w){if(cur||starting)return;starting=true;if(w)wNm=w.n;btns();vsay('');let stream;
-        try{stream=await mic()}catch(e){starting=false;btns();vsay(V('nomic'));if(c)vpub({v:'no',c}).catch(()=>{});return}
+        try{stream=await mic()}catch(e){window.__inCall=false;audioMode('playback');starting=false;btns();vsay(V('nomic'));if(c)vpub({v:'no',c}).catch(()=>{});return}
         starting=false;const x=cur={c:c||rid(12),to,kind:to||rg.to,only:rg&&rg.to!=='all'?rg.f:null,start:Date.now(),used:{},locked:false,joined:false,peers:{},stream,muted:false,t0:0,over:false};x.tick=setInterval(draw,1000);
         x.timer=setTimeout(()=>{if(cur!==x)return;x.over=true;if(!Object.keys(x.peers).length)finish(V(to?'noans':'fail'),true)},to?60000:20000);draw();
         if(w){callCh[x.c]=wch(w.uid,w.k);try{await wListen(w)}catch(e){}if(cur!==x)return}
