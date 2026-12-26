@@ -56,8 +56,10 @@ const API={
     if(c.lockOn!==false&&m.kind!=='gift'){const win=Math.min(60,+c.lockMin||60)*60000,h=await db('m/'+topic,'orderBy=%22t%22&startAt='+(Date.now()-win-5000))||{};
       const L=Object.values(h).map(r=>{try{return JSON.parse(r.m)}catch(e){return{}}}),off=new Set(L.filter(r=>r.type==='cancel').map(r=>r.id));if(!L.some(r=>r.type==='ord'&&r.room===room&&!off.has(r.id)))return{locked:1}}
     const sec=secOf(c,room);return sendTo(env,s=>(s.r==='waiter'&&m.kind!=='complaint'||s.r==='cashier')&&inSec(s,sec)||s.r==='owner'&&m.kind==='complaint',{t:'🔔 '+room,b:KINDS[m.kind]+(m.note?' — '+String(m.note).slice(0,120):''),g:'r'+m.id,k:'req'},600)},
-  async evt(b,env){const u=await who(b.token),sec=b.sec==null||b.sec===''?null:+b.sec,room=String(b.room||'').slice(0,30),inv=String(b.inv||'').slice(0,20),id=String(b.id||'').replace(/[^\w-]/g,'').slice(0,24);
+  async evt(b,env,ctx){const u=await who(b.token),sec=b.sec==null||b.sec===''?null:+b.sec,room=String(b.room||'').slice(0,30),inv=String(b.inv||'').slice(0,20),id=String(b.id||'').replace(/[^\w-]/g,'').slice(0,24);
     const name=u.r==='cashier'?'كاشير':u.r==='waiter'?'الكومي '+u.n:ROLE[u.r],boss=u.r==='owner'||u.r==='cashier';
+    if(b.k==='test'){ctx.waitUntil(new Promise(r=>setTimeout(r,10000)).then(()=>sendTo(env,s=>s.uid===u.uid,{t:'✅ الإشعارات شغالة',b:'هكذا يوصلك الطلب والاتصال والشاشة مقفلة',g:'test',k:'test'},60)));return{ok:1}}
+    if(b.k==='drop'&&u.r==='owner'){const S=await env.KV.get('subs','json')||{},n=Object.keys(S).length;for(const i in S)if(S[i].uid===b.uid)delete S[i];if(Object.keys(S).length!==n)await env.KV.put('subs',JSON.stringify(S));return{ok:1}}
     if(b.k==='ready'&&(u.r==='control'||u.r==='owner'))return sendTo(env,s=>s.r==='waiter'&&inSec(s,sec),{t:'🍽️ طلب جاهز — '+room,b:'فاتورة '+inv+'، استلمه من الكنترول',g:'o'+id,k:'req'},600);
     if(b.k==='ord'&&boss)return sendTo(env,s=>s.r==='control',{t:'🧾 فاتورة جديدة '+inv,b:room,g:'o'+id,k:'req'},600);
     if(b.k==='chg'&&boss)return sendTo(env,s=>s.r==='control',{t:'✏️ تغيير على فاتورة '+inv,b:'افتح التطبيق وشوف التغيير',g:'c'+id,k:'req'},600);
@@ -66,8 +68,8 @@ const API={
       return sendTo(env,pick,b.k==='call'?{t:'📞 '+name+' يتصل عليك',b:'اضغط هنا وافتح التطبيق للرد',g:'call',k:'call'}:{t:'💬 رسالة من '+name,b:'افتح التطبيق لقراءتها',g:'msg',k:'msg'},b.k==='call'?30:3600)}
     throw new Bad(400)}
 };
-export default{async fetch(q,env){const H={'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Headers':'content-type','Access-Control-Allow-Methods':'GET,POST','Vary':'Origin'},out=(o,s)=>Response.json(o,{status:s||200,headers:H});
+export default{async fetch(q,env,ctx){const H={'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Headers':'content-type','Access-Control-Allow-Methods':'GET,POST','Vary':'Origin'},out=(o,s)=>Response.json(o,{status:s||200,headers:H});
   if(q.method==='OPTIONS')return new Response(null,{headers:H});const p=new URL(q.url).pathname.slice(1);
   try{if(q.method==='GET'&&p==='key')return out({key:(await vapid(env)).pub});if(q.method==='GET')return out({ok:1,name:'baha-push'});
-    if(!Object.hasOwn(API,p))return out({e:'not found'},404);const t=await q.text();if(t.length>6000)return out({e:'big'},413);let b;try{b=JSON.parse(t)}catch(e){throw new Bad(400)}return out(await API[p](b||{},env))}
+    if(!Object.hasOwn(API,p))return out({e:'not found'},404);const t=await q.text();if(t.length>6000)return out({e:'big'},413);let b;try{b=JSON.parse(t)}catch(e){throw new Bad(400)}return out(await API[p](b||{},env,ctx))}
   catch(e){return out({e:'error'},e.c||500)}}};
