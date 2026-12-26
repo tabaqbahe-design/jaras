@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-v="82af8fe623">
+<html lang="ar" dir="rtl" data-v="82af8fe624">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -796,8 +796,8 @@ else{
   const saveX=()=>{ls.set('jr_sup_'+topic,sup);ls.set('jr_blog_'+topic,blog.slice(-2000));ls.set('jr_awards_'+topic,awards.slice(-50))};
   const saveQ=()=>ls.set('jr_reqs_'+topic,reqs.slice(-3000)),saveP=()=>{ls.set('jr_pres_'+topic,pres);ls.set('jr_plog_'+topic,plog.slice(-3000))};
 
-  // ---- الحضور: من سجّل حضور خلال آخر 14 ساعة ولم ينصرف
-  const isOn=n=>{const p=pres[n];return !!(p&&p.on&&Date.now()-p.t<14*3600e3)};
+  // ---- الحضور: متصل دايم لين يضغط غير متصل (حد أقصى أسبوع بدون فتح التطبيق)
+  const isOn=n=>{const p=pres[n];return !!(p&&p.on&&Date.now()-p.t<7*24*3600e3)};
   // انتقال الويتر لمساعدة قسم ثاني: يبقى لين يرجع أو ينصرف
   let mvs=ls.get('jr_mv_'+topic,{});
   const effSec=s=>{const m=mvs[s.name],p=pres[s.name];return m&&m.to!=='own'&&p&&p.on&&m.t>=(p.since||0)?m.to:s.sec};
@@ -1261,7 +1261,7 @@ else{
 
   // ---- الموظفين
   let live={},allP='',pushOn=null;const PN={rest:'☕ وقت راحة',leave:'🚪 مستأذن',dev:'🛠️ موقوف للتطوير'};
-  const liveTxt=(id,a)=>{if(allP)return PN.dev;if(a.p)return '⏸️ أوقفته أنت: '+PN[a.p];const l=live[id];if(!l||Date.now()-l.t>150000){const seen=l?' · آخر ظهور '+clock(l.t):'';if(!pushOn)return '⚫ التطبيق مغلق'+seen;return pushOn[id]===true?'🟢 متصل، الشاشة مقفلة ويوصله الإشعار'+seen:pushOn[id]===false?'⚪ غير متصل (اختارها بنفسه)'+seen:'⚫ غير متصل، لازم يفتح التطبيق ويسمح بالإشعارات'+seen};return l.s==='on'?'🟢 متصل':(l.s==='leave'?'⚪ غير متصل':PN[l.s])+' (اختارها بنفسه)'};
+  const liveTxt=(id,a)=>{if(allP)return PN.dev;if(a.p)return '⏸️ أوقفته أنت: '+PN[a.p];const l=live[id];if(!l||Date.now()-l.t>150000){const seen=l?' · آخر ظهور '+clock(l.t):'';if(!pushOn)return '⚫ التطبيق مغلق'+seen;return pushOn[id]===true?'🟢 متصل · في الخلفية':pushOn[id]===false?'⚪ غير متصل (اختارها بنفسه)'+seen:'⚠️ لازم يفتح التطبيق ويضغط السماح'+seen};return l.s==='on'?'🟢 متصل':(l.s==='leave'?'⚪ غير متصل':PN[l.s])+' (اختارها بنفسه)'};
   let accs={};const ROLES={owner:'المالك',cashier:'الكاشير',control:'الكنترول',waiter:'الكومي'};
   const accUrl=a=>`${S.url}?app=${a.r}&u=${encodeURIComponent(a.u)}`,secLbl=a=>a.r==='waiter'?(a.sec===''||a.sec==null?'كل الأقسام':secName(+a.sec)):a.r==='cashier'?secName(+a.sec||0):'';
   const loadAcc=async()=>{if(!isAdmin)return;try{accs=await dbx('users')||{};live=await dbx('live')||{};pushEvt({k:'who'}).then(r=>r&&r.ok?r.json():null).then(j=>{if(j&&j.on&&JSON.stringify(j.on)!==JSON.stringify(pushOn)){pushOn=j.on;if(!$('#staffCards').querySelector('input,[data-pz]'))renderStaff()}}).catch(()=>{});for(const [id,a] of Object.entries(accs))if(a.r==='waiter'&&!a.k){const k=rid(24);a.k=k;dbx('users/'+id+'/k','PUT',k).catch(()=>{delete a.k})}
