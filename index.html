@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-v="82af8fe626">
+<html lang="ar" dir="rtl" data-v="82af8fe627">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -549,9 +549,11 @@ let outN=null;const out=()=>{if(outN&&outN.context===ac)return outN;const g=ac.c
 const audioMode=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
 const tone=(f,type,g,t0,d,f2)=>{const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.linearRampToValueAtTime(f2,t0+d);v.gain.setValueAtTime(g,t0);v.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(v).connect(out());o.start(t0);o.stop(t0+d+.05)};
 let PAUSED='';
+// تطبيق أندرويد: الرنين يطلع من الجوال نفسه بصوت المنبه وعلى أعلى مستوى
+const NA=window.BahaApp||null;
 const wakeAc=()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})};document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeAc()});
-let dingW=0;const ding=()=>{if(!ac||PAUSED)return;if(ac.state!=='running'){if(!dingW){dingW=1;ac.resume().then(()=>{dingW=0;ding()}).catch(()=>{dingW=0})}return}const t=ac.currentTime;[0,.22,.44].forEach(k=>[[1320,.5],[1980,.4],[2640,.35]].forEach(([f,g])=>tone(f,k<.4?'triangle':'sine',g,t+k,k<.4?.3:1.4)))};
-const siren=()=>{if(!ac||PAUSED)return;if(ac.state!=='running')return ding();const t=ac.currentTime;for(let i=0;i<3;i++){tone(700,'sawtooth',.18,t+i*.6,.3,1200);tone(1200,'sawtooth',.18,t+i*.6+.3,.3,700)}};
+let dingW=0;const ding=()=>{if(NA||!ac||PAUSED)return;if(ac.state!=='running'){if(!dingW){dingW=1;ac.resume().then(()=>{dingW=0;ding()}).catch(()=>{dingW=0})}return}const t=ac.currentTime;[0,.22,.44].forEach(k=>[[1320,.5],[1980,.4],[2640,.35]].forEach(([f,g])=>tone(f,k<.4?'triangle':'sine',g,t+k,k<.4?.3:1.4)))};
+const siren=()=>{if(NA||!ac||PAUSED)return;if(ac.state!=='running')return ding();const t=ac.currentTime;for(let i=0;i<3;i++){tone(700,'sawtooth',.18,t+i*.6,.3,1200);tone(1200,'sawtooth',.18,t+i*.6+.3,.3,700)}};
 // ===== لغات الموظفين: عربي، English، हिन्दी، اردو، বাংলা =====
 let LANG='ar';
 const D={
@@ -614,7 +616,7 @@ function speakL(build,delay){if(PAUSED)return;if(!('speechSynthesis'in window))r
   const keep=LANG;LANG=L;const txt=L==='ar'||L==='ur'?build():build().split('،').join(',');LANG=keep;const u=new SpeechSynthesisUtterance(txt);u.lang=VL[L];const v=vs.find(x=>x.lang.toLowerCase().startsWith(L));if(v)u.voice=v;
   speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),delay||0)}catch(e){}}
 let quietFor=()=>false;
-function buzz(strong){if(PAUSED)return;try{navigator.vibrate&&navigator.vibrate(strong?[600,200,600,200,600]:[300,150,300])}catch(e){}const f=document.getElementById('flash');if(f){f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}}
+function buzz(strong){if(PAUSED)return;try{!NA&&navigator.vibrate&&navigator.vibrate(strong?[600,200,600,200,600]:[300,150,300])}catch(e){}const f=document.getElementById('flash');if(f){f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}}
 function ringChg(c){buzz(true);if(!soundOn)return;[0,350,700].forEach(d=>setTimeout(ding,d));speakL(()=>`${T('chgSay')} ${T('invoice')} ${c.inv}، ${c.from}${c.to?'، '+T('chgTo')+' '+c.to:''}`,1300)}
 function ring(r){if(PAUSED)return;buzz(r&&r.kind==='complaint');if(quietFor(r)||!soundOn)return;if(r&&r.kind==='complaint')siren();else{ding();setTimeout(ding,350)}
   if(r&&r.room)speakL(()=>r.kind==='ord'?`${T(r.status==='prep'?'newBill':'orderReady')}، ${T('invoice')} ${r.inv}، ${trRoom(r.room)}`:`${trRoom(r.room)}، ${r.cname?r.cname+'، ':''}${kindT(r.kind)}`,r.kind==='complaint'?1900:900)}
@@ -899,13 +901,22 @@ else{
   $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
     $$('section[id^=t-]').forEach(s=>s.classList.toggle('hide',s.id!=='t-'+b.dataset.t));if(b.dataset.t==='report')renderReport();if(b.dataset.t==='mgr'){renderMgr();renderMgrFraud();renderSup()}if(b.dataset.t==='staff'){renderSup();renderAwards()}};
   // الرنين دايم شغال بدون زر. المتصفح يطلب لمسة وحدة بعد فتح الصفحة، ونطلبها بشريط واضح
-  function startSound(){soundOn=true;if(!window.__inCall)audioMode('playback');try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();wakeAc()}catch(e){}setTimeout(soundHint,300)}
+  function startSound(){soundOn=true;if(NA)return;if(!window.__inCall)audioMode('playback');try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();wakeAc()}catch(e){}setTimeout(soundHint,300)}
   const SH=['👆 المس الشاشة مرة ليشتغل الرنين، وارفع صوت الجوال لأعلى شي','👆 Tap the screen once to turn on ringing, and set the volume to maximum','👆 घंटी चालू करने के लिए स्क्रीन को एक बार छुएं','👆 گھنٹی چالو کرنے کے لیے اسکرین کو ایک بار چھوئیں','👆 রিং চালু করতে স্ক্রিনে একবার ছুঁয়ে দিন'];
   function soundHint(){const need=ac&&ac.state!=='running'&&!document.hidden;let e=$('#sndHint');if(!need){if(e)e.remove();return}
     if(!e){e=document.createElement('div');e.id='sndHint';e.className='noprint';e.setAttribute('role','status');e.style.cssText='position:fixed;bottom:0;inset-inline:0;z-index:87;background:var(--brass);color:#2a1d05;font-weight:800;font-size:18px;text-align:center;padding:14px';document.body.append(e)}
     e.textContent=SH[isStaff||isControl?LI[LANG]||0:0]}
   ['pointerdown','keydown','touchend'].forEach(k=>document.addEventListener(k,()=>{startSound();if(ac)ac.resume().then(soundHint).catch(()=>{})},true));
   startSound();setInterval(soundHint,3000);
+  // يرن الجوال بدون توقف لين يُستلم الطلب، ويسكت لحاله
+  let natS='';const natBeep=(k,t,b)=>{if(NA&&!PAUSED&&!natS)try{NA.beep(k,t,b)}catch(e){}};
+  function natSync(){if(!NA)return;let k='',t='',b='';const v=window.__ringing&&window.__ringing();
+    if(!PAUSED){if(v){k='call';t='📞 '+v+' يتصل عليك';b='اضغط رد'}
+      else if(!(window.__inCall)){const L=reqs.filter(r=>r.status==='new'&&!r.hidden&&!r.cancelled&&shouldRing(r)&&!quietFor(r)),r=L.find(x=>x.kind==='complaint')||L[0],c=isControl&&chgWait()[0];
+        if(r){k=r.kind==='complaint'?'cmp':'req';t=(r.kind==='ord'?'🍽️ طلب جاهز — ':'🔔 ')+trRoom(r.room)+(L.length>1?` (+${L.length-1})`:'');b=r.kind==='ord'?'فاتورة '+r.inv:kindT(r.kind)+(r.note?' — '+r.note:'')}
+        else if(c){k='req';t='✏️ تغيير على فاتورة '+c.inv;b=c.from+(c.to?' ← '+c.to:'')}}}
+    const n=k&&k+'|'+t+'|'+b;if(n===natS)return;natS=n;try{k?NA.ring(k,t,b):NA.stop()}catch(e){}}
+  if(NA)setInterval(natSync,1000);window.__nat=a=>{const b=$(a==='ans'?'#vAns':'#vDec');let n=0;const f=()=>{if(window.__ringing&&__ringing())b.click();else if(++n<20)setTimeout(f,300)};f()};
   const cashDelay=()=>Math.max(0,+S.cashDelay||0)*1000;
   // الكاشير: يرن فوراً إذا ما فيه موظف حاضر، وإلا بس إذا ما استلم أحد خلال المدة المحددة
   // كاشير كل قسم يخصه طلبات قسمه، والطاولة اللي بدون قسم توصل للكل
@@ -918,7 +929,7 @@ else{
       el.onclick=e=>{const h=e.target.closest('[data-gh]');if(h){setStatus(h.dataset.gh,'seen');return}const b=e.target.closest('[data-gm]');if(b){gMsgs=gMsgs.filter(x=>x!==b.dataset.gm);drawG()}}}
     const h=gMsgs.slice(-3).reverse().map(id=>{const r=reqs.find(x=>x.id===id);return `<div style="background:#fff;border:3px solid ${r.kind==='complaint'?'var(--red)':'var(--brass)'};border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;justify-content:space-between"><div><b style="font-size:19px">${r.kind==='complaint'?'⚠️':'💬'} ${esc(r.room)}: ${esc(KINDS[r.kind]||'')}</b>${isAdmin?' <span class="tag">نسخة للمالك</span>':''}${r.locked?' <span class="tag">🔒 بدون فاتورة</span>':''}${r.note?`<div style="font-size:17px">${esc(r.note)}</div>`:''}<div class="mute" style="font-size:14px">${r.sec!=null&&secName(r.sec)?esc(secName(r.sec))+' · ':''}من ${dur(Date.now()-r.ts)}</div></div><div class="row" style="flex-wrap:nowrap">${isCashier&&r.kind==='complaint'?`<button class="pri" data-gh="${esc(id)}">أعالجها</button>`:''}<button data-gm="${esc(id)}">شفتها</button></div></div>`}).join('')+(gMsgs.length>3?`<div class="tag" style="justify-self:center">و ${gMsgs.length-3} رسائل ثانية في القائمة</div>`:'');
     if(el.innerHTML!==h)el.innerHTML=h};
-  const guestMsg=r=>{if(!(isCashier&&r.kind!=='ord'&&mySec(r)||isAdmin&&r.kind==='complaint')||gMsgs.includes(r.id))return;gMsgs.push(r.id);drawG();if(r.locked)return;if(isAdmin)ring(r);else if(soundOn&&!shouldRing(r))ding();
+  const guestMsg=r=>{if(!(isCashier&&r.kind!=='ord'&&mySec(r)||isAdmin&&r.kind==='complaint')||gMsgs.includes(r.id))return;gMsgs.push(r.id);drawG();if(r.locked)return;if(isAdmin){ring(r);natBeep('cmp','⚠️ شكوى — '+r.room,r.note||'نسخة للمالك')}else if(soundOn&&!shouldRing(r)){ding();natBeep('req','💬 '+r.room,(KINDS[r.kind]||'')+(r.note?' — '+r.note:''))}
     try{if(window.Notification&&Notification.permission==='granted'&&document.hidden)navigator.serviceWorker.ready.then(g=>g.showNotification('طلب من '+r.room,{body:(KINDS[r.kind]||'')+(r.note?' — '+r.note:''),icon:'icons/cashier-192.png',dir:'rtl',lang:'ar',tag:r.id})).catch(()=>{})}catch(e){}};
   const shouldRing=r=>r.status==='prep'||r.status==='sched'||r.locked?false:isStaff?(isOn(me)&&!isBusy(me)&&(r.assigned||[]).includes(me)):isControl||!mySec(r)||isAdmin&&r.kind==='complaint'?false:S.cashRing!==false&&(!(r.assigned||[]).length||Date.now()-r.ts>=cashDelay());
   function alertNew(r,silent){if(silent||r.status!=='new')return;guestMsg(r);if(r.locked)return;if(shouldRing(r))ring(r);
@@ -967,7 +978,7 @@ else{
     if(m.type==='ord'&&m.id&&!reqs.some(r=>r.id===String(m.id).slice(0,20))){
       const sc=m.sec==null||m.sec===''?null:Math.max(0,Math.min(1,+m.sec||0));const r={id:String(m.id).slice(0,20),kind:'ord',inv:String(m.inv||'').slice(0,20),room:String(m.room||'?').slice(0,30),note:'',created:t,ts:t,status:'prep',sec:sc,eta:Math.max(1,Math.min(120,+m.eta||0))||null};
       reqs.filter(x=>x.kind==='ord'&&x.room===r.room&&!x.cancelled&&x.status!=='done'&&x.id!==r.id).forEach(x=>{x.cancelled=1;x.hidden=1;x.superseded=r.inv});
-      reqs.push(r);saveQ();renderReqs();if(!silent&&isControl)ring(r);return}
+      reqs.push(r);saveQ();renderReqs();if(!silent&&isControl){ring(r);natBeep('req','🧾 فاتورة جديدة '+r.inv,r.room)}return}
     if(m.type==='chg'){const id=String(m.id||'').slice(0,20);if(!id||isStaff||chgs.some(c=>c.id===id))return;
       const c={id,ord:String(m.ord||'').slice(0,20),inv:String(m.inv||'').slice(0,20),from:String(m.from||'').slice(0,100),to:String(m.to||'').slice(0,100),t};chgs.push(c);saveC();renderChg();renderCtrl();if(!silent&&isControl)ringChg(c);return}
     if(m.type==='chgok'){const c=chgs.find(x=>x.id===m.id);if(c&&!c.ok){c.ok=t;saveC();renderChg();renderCtrl()}return}
@@ -1159,13 +1170,13 @@ else{
   // ---- التثبيت على الجوال + إبقاء الشاشة شغالة
   {const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
    const NM={owner:'المالك',cashier:'الكاشير',waiter:'الكومي',control:'الكنترول'}[APP];let dp=null;
-   const show=()=>{if(standalone||ls.get('jr_instx_'+APP,false))return;$('#instTitle').textContent=`📲 ثبّت تطبيق "${NM}" على جوالك`;$('#installBox').classList.remove('hide')};
+   const show=()=>{if(NA||standalone||ls.get('jr_instx_'+APP,false))return;$('#instTitle').textContent=`📲 ثبّت تطبيق "${NM}" على جوالك`;$('#installBox').classList.remove('hide')};
    const IX={t:['📲 حمّل التطبيق على جوالك','📲 Install the app on your phone','📲 ऐप अपने फ़ोन पर लगाएं','📲 ایپ اپنے فون پر لگائیں','📲 অ্যাপটি ফোনে ইনস্টল করুন'],s:['يطلع على شاشتك الرئيسية ويفتح على شغلك مباشرة','It opens straight to your screen','सीधे आपकी स्क्रीन पर खुलेगा','سیدھا آپ کی اسکرین پر کھلے گی','সরাসরি আপনার স্ক্রিনে খুলবে'],b:['⬇️ تحميل التطبيق','⬇️ Install','⬇️ इंस्टॉल करें','⬇️ انسٹال کریں','⬇️ ইনস্টল করুন'],l:['لاحقًا','Later','बाद में','بعد میں','পরে'],d:['✓ سويتها','✓ Done','✓ हो गया','✓ ہو گیا','✓ হয়েছে'],
      a:[['اضغط النقاط الثلاث ⋮ فوق في المتصفح','اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»','اضغط «تثبيت» أو «إضافة»'],['Tap the 3 dots ⋮ at the top','Choose “Add to Home screen” or “Install app”','Tap “Install” or “Add”'],['ऊपर 3 बिंदु ⋮ दबाएं','“Add to Home screen” या “Install app” चुनें','“Install” या “Add” दबाएं'],['اوپر 3 نقطے ⋮ دبائیں','“Add to Home screen” یا “Install app” چنیں','“Install” یا “Add” دبائیں'],['উপরে ৩ ডট ⋮ চাপুন','“Add to Home screen” বা “Install app” বাছুন','“Install” বা “Add” চাপুন']],
      m:[['اضغط قائمة المتصفح ☰ تحت','اختر «إضافة الصفحة إلى» ثم «الشاشة الرئيسية»','اضغط «إضافة»'],['Tap the browser menu ☰ at the bottom','Choose “Add page to”, then “Home screen”','Tap “Add”'],['नीचे मेनू ☰ दबाएं','“Add page to” फिर “Home screen” चुनें','“Add” दबाएं'],['نیچے مینو ☰ دبائیں','“Add page to” پھر “Home screen” چنیں','“Add” دبائیں'],['নিচে মেনু ☰ চাপুন','“Add page to”, তারপর “Home screen” বাছুন','“Add” চাপুন']],
      i:[['اضغط زر المشاركة ⬆️ في المتصفح','انزل واختر «إضافة إلى الشاشة الرئيسية»','اضغط «إضافة»، وافتح التطبيق وسجّل دخولك مرة وحدة'],['Tap Share ⬆️ in the browser','Scroll and choose “Add to Home Screen”','Tap “Add”, open the app and sign in once'],['Share ⬆️ दबाएं','“Add to Home Screen” चुनें','“Add” दबाएं, ऐप खोलकर एक बार साइन इन करें'],['Share ⬆️ دبائیں','“Add to Home Screen” چنیں','“Add” دبائیں، ایپ کھول کر ایک بار سائن ان کریں'],['Share ⬆️ চাপুন','“Add to Home Screen” বাছুন','“Add” চাপুন, অ্যাপ খুলে একবার সাইন ইন করুন']]};
    const IL=isStaff||isControl?LI[LANG]||0:0,ua=navigator.userAgent,phone=ios||/android/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),steps=()=>IX[ios||(!/android/i.test(ua)&&phone)?'i':/SamsungBrowser/i.test(ua)?'m':'a'][IL];
-   const full=()=>{if(standalone||ls.get('jr_inst1_'+APP,false)||$('#instFull')||(!phone&&!dp))return;const f=document.createElement('div');f.id='instFull';f.className='vin noprint';f.style.zIndex=97;
+   const full=()=>{if(NA||standalone||ls.get('jr_inst1_'+APP,false)||$('#instFull')||(!phone&&!dp))return;const f=document.createElement('div');f.id='instFull';f.className='vin noprint';f.style.zIndex=97;
      const done=()=>{ls.set('jr_inst1_'+APP,true);f.remove()},st=()=>`<ol style="text-align:start;font-size:19px;line-height:1.9;margin:0;padding-inline-start:26px">${steps().map(x=>`<li>${x}</li>`).join('')}</ol>`;
      const paint=()=>{f.innerHTML=`<img src="icons/${APP}-192.png" alt="" style="width:110px;border-radius:24px"><div style="font-size:26px;font-weight:800">${IX.t[IL]}</div><div style="font-size:17px">${IX.s[IL]}</div>${dp?'':st()}<div class="row" style="justify-content:center">${dp?`<button id="ifGo" style="background:var(--ok);color:#fff;border:0">${IX.b[IL]}</button>`:`<button id="ifOk" style="background:var(--ok);color:#fff;border:0">${IX.d[IL]}</button>`}<button id="ifNo" style="font-size:17px;min-width:90px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)">${IX.l[IL]}</button></div>`};
      f.onclick=async e=>{if(e.target.closest('#ifNo,#ifOk'))return done();if(e.target.closest('#ifGo')&&dp){const p=dp;dp=null;window.__dip=null;p.prompt();const r=await p.userChoice;if(r.outcome==='accepted'){done();$('#installBox').classList.add('hide')}else paint()}};
@@ -1188,7 +1199,7 @@ else{
         if(!x){x=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});ls.set('jr_vapid',key)}
         const on=!PAUSED&&(!isStaff||isOn(me)),st=S.staff.find(z=>z.name===me),sec=isStaff?String((st?effSec(st):SS.sec)??''):'',now=JSON.stringify([x.endpoint,on,sec]);
         if(now!==last){const r=await pushTo('sub',{token:await tok(),sub:x.toJSON(),on,sec});if(r.ok)last=now}$('#pushTest').classList.toggle('hide',!last)}catch(e){}busyP=false};
-    const check=async()=>{const inst=!can&&ios&&!standalone,n=can?Notification.permission:'none',m=inst?'':await micSt(),ok=!inst&&(n==='granted'||n==='none')&&m==='granted';
+    const check=async()=>{if(NA){ls.set(micK,true);$('#pushTest').classList.remove('hide');return true}const inst=!can&&ios&&!standalone,n=can?Notification.permission:'none',m=inst?'':await micSt(),ok=!inst&&(n==='granted'||n==='none')&&m==='granted';
       if(ok){if(gate){gate.remove();gate=null}subscribe();return true}
       if(isAdmin&&!phone&&ls.get('jr_gate_later',0)>Date.now()-864e5){subscribe();return true}
       const bad=n==='denied'||m==='denied';if(!gate){gate=document.createElement('div');gate.id='permGate';gate.className='vin noprint';gate.style.zIndex=96;document.body.append(gate);
@@ -1196,7 +1207,7 @@ else{
           try{if(can&&Notification.permission==='default')await Notification.requestPermission()}catch(x){}await askMic();audioMode('playback');startSound();check()}}
       gate.innerHTML=`<img src="icons/${APP}-192.png" alt="" style="width:100px;border-radius:24px"><div style="font-size:26px;font-weight:800">${inst?IX.t[IL]:G.t[IL]}</div><div style="font-size:18px;max-width:440px;line-height:1.7">${inst?IX.s[IL]+`<ol style="text-align:start;line-height:1.9">${IX.i[IL].map(x=>`<li>${x}</li>`).join('')}</ol>`:G[bad?'x':'s'][IL]}</div><button id="pgGo" ${inst?'style="display:none"':''} style="background:var(--ok);color:#fff;border:0">${G.b[IL]}</button>${isAdmin&&!phone?'<button id="pgNo" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)">لاحقًا</button>':''}`;return false};
     const tb=document.createElement('button');tb.id='pushTest';tb.className='x hide noprint';tb.style.cssText='margin:10px max(4vw,16px) 0';const TT=['🔒 جرّب الإشعار والشاشة مقفلة','🔒 Test with the screen locked','🔒 लॉक स्क्रीन पर जांचें','🔒 لاک اسکرین پر آزمائیں','🔒 লক স্ক্রিনে পরীক্ষা'][IL],TL=['اقفل الشاشة الآن… يوصلك إشعار بعد 10 ثواني','Lock the screen now… an alert comes in 10 seconds','अभी स्क्रीन लॉक करें… 10 सेकंड में सूचना आएगी','ابھی اسکرین لاک کریں… 10 سیکنڈ میں اطلاع آئے گی','এখন স্ক্রিন লক করুন… ১০ সেকেন্ডে নোটিফিকেশন আসবে'][IL];
-    tb.textContent=TT;tb.onclick=()=>{tb.textContent=TL;pushEvt({k:'test'});setTimeout(()=>tb.textContent=TT,20000)};document.querySelector('main')?.prepend(tb)||document.querySelector('header').after(tb);
+    tb.textContent=TT;tb.onclick=()=>{tb.textContent=TL;NA?NA.test():pushEvt({k:'test'});setTimeout(()=>tb.textContent=TT,20000)};document.querySelector('main')?.prepend(tb)||document.querySelector('header').after(tb);
     window.__pushSync=subscribe;setTimeout(check,1200);setInterval(()=>{if(!document.hidden)subscribe()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
    // الشاشة تبقى شغالة عشان الجرس يوصل
    let wl=null;const keep=async()=>{if(isAdmin&&!isCashier)return;try{if('wakeLock'in navigator&&document.visibilityState==='visible')wl=await navigator.wakeLock.request('screen')}catch(e){}};
@@ -1434,7 +1445,7 @@ else{
       $('#vForm').onsubmit=async e=>{e.preventDefault();const x=$('#vTxt').value.trim().slice(0,300),b=$('#vSend');if(!x||!mto||b.disabled)return;b.disabled=true;
         try{await vpub({v:'txt',id:rid(10),to:mto,x},true);pushEvt({k:'msg',to:mto});$('#vTxt').value='';vsay('✓ '+V('to')+' '+vname(mto));if(mto==='owner')pub(mgrT,`رسالة جديدة من ${vname(vrole)}، افتح تطبيق المالك`,{Title:'رسالة من الفريق',Priority:'4',Tags:'speech_balloon'}).catch(()=>{})}catch(x){vsay(V('neterr'))}b.disabled=false};
       function onText(m,t,silent){const id=String(m.id||'').slice(0,20),r=String(m.r),to=String(m.to);if(!id||!vname(r)||!vname(to)||msgs.some(x=>x.id===id)||Date.now()-t>24*3600e3)return;if(r!==vrole&&to!==vrole&&to!=='all')return;
-        msgs.push({id,r,to,x:String(m.x||'').slice(0,300),t});saveM();drawM();if(r!==vrole&&!silent){nagN=0;nag();if(soundOn&&!cur)speakL(()=>`${V('msgFrom')} ${vname(r)}`,900)}}
+        msgs.push({id,r,to,x:String(m.x||'').slice(0,300),t});saveM();drawM();if(r!==vrole&&!silent){nagN=0;nag();natBeep('req','💬 رسالة من '+vname(r),String(m.x||'').slice(0,120));if(soundOn&&!cur)speakL(()=>`${V('msgFrom')} ${vname(r)}`,900)}}
       const gone=new Set();let cur=null,ringing=null,ringT=null,starting=false; // cur={c,to,joined,peers,stream,t0,timer}
       const btns=()=>box.querySelectorAll('[data-vc],[data-cw]').forEach(b=>b.disabled=!!cur||starting);
       const draw=()=>{btns();bar.classList.toggle('hide',!cur);if(!cur)return;const on=Object.values(cur.peers).filter(p=>p.ok),any=Object.keys(cur.peers).length;
@@ -1442,10 +1453,11 @@ else{
         const s=cur.t0?Math.floor((Date.now()-cur.t0)/1000):0;$('#vState').textContent=on.length?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:any||!cur.to?V('linking'):V('calling');
         $('#vMute').textContent=V(cur.muted?'unmute':'mute');$('#vHang').textContent=V('hang')};
       const mic=()=>(window.__inCall=true,audioMode('play-and-record'),navigator.mediaDevices).getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+      window.__ringing=()=>ringing?vname(ringing.r):'';
       function stopRing(){clearInterval(ringT);ringT=null;if(ringing){clearTimeout(ringing.timer);ringing=null}inc.classList.add('hide')}
       function dropPeer(id){if(!cur||!cur.peers[id])return;const p=cur.peers[id];delete cur.peers[id];clearTimeout(p.timer);p.pc.onconnectionstatechange=null;try{p.pc.close()}catch(e){}p.au.srcObject=null;p.au.remove();
         if(!Object.keys(cur.peers).length)finish(V(p.ok?'ended':'fail'));else draw()}
-      function finish(msg,silentEnd){if(!cur)return;const x=cur;cur=null;window.__inCall=false;setTimeout(()=>{if(!window.__inCall)audioMode('playback')},800);gone.add(x.c);clearTimeout(x.timer);clearInterval(x.tick);clearInterval(x.re);
+      function finish(msg,silentEnd){if(!cur)return;const x=cur;cur=null;window.__inCall=false;if(NA)NA.call(false);setTimeout(()=>{if(!window.__inCall)audioMode('playback')},800);gone.add(x.c);clearTimeout(x.timer);clearInterval(x.tick);clearInterval(x.re);
         // المتصل أنهى قبل ما يرد الكل: نوقف الرنين عندهم
         if(x.to&&!x.over&&!silentEnd)vpub({v:'end',c:x.c}).catch(()=>{});
         Object.values(x.peers).forEach(p=>{clearTimeout(p.timer);p.pc.onconnectionstatechange=null;try{p.dc&&p.dc.readyState==='open'&&p.dc.send('bye')}catch(e){}p.au.remove();setTimeout(()=>{try{p.pc.close()}catch(e){}},300)});
@@ -1468,7 +1480,7 @@ else{
         if(pc.iceGatheringState==='complete')go();else{pc.addEventListener('icegatheringstatechange',()=>pc.iceGatheringState==='complete'&&go());if(relay.length)pc.addEventListener('icecandidate',e=>e.candidate&&/ typ relay/.test(e.candidate.candidate)&&setTimeout(go,300));setTimeout(go,relay.length?5000:2500)}});
       async function begin(to,c,rg,w){if(cur||starting)return;starting=true;if(w)wNm=w.n;btns();vsay('');let stream;
         try{stream=await mic()}catch(e){window.__inCall=false;audioMode('playback');starting=false;btns();vsay(V('nomic'));if(c)vpub({v:'no',c}).catch(()=>{});return}
-        starting=false;const x=cur={c:c||rid(12),to,kind:to||rg.to,only:rg&&rg.to!=='all'?rg.f:null,start:Date.now(),used:{},locked:false,joined:false,peers:{},stream,muted:false,t0:0,over:false};x.tick=setInterval(draw,1000);
+        if(NA)NA.call(true);starting=false;const x=cur={c:c||rid(12),to,kind:to||rg.to,only:rg&&rg.to!=='all'?rg.f:null,start:Date.now(),used:{},locked:false,joined:false,peers:{},stream,muted:false,t0:0,over:false};x.tick=setInterval(draw,1000);
         x.timer=setTimeout(()=>{if(cur!==x)return;x.over=true;if(!Object.keys(x.peers).length)finish(V(to?'noans':'fail'),true)},to?60000:20000);draw();
         if(w){callCh[x.c]=wch(w.uid,w.k);try{await wListen(w)}catch(e){}if(cur!==x)return}
         try{await vpub(to?{v:'call',c:x.c,to,i:relay}:{v:'join',c:x.c,i:relay})}catch(e){if(cur===x)finish(V('neterr'),true);return}
