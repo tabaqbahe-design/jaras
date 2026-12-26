@@ -62,6 +62,7 @@ const API={
   async evt(b,env,ctx){const u=await who(b.token),sec=b.sec==null||b.sec===''?null:+b.sec,room=String(b.room||'').slice(0,30),inv=String(b.inv||'').slice(0,20),id=String(b.id||'').replace(/[^\w-]/g,'').slice(0,24);
     const name=u.r==='cashier'?'كاشير':u.r==='waiter'?'الكومي '+u.n:ROLE[u.r],boss=u.r==='owner'||u.r==='cashier';
     if(b.k==='test'){ctx.waitUntil(new Promise(r=>setTimeout(r,10000)).then(()=>sendTo(env,s=>s.uid===u.uid,{t:'✅ الإشعارات شغالة',b:'هكذا يوصلك الطلب والاتصال والشاشة مقفلة',g:'test',k:'test'},60)));return{ok:1}}
+    if(b.k==='who'&&u.r==='owner'){const S=await env.KV.get('subs','json')||{},on={};for(const s of Object.values(S))on[s.uid]=!!on[s.uid]||s.on;return{on}}
     if(b.k==='drop'&&u.r==='owner'){const S=await env.KV.get('subs','json')||{},n=Object.keys(S).length;for(const i in S)if(S[i].uid===b.uid)delete S[i];if(Object.keys(S).length!==n)await env.KV.put('subs',JSON.stringify(S));return{ok:1}}
     if(b.k==='ready'&&(u.r==='control'||u.r==='owner'))return sendTo(env,s=>s.r==='waiter'&&inSec(s,sec),{t:'🍽️ طلب جاهز — '+room,b:'فاتورة '+inv+'، استلمه من الكنترول',g:'o'+id,k:'req'},600);
     if(b.k==='ord'&&boss)return sendTo(env,s=>s.r==='control',{t:'🧾 فاتورة جديدة '+inv,b:room,g:'o'+id,k:'req'},600);

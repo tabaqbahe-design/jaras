@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-v="82af8fe621">
+<html lang="ar" dir="rtl" data-v="82af8fe622">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1255,11 +1255,11 @@ else{
     catch(e){msg.textContent='تعذّر تجهيز الملف، تأكد من الإنترنت وحاول مرة ثانية'}b.disabled=false};
 
   // ---- الموظفين
-  let live={},allP='';const PN={rest:'☕ وقت راحة',leave:'🚪 مستأذن',dev:'🛠️ موقوف للتطوير'};
-  const liveTxt=(id,a)=>{if(allP)return PN.dev;if(a.p)return '⏸️ أوقفته أنت: '+PN[a.p];const l=live[id];if(!l||Date.now()-l.t>150000)return '⚫ التطبيق مغلق'+(l?' · آخر ظهور '+clock(l.t):'');return l.s==='on'?'🟢 متصل':PN[l.s]+' (اختارها بنفسه)'};
+  let live={},allP='',pushOn=null;const PN={rest:'☕ وقت راحة',leave:'🚪 مستأذن',dev:'🛠️ موقوف للتطوير'};
+  const liveTxt=(id,a)=>{if(allP)return PN.dev;if(a.p)return '⏸️ أوقفته أنت: '+PN[a.p];const l=live[id];if(!l||Date.now()-l.t>150000){const seen=l?' · آخر ظهور '+clock(l.t):'';if(!pushOn)return '⚫ التطبيق مغلق'+seen;return pushOn[id]===true?'🔔 في الخلفية، توصله الإشعارات'+seen:pushOn[id]===false?(l&&PN[l.s]?PN[l.s]+' (اختارها بنفسه)':'🔕 الإشعارات موقفة'+(a.r==='waiter'?'، ما سجّل حضوره':''))+seen:'⚫ غير متصل، لازم يفتح التطبيق ويسمح بالإشعارات'+seen};return l.s==='on'?'🟢 متصل':PN[l.s]+' (اختارها بنفسه)'};
   let accs={};const ROLES={owner:'المالك',cashier:'الكاشير',control:'الكنترول',waiter:'الكومي'};
   const accUrl=a=>`${S.url}?app=${a.r}&u=${encodeURIComponent(a.u)}`,secLbl=a=>a.r==='waiter'?(a.sec===''||a.sec==null?'كل الأقسام':secName(+a.sec)):a.r==='cashier'?secName(+a.sec||0):'';
-  const loadAcc=async()=>{if(!isAdmin)return;try{accs=await dbx('users')||{};live=await dbx('live')||{};for(const [id,a] of Object.entries(accs))if(a.r==='waiter'&&!a.k){const k=rid(24);a.k=k;dbx('users/'+id+'/k','PUT',k).catch(()=>{delete a.k})}
+  const loadAcc=async()=>{if(!isAdmin)return;try{accs=await dbx('users')||{};live=await dbx('live')||{};pushEvt({k:'who'}).then(r=>r&&r.ok?r.json():null).then(j=>{if(j&&j.on&&JSON.stringify(j.on)!==JSON.stringify(pushOn)){pushOn=j.on;if(!$('#staffCards').querySelector('input,[data-pz]'))renderStaff()}}).catch(()=>{});for(const [id,a] of Object.entries(accs))if(a.r==='waiter'&&!a.k){const k=rid(24);a.k=k;dbx('users/'+id+'/k','PUT',k).catch(()=>{delete a.k})}
       for(const [id,a] of Object.entries(accs))if(a.r==='waiter'&&!a.mv){a.mv=true;dbx('users/'+id+'/mv','PUT',true).catch(()=>{a.mv=false})}allP=await dbx('state/all')||'';$('#acAll').textContent=allP?'▶️ تشغيل كل الأجهزة':'⏸️ إيقاف كل الأجهزة (تطوير)';$('#acAll').dataset.sure='';
       // قائمة الويترية المستخدمة في الجرس والتقارير تتبع الحسابات
       let ch=false;Object.values(accs).filter(a=>a.r==='waiter').forEach(a=>{const s=S.staff.find(x=>x.name===a.n);if(!s){S.staff.push({name:a.n,sec:a.sec??''});ch=true}else if(String(s.sec??'')!==String(a.sec??'')){s.sec=a.sec??'';ch=true}});if(ch)saveS();
