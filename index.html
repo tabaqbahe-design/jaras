@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-v="82af8fe629">
+<html lang="ar" dir="rtl" data-v="a2c58204a9">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -463,7 +463,6 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
 <script>
 {
 // قاعدة بيانات Firebase الخاصة بالمطعم: كل الرسائل تمر منها
-const DB='https://baha-jaras-default-rtdb.europe-west1.firebasedatabase.app';
 const KINDS={gift:'هدية اعتذار',ord:'طلب جاهز (فاتورة)',scan:'زبون يطلب خدمة',call:'نداء الموظف',bill:'طلب الحساب',water:'ماء / مناديل',order:'طلب آخر',complaint:'شكوى'};
 const SOC=[['snap','👻','سناب شات','https://www.snapchat.com/add/'],['insta','📸','إنستغرام','https://www.instagram.com/'],['tik','🎵','تيك توك','https://www.tiktok.com/@'],['x','✖️','إكس (تويتر)','https://x.com/'],
  ['fb','📘','فيسبوك','https://www.facebook.com/'],['yt','▶️','يوتيوب','https://www.youtube.com/@'],['wa','💬','واتساب','wa'],['tel','📞','اتصل بنا','tel'],['map','📍','موقعنا في الخريطة',''],['rv','⭐','قيّمنا على قوقل',''],['web','🌐','موقعنا الإلكتروني',''],
@@ -479,54 +478,60 @@ const dur=ms=>{const ar=typeof LANG==='undefined'||LANG==='ar'||LANG==='ur';retu
 const clock=t=>new Date(t).toLocaleTimeString(typeof LANG==='undefined'||LANG==='ar'?'ar-SA':'en-GB',{hour:'numeric',minute:'2-digit'});
 const dt=t=>new Date(t).toLocaleString('ar-SA',{weekday:'short',hour:'numeric',minute:'2-digit'});
 // ===== الحسابات: اسم مستخدم وكلمة مرور لكل موظف (Firebase Authentication)
-const AKEY='AIzaSyB7YTrAdzoH-qPwD4D6gV2aX3WdjnPe8Qc',ADOM='baha-jaras.firebaseapp.com',IDT='https://identitytoolkit.googleapis.com/v1/',STS='https://securetoken.googleapis.com/v1/token';
+const AKEY='AIzaSyB7YTrAdzoH-qPwD4D6gV2aX3WdjnPe8Qc',ADOM='baha-jaras.firebaseapp.com';
 let SS=null,SKEY='',tokP=null;
 // خادم الإشعارات (المجلد push): يوصل الطلب والمكالمة والشاشة مقفلة
 // بعد تسليم الأكل: تنقفل الطاولة بعد نص ساعة
 const AFTER=30*60000;
-const PUSH='https://baha-push.tabaqbahe.workers.dev';
-const pushTo=(p,b)=>fetch(PUSH+'/'+p,{method:'POST',body:JSON.stringify(b),keepalive:true});
+// ===== خادم الجرس داخل ATA: كل الرسائل والحسابات والإشعارات تمر منه
+const LOC=location.hostname==='localhost',API=LOC?location.origin:'https://gfclfgpstkepuhjghpng.supabase.co',KEY=LOC?window.__KEY:'sb_publishable__bpXyZcl-H38KFrS7CDGRQ_0OPd6cl1';
+const rpc=async(fn,b,opt)=>{const x=await fetch(API+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Profile':'erp','Content-Type':'application/json'},body:JSON.stringify(b),...(opt||{})}),j=await x.json().catch(()=>null);
+  if(!x.ok){if(j&&j.message==='NO_SESSION'&&SS&&b.p_tok===SS.id)kick();throw new Error(x.status)}return j};
+const pushTo=(a,b)=>fetch(API+'/functions/v1/bell',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({...b,a}),keepalive:true});
+const srvFn=async(a,b)=>{const x=await pushTo(a,b),j=await x.json().catch(()=>({}));if(!x.ok){const e=new Error(String(j.error&&j.error.message||x.status));e.api=1;e.st=x.status;throw e}return j};
 const pushEvt=async o=>{try{return await pushTo('evt',{...o,token:await tok()})}catch(e){}};
 const saveSS=()=>ls.set(SKEY,SS);
 const kick=()=>{ls.set(SKEY,null);const go=()=>location.reload();try{Promise.race([navigator.serviceWorker.ready.then(g=>g.pushManager.getSubscription()).then(x=>x&&x.unsubscribe()),new Promise(r=>setTimeout(r,1500))]).then(go,go)}catch(e){go()}};
-const idt=async(m,b)=>{const x=await fetch(IDT+'accounts:'+m+'?key='+AKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),j=await x.json().catch(()=>({}));if(!x.ok){const e=new Error(String(j.error&&j.error.message||x.status).split(' ')[0]);e.api=1;throw e}return j};
-// رمز الدخول يتجدد لحاله كل ساعة
-function tok(force){if(!SS)return Promise.resolve(null);if(!force&&SS.id&&SS.exp-Date.now()>10*60e3)return Promise.resolve(SS.id);
-  return tokP=tokP||(async()=>{const x=await fetch(STS+'?key='+AKEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(SS.ref)});
-    if(x.status===400||x.status===403){kick();throw new Error('signed out')}if(!x.ok)throw new Error(x.status);const j=await x.json();SS.id=j.id_token;SS.ref=j.refresh_token;SS.exp=Date.now()+(+j.expires_in)*1000;saveSS();return SS.id})().finally(()=>{tokP=null})}
-const qs=(o,a)=>{const e=Object.entries(o||{}).map(([k,v])=>k+'='+encodeURIComponent(typeof v==='string'?JSON.stringify(v):v));if(a)e.push('auth='+encodeURIComponent(a));return e.length?'?'+e.join('&'):''};
-const dbUrl=(topic,q,a)=>DB+'/m/'+encodeURIComponent(topic)+'.json'+qs(q,a);
-// قراءة وكتابة الحسابات. a = رمز دخول محدد (وقت تسجيل الدخول)
-const dbx=async(path,method,body,a)=>{const x=await fetch(DB+'/'+path+'.json'+qs({},a||await tok()),{method:method||'GET',...(body!==undefined?{body:JSON.stringify(body)}:{})});if(!x.ok)throw new Error(x.status);return x.json()};
+const idt=async(m,b)=>{const u=String(b.email||'').split('@')[0];if(m==='signInWithPassword')return{...await srvFn('login',{u,pw:b.password}),refreshToken:'ata',expiresIn:'31536000'};
+  if(m==='signUp')return srvFn('mk',{pw:b.password,token:await tok()});if(m==='update')return srvFn('chpw',{pw:b.password,token:b.idToken});throw new Error('NA')};
+// جهاز داخل من النظام السابق: يتحول لحاله مرة واحدة بدون كلمة مرور
+function tok(){if(!SS)return Promise.resolve(null);if(SS.ref==='ata')return Promise.resolve(SS.id);
+  return tokP=tokP||(async()=>{const x=await fetch('https://securetoken.googleapis.com/v1/token?key='+AKEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(SS.ref)});
+    if(x.status===400||x.status===403){kick();throw new Error('signed out')}if(!x.ok)throw new Error(x.status);const j=await x.json();
+    let n;try{n=await srvFn('up',{idToken:j.id_token})}catch(e){if(e.st===401||e.st===403)kick();throw e}SS.id=n.idToken;SS.ref='ata';SS.exp=Date.now()+365*864e5;saveSS();return SS.id})().finally(()=>{tokP=null})}
+const dbx=async(path,method,body,a)=>rpc('jr_db',{p_path:path,p_method:method||'GET',p_body:body===undefined?null:body,p_tok:a||await tok()});
 let onPause=()=>{},onMv=()=>{};
 const checkMe=async()=>{if(!SS)return;try{const u=await dbx('users/'+SS.uid);if(!u||u.r!==SS.r||String(u.sec??'')!==String(SS.sec??'')||u.n!==SS.n)return kick();if(SS.r!=='owner'){const all=await dbx('state/all');onPause(all?'dev':u.p||'');if(!!u.mv!==!!SS.mv){SS.mv=!!u.mv;saveSS();onMv()}if(u.k&&u.k!==SS.k){const had=SS.k;SS.k=u.k;saveSS();if(had)location.reload();else onMv()}}}catch(e){}};
 const pm=v=>{const m=JSON.parse(v.m);if(m&&m.type&&(!v.m.startsWith('{"type":"'+m.type+'"')||JSON.stringify(m)!==v.m))throw new Error('bad');return m};
-const pub=async(topic,obj,headers)=>{const h=headers||{},b={m:typeof obj==='string'?obj:JSON.stringify(obj),t:{'.sv':'timestamp'}};if(h.Cache==='no')b.x=true;if(h.Title)b.h=String(h.Title).slice(0,100);if(SS)b.w=SS.w;
-  const go=async f=>fetch(dbUrl(topic,null,await tok(f)),{method:'POST',body:JSON.stringify(b)});let x=await go();if(x.status===401&&SS){x=await go(true);if(x.status===401)checkMe()}if(!x.ok)throw new Error(x.status);return(await x.json().catch(()=>({}))||{}).name};
+const pub=async(topic,obj,headers)=>{const h=headers||{};try{return await rpc('jr_pub',{p_topic:topic,p_m:typeof obj==='string'?obj:JSON.stringify(obj),p_h:h.Title?String(h.Title).slice(0,100):null,p_x:h.Cache==='no',p_tok:await tok()})}catch(e){if(e.message==='401'&&SS)checkMe();throw e}};
 // رسائل مهمة (استلمت، جاهز…): إذا النت ضعيف نعيد المحاولة لين توصل
 const pubR=async(topic,obj)=>{for(let i=0;;i++){try{return await pub(topic,obj)}catch(e){if(/^4/.test(e.message)||i>=40)throw e;const d=document.getElementById('conn');if(d)d.textContent='● ينتظر النت للإرسال…';await new Promise(r=>setTimeout(r,Math.min(15000,1500*(i+1))))}}};
 const rows=o=>Object.entries(o||{}).filter(([k,v])=>v&&typeof v.m==='string').sort((a,b)=>a[0]<b[0]?-1:1);
 // السجل القديم: hours ساعات للخلف، أو آخر last رسالة
-const hist=(topic,q,opt)=>tok().then(a=>fetch(dbUrl(topic,q.last?{orderBy:'$key',limitToLast:q.last}:{orderBy:'t',startAt:Date.now()-q.hours*3600e3},a),opt)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(rows);
+const hist=async(topic,q,opt)=>rows(await rpc('jr_hist',{p_topic:topic,p_hours:q.hours||null,p_last:q.last||null,p_since:q.since||null,p_tok:await tok()},opt));
 const gotKeys={};
+// خط واحد حي لكل القنوات: يوصل تنبيه "فيه جديد"، والرسالة نفسها تنقرأ بصلاحية الجهاز
+const RT=(()=>{let ws=null,ref=0,back=1000,seen=0;const T=new Map(),pre='realtime:jr:';
+  const send=o=>{try{ws.send(JSON.stringify({ref:String(++ref),...o}))}catch(e){}};
+  const join=t=>{const r=String(++ref);send({topic:pre+t,event:'phx_join',ref:r,join_ref:r,payload:{config:{broadcast:{self:true,ack:false},presence:{key:''},private:false}}})};
+  const open=()=>{if(ws||!T.size||LOC&&!window.__RT)return;let w,hb;try{w=ws=new WebSocket(API.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(KEY)+'&vsn=1.0.0')}catch(e){return}
+    w.onopen=()=>{seen=Date.now();back=1000;T.forEach((v,t)=>join(t));hb=setInterval(()=>{if(Date.now()-seen>70000)w.close();else send({topic:'phoenix',event:'heartbeat',payload:{}})},25000)};
+    w.onmessage=e=>{seen=Date.now();let m;try{m=JSON.parse(e.data)}catch(x){return}const v=T.get(String(m.topic||'').slice(pre.length));if(!v)return;
+      if(m.event==='phx_reply'&&!v.on&&m.payload&&m.payload.status==='ok'){v.on=true;v.f.forEach(f=>f())}else if(m.event==='broadcast')v.f.forEach(f=>f());
+      else if(m.event==='phx_error'||m.event==='phx_close'){v.on=false;setTimeout(()=>{if(ws===w)join(String(m.topic).slice(pre.length))},3000)}};
+    w.onclose=()=>{clearInterval(hb);if(ws===w)ws=null;T.forEach(v=>{v.on=false});setTimeout(open,back);back=Math.min(20000,back*1.7)}};
+  const wake=()=>{if(ws&&Date.now()-seen>35000)ws.close();else open()};document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});addEventListener('online',wake);
+  return{add(t,f){let v=T.get(t);if(!v){v={on:false,f:new Set()};T.set(t,v);if(ws&&ws.readyState===1)join(t)}v.f.add(f);open()},on:t=>!!(T.get(t)||{}).on}})();
 // كل رسالة تمر مع وقت السيرفر (ms) عشان مدة الاستلام تكون دقيقة مهما اختلفت ساعة الأجهزة
-function listen(topic,onMsg,onState,raw){let first=true;const known=new Set(),G=gotKeys[topic]=gotKeys[topic]||{keys:new Set(),done:false};
+function listen(topic,onMsg,onState,raw){let first=true,busy=false,more=false,lastT=0,okAt=0;const known=new Set(),G=gotKeys[topic]=gotKeys[topic]||{keys:new Set(),done:false};
   const give=(k,v)=>{known.add(k);G.keys.add(k);try{onMsg(raw?v:pm(v),v.t,false,v.w)}catch(x){}};
-  const open=async()=>{let a;try{a=await tok()}catch(e){onState&&onState(false);setTimeout(open,5000);return}
-    const es=new EventSource(dbUrl(topic,{orderBy:'$key',limitToLast:60},a));let dead=false,seen=Date.now();
-    // القاعدة ترسل نبضة كل 30 ثانية: إذا سكتت (الجوال نام أو النت علّق) نفتح الخط من جديد
-    const alive=()=>{seen=Date.now()};es.addEventListener('keep-alive',alive);const wd=setInterval(()=>{if(dead)clearInterval(wd);else if(Date.now()-seen>75000)again(0)},10000);
-    const wake=()=>{if(dead)return document.removeEventListener('visibilitychange',wake);if(!document.hidden&&Date.now()-seen>35000)again(0)};document.addEventListener('visibilitychange',wake);addEventListener('online',()=>{if(!dead&&Date.now()-seen>5000)again(0)},{once:true});
-    const again=ms=>{if(dead)return;dead=true;es.close();clearTimeout(rot);onState&&onState(false);setTimeout(open,ms)};
-    // نفتح خط جديد قبل ما ينتهي رمز الدخول، عشان ما يفوت شي
-    const rot=SS?setTimeout(()=>{if(dead)return;dead=true;open();setTimeout(()=>es.close(),8000)},Math.max(60e3,SS.exp-Date.now()-9*60e3)):0;
-    es.onopen=()=>{alive();onState&&onState(true)};es.onerror=()=>{if(dead)return;onState&&onState(false);if(es.readyState===2){checkMe();again(5000)}};
-    es.addEventListener('auth_revoked',()=>again(300));es.addEventListener('cancel',()=>{checkMe();again(15000)});
-    es.addEventListener('put',async e=>{alive();let p;try{p=JSON.parse(e.data)}catch(x){return}
-      // أول دفعة = المحفوظ. بعد انقطاع النت نوصّل اللي فات فقط
-      if(p.path==='/'){const R=rows(p.data);if(!first&&R.length>=60&&!R.some(([k])=>known.has(k)))try{(await hist(topic,{hours:12})).forEach(([k,v])=>{if(!v.x&&!known.has(k)&&!G.keys.has(k))give(k,v)})}catch(x){}
-      R.forEach(([k,v])=>{if(known.has(k))return;if((v.x&&(first||Date.now()-v.t>15000))||(first?!G.done||G.keys.has(k):false)){known.add(k);return}give(k,v)});first=false}
-      else{const k=p.path.slice(1),v=p.data;if(!v||typeof v.m!=='string'||k.includes('/')||known.has(k))return;give(k,v)}})};open()}
+  const pull=async()=>{if(busy){more=true;return}busy=true;
+    try{do{more=false;const gap=!first&&Date.now()-okAt>40000,R=await hist(topic,first?{last:60}:{since:Math.max(1,lastT-15000)});okAt=Date.now();
+      R.forEach(([k,v])=>{lastT=Math.max(lastT,v.t);if(known.has(k))return;if((v.x&&(first||gap))||(first?!G.done||G.keys.has(k):G.keys.has(k))){known.add(k);return}give(k,v)});first=false}while(more);onState&&onState(true)}
+    catch(e){onState&&onState(false);if(/^4/.test(e.message))checkMe()}busy=false};
+  // إذا انقطع الخط الحي نسأل كل 4 ثواني، وإذا شغال نتأكد كل 25 ثانية
+  let tried=0;setInterval(()=>{const n=Date.now();if(n-Math.max(okAt,tried)>(RT.on(topic)?25000:3500)){tried=n;pull()}},1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});addEventListener('online',pull);RT.add(topic,pull);pull()}
 async function catchUp(topic,onMsg){const G=gotKeys[topic]=gotKeys[topic]||{keys:new Set(),done:false};
   while(!G.done)try{(await hist(topic,{hours:12})).forEach(([k,v])=>{if(v.x||G.keys.has(k))return;G.keys.add(k);try{onMsg(pm(v),v.t,true,v.w)}catch(e){}});G.done=true}catch(e){if(/^4/.test(e.message)){checkMe();return}await new Promise(r=>setTimeout(r,3000))}}
 const dayKey=(d=new Date())=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
@@ -745,10 +750,7 @@ else{
     $('#lgU').value=pu;(pu?$('#lgP'):$('#lgU')).focus();
     // نسيت كلمة المرور: يرسل رابط التعيين للبريد المربوط بالحساب
     $('#lgR').onclick=async()=>{const M=$('#lgM'),R=$('#lgR'),u=$('#lgU').value.trim().toLowerCase();if(!/^[a-z0-9_-]{3,20}$/.test(u)){M.textContent='اكتب اسم المستخدم أول · Type your username first';$('#lgU').focus();return}
-      R.disabled=true;M.textContent='…';
-      try{const rec=await dbx('u/'+u),em=rec&&rec.e||'';if(em&&!em.endsWith('@'+ADOM))await idt('sendOobCode',{requestType:'PASSWORD_RESET',email:em});
-        M.textContent='إذا كان الحساب مربوط ببريد، بيوصله رابط التعيين. شيّك على الرسائل غير المرغوبة. غير كذا راجع المالك · If an email is linked, a reset link was sent'}
-      catch(x){M.textContent=/TOO_MANY|RESET_PASSWORD_EXCEED/.test(x.message)?'محاولات كثيرة، انتظر شوي وجرّب · Too many tries, wait a little':'تعذّر الإرسال، جرّب مرة ثانية · Could not send, try again'}R.disabled=false};
+      M.textContent='المالك يعطيك كلمة مرور جديدة من صفحة الموظفين. والمالك يغيّر كلمته من نظام ATA · Ask the owner for a new password'};
     $('#lgF').onsubmit=async e=>{e.preventDefault();const M=$('#lgM'),B=$('#lgB'),u=$('#lgU').value.trim().toLowerCase(),pw=$('#lgP').value;if(!/^[a-z0-9_-]{3,20}$/.test(u)){M.textContent='اسم المستخدم بالإنجليزي والأرقام فقط · Letters and numbers only';return}
       B.disabled=true;M.textContent='';
       try{const rec=await dbx('u/'+u).catch(()=>null),em=rec&&rec.e||u+'@'+ADOM;const j=await idt('signInWithPassword',{email:em,password:pw,returnSecureToken:true}),id=j.idToken;
@@ -786,7 +788,7 @@ else{
   const me=isStaff?role.name:isControl?'الكنترول':isMgr?'المدير':'الكاشير';
   const S=Object.assign({name:'طبق باها',color:'#4d281f',logo:'',url:'',topic:'jaras-'+rid(18),hoursOn:false,from:'08:00',to:'02:00',pin:false,esc:2,cashRing:true,cashDelay:60,roomSec:{},social:{},lockOn:true,lockMin:60,apolOn:true,apolReq:3,gift:'',quietOn:false,qFrom:'13:00',qTo:'16:00',qSec:'all',peak:4,repAt:'23:30',prepAlert:15,checkMin:5,review:'',sections:[{name:'القسم الأول',rooms:''},{name:'القسم الثاني',rooms:''}],ptVal:1,penalty:5,latePen:1,staff:[]},ls.get('jr_settings',{}));
   delete S.menu;if(+S.lockMin>60)S.lockMin=60;if(+S.lockMin===30&&!S.lockMigr){S.lockMin=60;S.lockMigr=1;S.__republish=1}if(!S.name)S.name='طبق باها';if(!S.color||S.color.toLowerCase()==='#7a1f2b')S.color='#4d281f';
-  if(/^https?:/.test(location.protocol))S.url=S.url||location.origin+location.pathname;else if(!S.url)$('#fileWarn').classList.remove('hide');
+  if(/^https?:/.test(location.protocol))S.url='https://tabaqbahe-design.github.io/jaras/';else if(!S.url)$('#fileWarn').classList.remove('hide');
   ls.set('jr_settings',S);
   const topic=isAdmin?S.topic:role.topic;
   if(!isStaff&&!isAdmin)dbx('secret/vk').then(v=>{if(v&&v!==role.vk){role.vk=v;ls.set(RK,role);location.reload()}}).catch(()=>{});
@@ -1200,7 +1202,7 @@ else{
     const micSt=async()=>{try{const q=await navigator.permissions.query({name:'microphone'});if(q.state==='granted')return 'granted';if(q.state==='denied')return 'denied'}catch(e){}return ls.get(micK,false)?'granted':'prompt'};
     const askMic=async()=>{audioMode('play-and-record');try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop());ls.set(micK,true)}catch(e){if(e&&(e.name==='NotFoundError'||e.name==='NotReadableError')||!navigator.mediaDevices)ls.set(micK,true)}};
     const subscribe=async()=>{if(!can||Notification.permission!=='granted'||busyP||!SS)return;busyP=true;
-      try{const reg=await navigator.serviceWorker.ready,key=(await(await fetch(PUSH+'/key')).json()).key;let x=await reg.pushManager.getSubscription();if(x&&ls.get('jr_vapid','')!==key){await x.unsubscribe();x=null}
+      try{const reg=await navigator.serviceWorker.ready,key=(await(await pushTo('key',{})).json()).key;let x=await reg.pushManager.getSubscription();if(x&&ls.get('jr_vapid','')!==key){await x.unsubscribe();x=null}
         if(!x){x=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});ls.set('jr_vapid',key)}
         const on=!PAUSED&&(!isStaff||isOn(me)),st=S.staff.find(z=>z.name===me),sec=isStaff?String((st?effSec(st):SS.sec)??''):'',now=JSON.stringify([x.endpoint,on,sec]);
         if(now!==last){const r=await pushTo('sub',{token:await tok(),sub:x.toJSON(),on,sec});if(r.ok)last=now}$('#pushTest').classList.toggle('hide',!last)}catch(e){}busyP=false};
