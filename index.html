@@ -405,6 +405,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
   <div id="gClosed" class="status bad hide">المطعم مغلق حالياً، نتشرف بزيارتك في أوقات الدوام.</div>
   <form id="gPin" class="hide"><p style="font-weight:700;margin:0 0 8px">اكتب "رمز اليوم" (اطلبه من الموظف أو تجده على الشاشة)</p>
     <div class="row" style="flex-wrap:nowrap"><input id="pinIn" class="pin" inputmode="numeric" maxlength="4" aria-label="رمز اليوم"><button class="pri" style="flex:none">تأكيد</button></div><p id="pinErr" style="color:var(--red);font-weight:700"></p></form>
+  <a id="gMenu" class="hide" style="display:none;align-items:center;justify-content:center;min-height:64px;margin:4px 0 14px;border-radius:16px;background:#e5b120;color:#2b1a14;font-weight:800;font-size:21px;text-decoration:none">المنيو والطلب من جوالك</a>
   <div id="gLock" class="lockc hide"><div class="lk">🔒</div><h3>الخدمة تتفعّل بعد ما تطلب من الكاشير</h3><p>أول ما يسجّل الكاشير فاتورتك على هذي الطاولة، تنفتح لك الخدمة هنا تلقائياً.</p></div>
   <div style="text-align:center"><span id="gInv" class="invb hide"></span></div>
   <div id="gMain" class="hide">
@@ -631,6 +632,8 @@ const P=new URLSearchParams(location.search);
 if(P.get('t')&&P.get('r')){
   const topic=P.get('t'),room=P.get('r').slice(0,30);
   $('#guest').classList.remove('hide');$('#gRoom').textContent=room;
+  // منيو الطاولة: يظهر فقط إذا المالك مشغّله من إعدادات ATA
+  rpc('jr_menu',{p_topic:topic,p_room:room}).then(id=>{if(typeof id!=='string'||!id)return;const a=$('#gMenu');a.href='https://ata-erp.pages.dev/?j=1&t='+encodeURIComponent(id);if(/^(localhost|ata-erp\.pages\.dev)$/.test(location.hostname))a.href='../?j=1&t='+encodeURIComponent(id);a.classList.remove('hide');a.style.display='flex'}).catch(()=>{});
   if(P.get('n')){$('#gShop').textContent=P.get('n').slice(0,40);document.title=room+' — '+P.get('n').slice(0,40)}
   let mine=new Set(),lastDone=null,lastBy='',rate={},pending=null;const st=$('#gStatus');
   // العميل العائد: الاسم وعدد الزيارات محفوظة في جواله فقط
