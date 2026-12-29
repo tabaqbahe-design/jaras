@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-v="a2c58204a9">
+<html lang="ar" dir="rtl" data-v="132e4de637">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -406,7 +406,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
   <form id="gPin" class="hide"><p style="font-weight:700;margin:0 0 8px">اكتب "رمز اليوم" (اطلبه من الموظف أو تجده على الشاشة)</p>
     <div class="row" style="flex-wrap:nowrap"><input id="pinIn" class="pin" inputmode="numeric" maxlength="4" aria-label="رمز اليوم"><button class="pri" style="flex:none">تأكيد</button></div><p id="pinErr" style="color:var(--red);font-weight:700"></p></form>
   <a id="gMenu" class="hide" style="display:none;align-items:center;justify-content:center;min-height:64px;margin:4px 0 14px;border-radius:16px;background:#e5b120;color:#2b1a14;font-weight:800;font-size:21px;text-decoration:none">المنيو والطلب من جوالك</a>
-  <div id="gLock" class="lockc hide"><div class="lk">🔒</div><h3>الخدمة تتفعّل بعد ما تطلب من الكاشير</h3><p>أول ما يسجّل الكاشير فاتورتك على هذي الطاولة، تنفتح لك الخدمة هنا تلقائياً.</p></div>
+  <div id="gLock" class="lockc hide"><div class="lk">🔒</div><h3>طاولتك مقفلة الآن</h3><p>اطلب من الكاشير يفتحها لك أو يسجّل طلبك، وتنفتح لك الخدمة هنا تلقائياً.</p></div>
   <div style="text-align:center"><span id="gInv" class="invb hide"></span></div>
   <div id="gMain" class="hide">
     <div class="panel hide" id="gTrack" style="padding:0;border:0;background:none">
@@ -633,7 +633,7 @@ if(P.get('t')&&P.get('r')){
   const topic=P.get('t'),room=P.get('r').slice(0,30);
   $('#guest').classList.remove('hide');$('#gRoom').textContent=room;
   // منيو الطاولة: يظهر فقط إذا المالك مشغّله من إعدادات ATA
-  rpc('jr_menu',{p_topic:topic,p_room:room}).then(id=>{if(typeof id!=='string'||!id)return;const a=$('#gMenu');a.href='https://ata-erp.pages.dev/?j=1&t='+encodeURIComponent(id);if(/^(localhost|ata-erp\.pages\.dev)$/.test(location.hostname))a.href='../?j=1&t='+encodeURIComponent(id);a.classList.remove('hide');a.style.display='flex'}).catch(()=>{});
+  rpc('jr_menu',{p_topic:topic,p_room:room}).then(id=>{if(typeof id!=='string'||!id)return;const a=$('#gMenu');a.href='https://ata-erp.pages.dev/?j=1&t='+encodeURIComponent(id);if(/^(localhost|ata-erp\.pages\.dev)$/.test(location.hostname))a.href='../?j=1&t='+encodeURIComponent(id);a.classList.remove('hide');if(started)gate()}).catch(()=>{});
   if(P.get('n')){$('#gShop').textContent=P.get('n').slice(0,40);document.title=room+' — '+P.get('n').slice(0,40)}
   let mine=new Set(),lastDone=null,lastBy='',rate={},pending=null;const st=$('#gStatus');
   // العميل العائد: الاسم وعدد الزيارات محفوظة في جواله فقط
@@ -663,8 +663,8 @@ if(P.get('t')&&P.get('r')){
   // قفل الباركود: الطاولة تنفتح بفاتورة من الكاشير، وتنقفل بعد المدة من آخر فاتورة أو آخر تسليم
   let started=false,wasOpen=null;
   function tableState(){const lockOn=!cfgG||cfgG.lockOn!==false,win=Math.min(60,+((cfgG&&cfgG.lockMin)||60))*60000,L=Object.values(track);
-    const end=o=>(o.doneT?o.doneT+AFTER:o.t+win)-Date.now(),act=L.filter(o=>end(o)>0),invs=act.map(o=>o.inv),left=act.length?Math.max(...act.map(end)):0;return{open:!lockOn||invs.length>0,invs,lockOn,left}}
-  function gate(){const st=tableState();if(!st.invs.length&&Object.keys(track).length){Object.keys(track).forEach(k=>delete track[k]);renderTrack();fresh()}$('#gInv').classList.toggle('hide',!st.invs.length);if(st.invs.length)$('#gInv').textContent='🧾 فاتورتك: #'+st.invs.slice(-1)[0]+(st.lockOn&&st.left?` · الخدمة مفعّلة ${Math.max(1,Math.ceil(st.left/60000))} د`:'');
+    const end=o=>(o.open?o.t+AFTER:o.doneT?o.doneT+AFTER:o.t+win)-Date.now(),act=L.filter(o=>end(o)>0),invs=act.map(o=>o.open?'':o.inv),left=act.length?Math.max(...act.map(end)):0;return{open:!lockOn||invs.length>0,invs,lockOn,left}}
+  function gate(){const st=tableState();if(!st.invs.length&&Object.keys(track).length){Object.keys(track).forEach(k=>delete track[k]);renderTrack();fresh()}$('#gInv').classList.toggle('hide',!st.invs.length);if(st.invs.length){const v=st.invs.slice(-1)[0],mn=Math.max(1,Math.ceil(st.left/60000));$('#gInv').textContent=v?'🧾 فاتورتك: #'+v+(st.lockOn&&st.left?` · الخدمة مفعّلة ${mn} د`:''):`✓ طاولتك مفتوحة، اطلب خلال ${mn} د`}$('#gMenu').style.display=st.open&&$('#gMenu').getAttribute('href')?'flex':'none';
     $('#gLock').classList.toggle('hide',st.open);$('#gMain').classList.toggle('hide',!st.open);
     if(wasOpen===false&&st.open)say('✓ تفعّلت الخدمة لطاولتك، تقدر تطلب أي شي الحين.');wasOpen=st.open;return st.open}
   setInterval(()=>{if(started)gate()},15000);
@@ -673,19 +673,20 @@ if(P.get('t')&&P.get('r')){
   function fresh(){['#apolBox','#byeBox','#rateBox'].forEach(x=>$(x).classList.add('hide'));Object.keys(sentAt).forEach(k=>delete sentAt[k]);mine.clear()}
   // تتبّع الطلب للعميل
   let cfgG=null;const track={};const STEPS=['تم الطلب','يتجهّز','جاهز','في الطريق','وصل'];
-  function tick(){const L=Object.values(track).sort((a,b)=>b.t-a.t)[0];if(!L)return;const fg=$('#ringFg'),C=326.7,T=$('#cdTime'),lb=$('#cdLbl');
+  function tick(){const L=Object.values(track).sort((a,b)=>b.t-a.t)[0];if(!L||L.open)return;const fg=$('#ringFg'),C=326.7,T=$('#cdTime'),lb=$('#cdLbl');
     if(L.st>=2){fg.style.strokeDashoffset=0;fg.style.stroke='var(--ok)';T.textContent=L.st>=4?'✓':'🛎️';lb.textContent=L.st>=4?'وصل طلبك — بالعافية':L.st===3?'في الطريق لك':'طلبك جاهز';return}
     const tot=(L.eta||+((cfgG&&cfgG.prepAlert)||15))*60000,left=tot-(Date.now()-L.t),pct=Math.max(0,Math.min(1,left/tot));
     fg.style.strokeDashoffset=C*(1-pct);fg.style.stroke=left<0?'var(--red)':pct<.2?'#e08a00':'var(--ok)';
     const a=Math.abs(left),mm=Math.floor(a/60000),ss=Math.floor(a%60000/1000);T.textContent=(left<0?'+':'')+String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');
     T.style.color=left<0?'var(--red)':'var(--ink)';lb.textContent=left<0?'تأخرنا عليك — طلبك أولوية':'متبقي على طلبك'}
   setInterval(tick,1000);
-  function renderTrack(){const L=Object.values(track).sort((a,b)=>b.t-a.t)[0];if(!L){$('#gTrack').classList.add('hide');return}$('#gTrack').classList.remove('hide');tick();
+  function renderTrack(){const L=Object.values(track).sort((a,b)=>b.t-a.t)[0];if(!L||L.open){$('#gTrack').classList.add('hide');return}$('#gTrack').classList.remove('hide');tick();
     $('#trTitle').textContent=`طلبك — فاتورة ${L.inv}`;$('#trSteps').innerHTML=STEPS.map((x,i)=>`<div class="${i<=L.st?'on':''}">${x}</div>`).join('');
     const tgt=L.eta?L.eta*60000:(cfgG&&cfgG.avgPrep)||null,eta=tgt?Math.max(1,Math.round((tgt-(Date.now()-L.t))/60000)):null;
     $('#trEta').textContent=L.st<=1?(eta?`الوقت المتوقع تقريباً ${eta} دقيقة`:'نجهّز طلبك الحين'):L.st===3?`${L.by||'الموظف'} جايب طلبك`:L.st===4?'بالعافية عليك 🌹':'طلبك جاهز وبيوصلك الحين'}
   function trackMsg(m,t){const id=String(m.id||'');if(m.room!==room&&!(m.type==='cancel'&&track[id]))return;
     if(m.type==='ord'){Object.keys(track).forEach(k=>{if(k!==id)delete track[k]})}
+    if(m.type==='open')track[id]={open:1,inv:'',st:0,t};
     if(m.type==='ord')track[id]={inv:String(m.inv||'').slice(0,20),st:1,t,eta:Math.max(0,Math.min(120,+m.eta||0))};
     if(m.type==='ack'&&track[id]&&m.status==='done'&&!track[id].doneT)track[id].doneT=t;
     if(track[id]){if(m.type==='ready')track[id].st=Math.max(track[id].st,2);
@@ -818,7 +819,7 @@ else{
   // يرن دايم للمتصل حتى لو معه طلب ثاني
   const isBusy=()=>false;
   // الطاولة مفتوحة إذا عليها فاتورة ما وصلت، أو فاتورة/تسليم خلال مدة الفتح
-  const tableOpen=(room,t)=>{const win=Math.min(60,+S.lockMin||60)*60000;return reqs.some(r=>r.kind==='ord'&&!r.cancelled&&r.room===room&&r.created<=t+5000&&(r.doneAt?t<=r.doneAt+AFTER:t-r.created<=win))};
+  const opens=ls.get('jr_open_'+topic,{});const tableOpen=(room,t)=>{if((opens[room]||[]).some(o=>t>=o.t-5000&&t<=o.t+AFTER))return true;const win=Math.min(60,+S.lockMin||60)*60000;return reqs.some(r=>r.kind==='ord'&&!r.cancelled&&r.room===room&&r.created<=t+5000&&(r.doneAt?t<=r.doneAt+AFTER:t-r.created<=win))};
   // الشكوى ما توصل للويتر: يعالجها كاشير القسم وتوصل نسخة للمالك
   const toWho=r=>r.kind==='complaint'?[]:assignees(r.sec);
   const assignees=sec=>S.staff.filter(s=>isOn(s.name)&&inSec(s,sec)&&!isBusy(s.name)).map(s=>s.name);
@@ -980,6 +981,9 @@ else{
     if(m.type==='sup'){const n=String(m.name||'').slice(0,30),d=String(m.day||'').slice(0,12),c=v=>Math.max(1,Math.min(5,+v||3));if(n&&d){sup[d+'|'+n]={com:c(m.com),look:c(m.look),team:c(m.team),t};saveX();renderSup();renderPerf()}return}
     if(m.type==='award'){const n=String(m.name||'').slice(0,30);if(n&&!awards.some(a=>a.t===t&&a.name===n)){awards.push({name:n,period:m.period==='month'?'month':'week',pts:+m.pts||0,t});saveX();if(!silent&&isStaff&&n===me){ding();setTimeout(ding,400)}renderPerf()}return}
     if(m.type==='busy'){const n=String(m.name||'').slice(0,30);if(n&&!blog.some(x=>x.t===t&&x.name===n)){blog.push({name:n,on:!!m.on,t});saveX()}if(n){pres[n]=pres[n]||{on:true,t};pres[n].busyUntil=m.on?t+15*60000:0;saveP();renderPres();renderDuty();reassign()}return}
+    if(m.type==='open'&&m.id&&m.room){const n=String(m.room).slice(0,30),L=(opens[n]||[]).filter(o=>o.t>Date.now()-AFTER&&o.id!==m.id);L.push({id:String(m.id).slice(0,20),t});opens[n]=L;ls.set('jr_open_'+topic,opens);return}
+    if(m.type==='ord'&&m.room&&opens[m.room]){delete opens[m.room];ls.set('jr_open_'+topic,opens)}
+    if(m.type==='cancel')Object.keys(opens).forEach(n=>{if(opens[n].some(o=>o.id===m.id)){opens[n]=opens[n].filter(o=>o.id!==m.id);ls.set('jr_open_'+topic,opens)}});
     if(m.type==='ord'&&m.id&&!reqs.some(r=>r.id===String(m.id).slice(0,20))){
       const sc=m.sec==null||m.sec===''?null:Math.max(0,Math.min(1,+m.sec||0));const r={id:String(m.id).slice(0,20),kind:'ord',inv:String(m.inv||'').slice(0,20),room:String(m.room||'?').slice(0,30),note:'',created:t,ts:t,status:'prep',sec:sc,eta:Math.max(1,Math.min(120,+m.eta||0))||null};
       reqs.filter(x=>x.kind==='ord'&&x.room===r.room&&!x.cancelled&&x.status!=='done'&&x.id!==r.id).forEach(x=>{x.cancelled=1;x.hidden=1;x.superseded=r.inv});
@@ -1209,13 +1213,16 @@ else{
         if(!x){x=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});ls.set('jr_vapid',key)}
         const on=!PAUSED&&(!isStaff||isOn(me)),st=S.staff.find(z=>z.name===me),sec=isStaff?String((st?effSec(st):SS.sec)??''):'',now=JSON.stringify([x.endpoint,on,sec]);
         if(now!==last){const r=await pushTo('sub',{token:await tok(),sub:x.toJSON(),on,sec});if(r.ok)last=now}$('#pushTest').classList.toggle('hide',!last)}catch(e){}busyP=false};
-    const check=async()=>{if(NA){ls.set(micK,true);$('#pushTest').classList.remove('hide');return true}const inst=!can&&ios&&!standalone,n=can?Notification.permission:'none',m=inst?'':await micSt(),ok=!inst&&(n==='granted'||n==='none')&&m==='granted';
-      if(ok){if(gate){gate.remove();gate=null}subscribe();return true}
-      if(isAdmin&&!phone&&ls.get('jr_gate_later',0)>Date.now()-864e5){subscribe();return true}
-      const bad=n==='denied'||m==='denied';if(!gate){gate=document.createElement('div');gate.id='permGate';gate.className='vin noprint';gate.style.zIndex=96;document.body.append(gate);
-        gate.onclick=async e=>{if(e.target.closest('#pgNo')){ls.set('jr_gate_later',Date.now());gate.remove();gate=null;return}if(!e.target.closest('#pgGo'))return;
-          try{if(can&&Notification.permission==='default')await Notification.requestPermission()}catch(x){}await askMic();audioMode('playback');startSound();check()}}
-      gate.innerHTML=`<img src="icons/${APP}-192.png" alt="" style="width:100px;border-radius:24px"><div style="font-size:26px;font-weight:800">${inst?IX.t[IL]:G.t[IL]}</div><div style="font-size:18px;max-width:440px;line-height:1.7">${inst?IX.s[IL]+`<ol style="text-align:start;line-height:1.9">${IX.i[IL].map(x=>`<li>${x}</li>`).join('')}</ol>`:G[bad?'x':'s'][IL]}</div><button id="pgGo" ${inst?'style="display:none"':''} style="background:var(--ok);color:#fff;border:0">${G.b[IL]}</button>${isAdmin&&!phone?'<button id="pgNo" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)">لاحقًا</button>':''}`;return false};
+    const PB=['🔔 اختر «السماح» عشان يوصلك التنبيه والصفحة مقفلة','🔔 Choose “Allow” to get alerts when this page is closed','🔔 पेज बंद होने पर भी सूचना पाने के लिए «अनुमति दें» चुनें','🔔 صفحہ بند ہونے پر بھی اطلاع کے لیے «اجازت دیں» چنیں','🔔 পেজ বন্ধ থাকলেও নোটিফিকেশন পেতে «অনুমতি দিন» বেছে নিন'],
+      PD=['الجرس شغّال، لكن الإشعارات مقفولة من المتصفح. اضغط العلامة اللي جنب عنوان الصفحة فوق، ثم الإشعارات، ثم السماح','The bell works, but the browser blocks alerts. Click the icon next to the page address, then Notifications, then Allow','घंटी चालू है, पर ब्राउज़र ने सूचनाएं रोकी हैं। ऊपर पते के पास वाले आइकन पर दबाएं, फिर सूचनाएं, फिर अनुमति दें','گھنٹی چل رہی ہے مگر براؤزر نے اطلاعات بند کی ہیں۔ اوپر ایڈریس کے ساتھ والے نشان پر دبائیں، پھر اطلاعات، پھر اجازت دیں','ঘণ্টা চালু আছে, তবে ব্রাউজার নোটিফিকেশন বন্ধ রেখেছে। উপরে ঠিকানার পাশের আইকনে চাপুন, তারপর নোটিফিকেশন, তারপর অনুমতি দিন'];
+    let asking=false,asked=false;const ask=async()=>{if(NA||!can||asking||Notification.permission!=='default')return;asking=true;try{await Notification.requestPermission()}catch(x){}asking=false;check()};
+    const check=async()=>{if(NA){ls.set(micK,true);$('#pushTest').classList.remove('hide');return true}const n=can?Notification.permission:'none';
+      if(n==='granted'||n==='none'||ls.get('jr_gate_later',0)>Date.now()-864e5){if(gate){gate.remove();gate=null}subscribe();return true}
+      if(!asked){asked=true;ask()}
+      if(!gate){gate=document.createElement('div');gate.id='permBar';gate.className='noprint';gate.setAttribute('role','status');gate.style.cssText='display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(4vw,16px);background:#fff4cf;color:#3a2c05;font-weight:700;font-size:16px;line-height:1.6';
+        (document.querySelector('main')||document.body).prepend(gate);gate.onclick=e=>{if(e.target.closest('#pgNo')){ls.set('jr_gate_later',Date.now());gate.remove();gate=null}else if(e.target.closest('#pgGo'))ask()}}
+      const bad=n==='denied';gate.innerHTML=`<span style="flex:1;min-width:220px">${bad?(phone?G.x:PD)[IL]:PB[IL]}</span>${bad?'':`<button id="pgGo" style="min-height:44px;background:var(--ok);color:#fff;border:0">${G.b[IL]}</button>`}<button id="pgNo" style="min-height:44px" aria-label="×">×</button>`;return false};
+    document.addEventListener('click',()=>{ask();if(isStaff&&phone&&!NA)micSt().then(m=>{if(m==='prompt'&&!window.__inCall)askMic().then(()=>{audioMode('playback');startSound()})})},{once:true});
     const tb=document.createElement('button');tb.id='pushTest';tb.className='x hide noprint';tb.style.cssText='margin:10px max(4vw,16px) 0';const TT=['🔒 جرّب الإشعار والشاشة مقفلة','🔒 Test with the screen locked','🔒 लॉक स्क्रीन पर जांचें','🔒 لاک اسکرین پر آزمائیں','🔒 লক স্ক্রিনে পরীক্ষা'][IL],TL=['اقفل الشاشة الآن… يوصلك إشعار بعد 10 ثواني','Lock the screen now… an alert comes in 10 seconds','अभी स्क्रीन लॉक करें… 10 सेकंड में सूचना आएगी','ابھی اسکرین لاک کریں… 10 سیکنڈ میں اطلاع آئے گی','এখন স্ক্রিন লক করুন… ১০ সেকেন্ডে নোটিফিকেশন আসবে'][IL];
     tb.textContent=TT;tb.onclick=()=>{tb.textContent=TL;NA?NA.test():pushEvt({k:'test'});setTimeout(()=>tb.textContent=TT,20000)};document.querySelector('main')?.prepend(tb)||document.querySelector('header').after(tb);
     window.__pushSync=subscribe;setTimeout(check,1200);setInterval(()=>{if(!document.hidden)subscribe()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
