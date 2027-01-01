@@ -476,6 +476,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
     <form id="noteBox" class="panel hide" style="margin-top:14px"><h2 id="noteTitle"></h2>
       <div class="row hide" id="reasons" style="margin-bottom:10px"></div>
       <textarea id="noteIn" rows="3" maxlength="400"></textarea>
+      <div id="cmpTelBox" class="hide" style="margin-top:10px"><label for="cmpTel" style="font-weight:700">رقم جوالك (اختياري)</label><input id="cmpTel" type="tel" inputmode="tel" dir="ltr" maxlength="16" placeholder="05xxxxxxxx" autocomplete="tel" style="width:100%;margin-top:4px"><p class="mute" style="margin:4px 0 0;font-size:14px">يشوفه المالك فقط، عشان يتواصل معك.</p></div>
       <div class="row" style="margin-top:8px"><button class="pri" id="noteSend">إرسال</button><button type="button" id="noteCancel">إلغاء</button></div></form>
   </div>
   </div>
@@ -705,10 +706,10 @@ if(P.get('t')&&P.get('r')){
   setInterval(()=>{if(!cfgG||cfgG.apolOn===false)return;const reqLim=(+cfgG.apolReq||3)*60000,prepLim=(+cfgG.prepAlert||15)*60000;
     Object.keys(sentAt).forEach(id=>{if(!acked.has(id)&&myKind[id]!=='gift'&&Date.now()-sentAt[id]>reqLim)apologize(id,'req')});
     Object.entries(track).forEach(([id,o])=>{if(o.st<=1&&Date.now()-o.t>(o.eta?o.eta*60000:prepLim))apologize(id,'ord')})},15000);
-  async function send(kind,note,extra){
+  async function send(kind,note,extra,tel){
     const id=rid(10);mine.add(id);myKind[id]=kind;sentAt[id]=Date.now();say('جاري الإرسال…');
-    try{const key=await pub(topic,{type:'req',id,room,kind,note:note||'',cn:cust.name||'',cv:cust.visits||1,...(extra||{})});if(key)pushTo('req',{topic,key}).catch(()=>{});
-      say(kind==='complaint'?'✓ وصلت شكواك للإدارة، ونعالجها لك الآن.':`✓ وصل طلبك (${KINDS[kind]})، الموظف جاي لك.`);
+    try{const key=await pub(topic,{type:'req',id,room,kind,note:note||'',cn:cust.name||'',cv:cust.visits||1,...(extra||{})});if(key)pushTo('req',{topic,key}).catch(()=>{});let telBad=false;if(tel&&key)try{await rpc('public_bell_phone',{p_topic:topic,p_key:key,p_phone:tel})}catch(x){telBad=true}
+      say(kind==='complaint'?(telBad?'✓ وصلت شكواك للإدارة، لكن رقم جوالك ما انرسل.':'✓ وصلت شكواك للإدارة، ونعالجها لك الآن.'):`✓ وصل طلبك (${KINDS[kind]})، الموظف جاي لك.`);
       $$('.choice').forEach(b=>b.disabled=true);setTimeout(()=>$$('.choice').forEach(b=>b.disabled=false),15000)}
     catch(e){say('تعذّر الإرسال، تأكد من الإنترنت واضغط "نادِ الموظف".',true)}}
   // قفل الباركود: الطاولة تنفتح بفاتورة من الكاشير، وتنقفل بعد المدة من آخر فاتورة أو آخر تسليم
@@ -766,11 +767,11 @@ if(P.get('t')&&P.get('r')){
   $('#choices').onclick=e=>{const b=e.target.closest('.choice');if(!b)return;const k=b.dataset.k;$('#noteBox').classList.add('hide');$('#billBox').classList.add('hide');
     if(k==='bill'){$('#billBox').classList.remove('hide');$('#billBox').scrollIntoView({block:'center',behavior:'smooth'});return}
     if(k==='order'||k==='complaint'){pending=k;reason='';$('#noteTitle').textContent=k==='complaint'?'وش المشكلة؟ بنتابعها فوراً':'وش تحتاج؟';
-      $('#reasons').classList.toggle('hide',k!=='complaint');$$('#reasons button').forEach(x=>x.classList.remove('pri'));
+      $('#reasons').classList.toggle('hide',k!=='complaint');$('#cmpTelBox').classList.toggle('hide',k!=='complaint');$$('#reasons button').forEach(x=>x.classList.remove('pri'));
       $('#noteIn').placeholder=k==='complaint'?'تفاصيل (اختياري)':'';$('#noteBox').classList.remove('hide');$('#noteBox').scrollIntoView({block:'center',behavior:'smooth'});if(k!=='complaint')$('#noteIn').focus()}else send(k)};
   let reason='';$('#reasons').innerHTML=REASONS.map(x=>`<button type="button" data-r="${x}">${x}</button>`).join('');
   $('#reasons').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;reason=b.dataset.r;$$('#reasons button').forEach(x=>x.classList.toggle('pri',x===b))};
-  $('#noteBox').onsubmit=e=>{e.preventDefault();const n=$('#noteIn').value.trim();if(pending==='complaint'){if(!reason&&!n){$('#noteTitle').textContent='اختر سبب الشكوى أو اكتبها';return}send('complaint',(reason?reason+(n?' — ':''):'')+n,{rs:reason})}else{if(!n)return;send(pending,n)}$('#noteIn').value='';$('#noteBox').classList.add('hide')};
+  $('#noteBox').onsubmit=e=>{e.preventDefault();const n=$('#noteIn').value.trim();if(pending==='complaint'){if(!reason&&!n){$('#noteTitle').textContent='اختر سبب الشكوى أو اكتبها';return}const tl=$('#cmpTel').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(tl&&!/^(00966|966|0)?5\d{8}$/.test(tl)){$('#noteTitle').textContent='رقم الجوال غير صحيح. صحّحه أو امسحه';$('#cmpTel').focus();return}send('complaint',(reason?reason+(n?' — ':''):'')+n,{rs:reason},tl);$('#cmpTel').value=''}else{if(!n)return;send(pending,n)}$('#noteIn').value='';$('#noteBox').classList.add('hide')};
   $('#noteCancel').onclick=()=>$('#noteBox').classList.add('hide');
   $('#gPin').onsubmit=e=>{e.preventDefault();if($('#pinIn').value.trim()===dailyPin(topic)){try{sessionStorage.setItem('jr_pin'+topic,dayKey())}catch(x){}$('#gPin').classList.add('hide');begin()}else $('#pinErr').textContent='الرمز غير صحيح'};
   // روابط تابعونا: من اسم الحساب أو رابط https فقط
