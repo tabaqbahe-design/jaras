@@ -540,7 +540,7 @@ function tok(){if(!SS)return Promise.resolve(null);if(SS.ref==='ata')return Prom
     let n;try{n=await srvFn('up',{idToken:j.id_token})}catch(e){if(e.st===401||e.st===403)kick();throw e}SS.id=n.idToken;SS.ref='ata';SS.exp=Date.now()+365*864e5;saveSS();return SS.id})().finally(()=>{tokP=null})}
 const dbx=async(path,method,body,a)=>rpc('jr_db',{p_path:path,p_method:method||'GET',p_body:body===undefined?null:body,p_tok:a||await tok()});
 let onPause=()=>{},onMv=()=>{};
-const checkMe=async()=>{if(!SS)return;try{const u=await dbx('users/'+SS.uid);if(!u||u.r!==SS.r||String(u.sec??'')!==String(SS.sec??'')||u.n!==SS.n)return kick();if(SS.r!=='owner'){const all=await dbx('state/all');onPause(all?'dev':u.p||'');if(!!u.mv!==!!SS.mv){SS.mv=!!u.mv;saveSS();onMv()}if(u.k&&u.k!==SS.k){const had=SS.k;SS.k=u.k;saveSS();if(had)location.reload();else onMv()}}}catch(e){}};
+let chkAt=0;const checkMe=async()=>{if(!SS)return;chkAt=Date.now();try{const u=await dbx('users/'+SS.uid);if(!u||u.r!==SS.r||String(u.sec??'')!==String(SS.sec??'')||u.n!==SS.n)return kick();if(SS.r!=='owner'){const all=await dbx('state/all');onPause(all?'dev':u.p||'');if(!!u.mv!==!!SS.mv){SS.mv=!!u.mv;saveSS();onMv()}if(u.k&&u.k!==SS.k){const had=SS.k;SS.k=u.k;saveSS();if(had)location.reload();else onMv()}}}catch(e){}};
 const pm=v=>{const m=JSON.parse(v.m);if(m&&m.type&&(!v.m.startsWith('{"type":"'+m.type+'"')||JSON.stringify(m)!==v.m))throw new Error('bad');return m};
 const pub=async(topic,obj,headers)=>{const h=headers||{};try{return await rpc('jr_pub',{p_topic:topic,p_m:typeof obj==='string'?obj:JSON.stringify(obj),p_h:h.Title?String(h.Title).slice(0,100):null,p_x:h.Cache==='no',p_tok:await tok()})}catch(e){if(e.message==='401'&&SS)checkMe();throw e}};
 // رسائل مهمة (استلمت، جاهز…): إذا النت ضعيف نعيد المحاولة لين توصل
@@ -568,8 +568,8 @@ function listen(topic,onMsg,onState,raw){let first=true,busy=false,more=false,la
     try{do{more=false;const gap=!first&&Date.now()-okAt>40000,R=await hist(topic,first?{last:60}:{since:Math.max(1,lastT-15000)});okAt=Date.now();
       R.forEach(([k,v])=>{lastT=Math.max(lastT,v.t);if(known.has(k))return;if((v.x&&(first||gap))||(first?!G.done||G.keys.has(k):G.keys.has(k))){known.add(k);return}give(k,v)});first=false}while(more);onState&&onState(true)}
     catch(e){onState&&onState(false);if(/^4/.test(e.message))checkMe()}busy=false};
-  // إذا انقطع الخط الحي نسأل كل 4 ثواني، وإذا شغال نتأكد كل 25 ثانية
-  let tried=0;setInterval(()=>{const n=Date.now();if(n-Math.max(okAt,tried)>(RT.on(topic)?25000:3500)){tried=n;pull()}},1000);
+  // إذا انقطع الخط الحي نسأل كل 4 ثواني، وإذا شغال نتأكد كل دقيقة
+  let tried=0;setInterval(()=>{const n=Date.now();if(n-Math.max(okAt,tried)>(RT.on(topic)?60000:3500)){tried=n;pull()}},1000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});addEventListener('online',pull);RT.add(topic,pull);pull()}
 async function catchUp(topic,onMsg){const G=gotKeys[topic]=gotKeys[topic]||{keys:new Set(),done:false};
   while(!G.done)try{(await hist(topic,{hours:12})).forEach(([k,v])=>{if(v.x||G.keys.has(k))return;G.keys.add(k);try{onMsg(pm(v),v.t,true,v.w)}catch(e){}});G.done=true}catch(e){if(/^4/.test(e.message)){checkMe();return}await new Promise(r=>setTimeout(r,3000))}}
@@ -838,7 +838,7 @@ else{
     const setOwn=v=>{if(v){remember();if(ls.get('jr_myduty',false))duty(false)}own=v;ls.set('jr_own_'+APP,v);paint();if(!v&&!adm)restore();beat();window.__pushSync&&__pushSync()};
     bar.onclick=e=>{const b=e.target.closest('[data-st]');if(b)setOwn(b.dataset.st)};ov.onclick=e=>{if(e.target.closest('#stBack'))setOwn('')};
     setTimeout(paint,0);beat();setInterval(beat,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkMe();beat()}})}
-  checkMe();setInterval(checkMe,60000);
+  checkMe();setInterval(()=>{if(!RT.on(topic)||Date.now()-chkAt>170000)checkMe()},60000);
   const isStaff=rk==='staff',isControl=rk==='control',isMgr=rk==='manager',isCashier=rk==='cashier',isAdmin=rk==='admin',canCash=isAdmin||isCashier;
   const me=isStaff?role.name:isControl?'الكنترول':isMgr?'المدير':'الكاشير';
   const S=Object.assign({name:'طبق باها',color:'#4d281f',logo:'',url:'',topic:'jaras-'+rid(18),hoursOn:false,from:'08:00',to:'02:00',pin:false,esc:2,cashRing:true,cashDelay:60,roomSec:{},social:{},lockOn:true,lockMin:60,apolOn:true,apolReq:3,gift:'',quietOn:false,qFrom:'13:00',qTo:'16:00',qSec:'all',peak:4,repAt:'23:30',prepAlert:15,checkMin:5,review:'',sections:[{name:'القسم الأول',rooms:''},{name:'القسم الثاني',rooms:''}],ptVal:1,penalty:5,latePen:1,staff:[]},ls.get('jr_settings',{}));
