@@ -406,10 +406,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
 @media (prefers-reduced-motion:no-preference){.tray{animation:tin .7s cubic-bezier(.2,.8,.2,1)}@keyframes tin{from{transform:rotate(-14deg) scale(.94);opacity:0}}.tray .tno{animation:tup .7s cubic-bezier(.2,.8,.2,1)}@keyframes tup{from{transform:rotate(14deg)}}}
 /* مائدة المطعم: أطباقكم من فوق، ورقم الطاولة على ختم ذهبي، وإطار الطبق هو عدّاد الطلب */
 #guest{background:radial-gradient(90% 420px at 50% 300px,#5d0d14,#33060a 62%,#1f0406 100%)}
-.tbl{position:relative;height:326px;margin:16px -20px 0;overflow:hidden}
+.welcome h2,.welcome p{position:relative;z-index:4}.tbl{position:relative;height:386px;margin:-44px -20px 0;overflow:hidden}
 .tbl .sd{position:absolute;width:212px;height:212px;border-radius:50%;box-shadow:0 18px 34px rgba(0,0,0,.5)}.tbl .sd img,.tbl .hero img{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover}
-.tbl .s1{right:max(-116px,calc(50% - 311px));top:4px}.tbl .s2{left:max(-116px,calc(50% - 311px));top:74px}
-.tbl .tray{position:absolute;left:50%;top:14px;margin:0 0 0 -122px;width:244px;background:none;animation:none;box-shadow:0 26px 50px rgba(0,0,0,.6)}
+.tbl .s1{right:max(-116px,calc(50% - 311px));top:64px}.tbl .s2{left:max(-116px,calc(50% - 311px));top:134px}
+.tbl .tray{position:absolute;left:50%;top:74px;margin:0 0 0 -122px;width:244px;background:none;animation:none;box-shadow:0 26px 50px rgba(0,0,0,.6)}
 .tbl .tray:before{padding:5px;inset:-11px}.tbl .tray:after{display:none}.tbl .tray svg{inset:-11px;width:266px;height:266px}.tbl .fg,.tbl .bg{stroke-width:3.2px}
 .tbl .hero{position:absolute;inset:0}
 .tbl .tno{inset:auto;left:50%;bottom:-48px;width:122px;height:122px;margin-left:-61px;border-radius:50%;background:radial-gradient(circle at 38% 28%,#fff0c0,#e6bd5d 38%,#b3842c 78%,#8b6220);color:#351008;box-shadow:0 12px 24px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.28),inset 0 0 0 7px rgba(90,50,10,.28);animation:none}
@@ -418,19 +418,37 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
 .tbl .cd b{font-size:33px;color:#351008!important}.tbl .cd span{color:#5b2b12;font-size:12px;line-height:1.25;margin-top:2px;max-width:104px}.tbl .tray.late .cd b{color:#a3121b!important}
 #guest .choices{border-color:rgba(232,190,92,.5)}
 @media(min-width:660px){.tbl{margin-inline:-90px}}
-@media (prefers-reduced-motion:no-preference){.tbl .hero img{animation:spn 120s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}.tbl .s1{animation:in1 .9s cubic-bezier(.2,.8,.2,1)}.tbl .s2{animation:in2 .9s cubic-bezier(.2,.8,.2,1)}@keyframes in1{from{transform:translateX(90px)}}@keyframes in2{from{transform:translateX(-90px)}}}
+/* بخار الطبق وحركة السفرة */
+.stm{position:absolute;left:50%;top:-74px;width:260px;height:300px;margin-left:-130px;pointer-events:none;z-index:2}
+@media (prefers-reduced-motion:no-preference){
+.tbl .sd img{animation:flt 7s ease-in-out infinite alternate}@keyframes flt{from{transform:scale(1) rotate(-5deg)}to{transform:scale(1.05) rotate(7deg)}}
+#gMenu:after{animation:shn 3.6s ease-in-out infinite}@keyframes shn{0%,55%{transform:translateX(160%) skewX(-18deg)}100%{transform:translateX(-420%) skewX(-18deg)}}
+#gMenu{animation:pls 2.4s ease-in-out infinite}@keyframes pls{50%{box-shadow:0 14px 40px rgba(240,190,90,.55),inset 0 0 0 2px #fff3c8}}}
+.tbl .tno{z-index:3}
+/* زر المنيو والأطباق بأسعارها: تطلع فقط إذا طاولته مفتوحة */
+#gMenu{position:relative;overflow:hidden;min-height:92px;padding:10px 18px;gap:16px;border-radius:24px;background:linear-gradient(165deg,#fbe7ae,#eabf5b 48%,#c8942f);box-shadow:0 12px 30px rgba(226,170,70,.36),inset 0 0 0 2px #fff3c8;justify-content:space-between}
+#gMenu:after{content:"";position:absolute;inset:-20% auto -20% 0;right:0;left:auto;width:26%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(160%) skewX(-18deg)}
+#gMenu>*{position:relative;z-index:1}#gMenu .mt{font-size:clamp(20px,5.9vw,25px);line-height:1.25;text-align:start;white-space:nowrap}#gMenu .mt small{display:block;font:700 14px/1.4 Tajawal,sans-serif;color:#5b3413}
+#gMenu .mp{display:flex;flex:none;direction:ltr}#gMenu .mp img{width:clamp(38px,12vw,52px);height:clamp(38px,12vw,52px);border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #fbe7ae,0 6px 12px rgba(60,20,0,.4);margin-left:-18px}#gMenu .mp img:first-child{margin-left:0}
+#gPick{margin-inline:-20px!important}#gPick.hide{display:none}#gPick h3{padding:0 20px 10px;font-size:20px}
+.pk{display:flex;gap:12px;overflow-x:auto;padding:0 20px 6px;scroll-snap-type:x proximity;scroll-padding:20px;scrollbar-width:none}.pk::-webkit-scrollbar{display:none}
+.pk a{flex:none;width:138px;scroll-snap-align:start;text-decoration:none;color:var(--ink);text-align:center}.pk a:active{transform:scale(.97)}
+.pk img{width:138px;height:138px;border-radius:18px;object-fit:cover;display:block;background:#33060a}.pk b{display:block;font-size:16px;line-height:1.35;margin-top:8px}.pk span{display:inline-flex;align-items:center;min-height:32px;padding:0 14px;margin-top:6px;border-radius:99px;background:var(--brs);color:#2a140c;font-weight:800;font-size:15px}
+.tbl .sd img,.tbl .hero img{position:absolute;inset:0}.tbl .nx{opacity:0;transition:opacity 1.4s ease}.tbl .nx.in{opacity:1}
+@media (prefers-reduced-motion:no-preference){.tbl .hero{animation:spn 120s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}.tbl .s1{animation:in1 .9s cubic-bezier(.2,.8,.2,1)}.tbl .s2{animation:in2 .9s cubic-bezier(.2,.8,.2,1)}@keyframes in1{from{transform:translateX(90px)}}@keyframes in2{from{transform:translateX(-90px)}}}
 </style>
 <div id="guest" class="hide">
 <header class="gHead"><img id="gLogo" src="assets/logo-hdr.webp" alt="طبق باها"><h1 id="gShop" class="hide">طبق باها</h1></header>
 <div class="gw">
   <div class="welcome"><h2 id="gHello">أهلاً وسهلاً في <b>طبق باها</b></h2><p id="gSub">سعداء بزيارتك، وكل اللي تحتاجه بضغطة</p>
-    <div class="tbl"><div class="sd s1"><img src="assets/dish2.webp" alt=""></div><div class="sd s2"><img src="assets/dish3.webp" alt=""></div><div class="tray" id="tray"><div class="hero"><img src="assets/dish1.webp" alt=""></div><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="57" fill="none" stroke-width="5.6"/><circle class="fg" id="ringFg" cx="60" cy="60" r="57" fill="none" stroke-width="5.6" stroke-linecap="round" stroke-dasharray="358.1" stroke-dashoffset="0"/></svg>
+    <div class="tbl"><div class="sd s1"><img src="assets/dish2.webp" alt=""></div><div class="sd s2"><img src="assets/dish3.webp" alt=""></div><div class="tray" id="tray"><div class="hero"><img src="assets/dish1.webp" alt=""></div><canvas class="stm" width="260" height="300" aria-hidden="true"></canvas><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="57" fill="none" stroke-width="5.6"/><circle class="fg" id="ringFg" cx="60" cy="60" r="57" fill="none" stroke-width="5.6" stroke-linecap="round" stroke-dasharray="358.1" stroke-dashoffset="0"/></svg>
       <div class="tno"><small id="gRt">طاولة</small><b id="gRoom"></b><div class="cd"><b id="cdTime">--:--</b><span id="cdLbl">متبقي على طلبك</span></div></div></div></div></div>
   <div class="sheet">
   <div id="gClosed" class="status bad hide">المطعم مغلق حالياً، نتشرف بزيارتك في أوقات الدوام.</div>
   <form id="gPin" class="hide"><p style="font-weight:700;margin:0 0 8px">اكتب "رمز اليوم" (اطلبه من الموظف أو تجده على الشاشة)</p>
     <div class="row" style="flex-wrap:nowrap"><input id="pinIn" class="pin" inputmode="numeric" maxlength="4" aria-label="رمز اليوم"><button class="pri" style="flex:none">تأكيد</button></div><p id="pinErr" style="color:var(--red);font-weight:700"></p></form>
-  <a id="gMenu" class="hide" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg>المنيو والطلب من جوالك</a>
+  <a id="gMenu" class="hide" style="display:none"><span class="mt">افتح المنيو واطلب<small>من جوالك على طول</small></span><span class="mp" aria-hidden="true"><img src="assets/dish1.webp" alt=""><img src="assets/dish2.webp" alt=""><img src="assets/dish-c2.webp" alt=""></span></a>
+  <div id="gPick" class="hide"></div>
   <div id="gLock" class="lockc hide"><div class="lk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3M12 14.500v2"/></svg></div><h3>طاولتك مقفلة الآن</h3><p>اطلب من الكاشير يفتحها لك أو يسجّل طلبك، وتنفتح لك الخدمة هنا تلقائياً.</p></div>
   <div style="text-align:center"><span id="gInv" class="invb hide"></span></div>
   <div id="gMain" class="hide">
@@ -654,7 +672,11 @@ if(P.get('t')&&P.get('r')){
   const topic=P.get('t'),room=P.get('r').slice(0,30);
   $('#guest').classList.remove('hide');{const m=room.match(/^(طاولة|غرفة|جلسة)\s+(.+)$/),n=m?m[2]:room,e=$('#gRoom');$('#gRt').textContent=m?m[1]:'مكانك';e.dataset.t=m?m[1]:'';e.textContent=n;e.className=n.length>9?'sm':n.length>3?'md':''}
   // منيو الطاولة: يظهر فقط إذا المالك مشغّله من إعدادات ATA
-  rpc('jr_menu',{p_topic:topic,p_room:room}).then(id=>{if(typeof id!=='string'||!id)return;const a=$('#gMenu');a.href='https://ata-erp.pages.dev/?j=1&t='+encodeURIComponent(id);if(/^(localhost|ata-erp\.pages\.dev)$/.test(location.hostname))a.href='../?j=1&t='+encodeURIComponent(id);a.classList.remove('hide');if(started)gate()}).catch(()=>{});
+  rpc('jr_menu',{p_topic:topic,p_room:room}).then(id=>{if(typeof id!=='string'||!id)return;const a=$('#gMenu');a.href='https://ata-erp.pages.dev/?j=1&t='+encodeURIComponent(id);if(/^(localhost|ata-erp\.pages\.dev)$/.test(location.hostname))a.href='../?j=1&t='+encodeURIComponent(id);a.classList.remove('hide');if(started)gate();
+    // أطباق من المنيو نفسه بأسعارها الحالية، والضغط يفتح الطبق جاهز للطلب
+    rpc('public_menu',{p_branch:null,p_table:id}).then(G=>{const L=(G&&G.items||[]).filter(m=>m.img&&!m.off&&!m.w&&m.p>0&&/^https:\/\//.test(m.img)),B=L.filter(m=>m.best),H=L.filter(m=>!m.best&&m.up),O=L.filter(m=>!m.best&&!m.up&&/\/img\/baha\//.test(m.img)),step=Math.max(1,Math.floor(O.length/8)),X=[...B,...H,...O.filter((m,i)=>i%step===0)].filter((m,i,a)=>a.findIndex(z=>z.img===m.img)===i).slice(0,8);if(X.length<3)return;
+      const u=a.getAttribute('href'),pr=p=>(p/100).toLocaleString('en',{maximumFractionDigits:2});$('#gPick').dataset.on='1';$('#gPick').innerHTML=`<h3>${B.length>2?'الأكثر طلباً':'وش خاطرك فيه؟'}</h3><div class="pk">${X.map(m=>`<a href="${esc(u)}&d=${encodeURIComponent(m.id)}"><img loading="lazy" alt="" src="${esc(m.img)}"><b>${esc(m.n)}</b><span>${pr(m.p)} ر.س</span></a>`).join('')}</div>`;if(started)gate()}).catch(()=>{});
+  }).catch(()=>{});
   if(P.get('n')){$('#gShop').textContent=P.get('n').slice(0,40);document.title=room+' — '+P.get('n').slice(0,40)}
   let mine=new Set(),lastDone=null,lastBy='',rate={},pending=null;const st=$('#gStatus');
   // العميل العائد: الاسم وعدد الزيارات محفوظة في جواله فقط
@@ -663,6 +685,15 @@ if(P.get('t')&&P.get('r')){
   function hello(shop){shop=shop||'طبق باها';$('#gHello').innerHTML=(cust.visits>1?'نورتنا من جديد في ':'أهلاً وسهلاً في ')+'<b>'+esc(shop)+'</b>';
     $('#gSub').textContent=cust.visits>1?`زيارتك رقم ${cust.visits} — سعداء برجعتك`:'سعداء بزيارتك، وكل اللي تحتاجه بضغطة'}
   hello();
+  // الأطباق تتبدل بنعومة، وكل صورة تنزل وقت دورها فقط
+  {const D={'.hero':['dish1','dish-a2','dish-a3','dish-a4'],'.s1':['dish2','dish-b2','dish-b3','dish-b4'],'.s2':['dish3','dish-c2','dish-c3','dish-c4']},K=Object.keys(D),at={};let n=0;
+    setInterval(()=>{if(document.hidden||(navigator.connection||{}).saveData)return;const k=K[n++%3],L=D[k],i=((at[k]||0)+1)%L.length,box=$('.tbl '+k),old=box&&box.querySelector('img');if(!old||box.children.length>1)return;
+      const im=new Image();im.alt='';im.className='nx';im.onload=()=>{at[k]=i;box.append(im);void im.offsetWidth;im.classList.add('in');setTimeout(()=>{old.remove();im.className=''},1500)};im.src='assets/'+L[i]+'.webp'},3000)}
+  // دخان الطبق: خيوط ناعمة تطلع وتتلوّى وتتلاشى
+  {const cv=$('.stm'),x=cv&&cv.getContext('2d');if(x&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const sp=document.createElement('canvas');sp.width=sp.height=64;const g=sp.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,251,244,.9)');q.addColorStop(.45,'rgba(255,249,240,.34)');q.addColorStop(1,'rgba(255,249,240,0)');g.fillStyle=q;g.fillRect(0,0,64,64);
+    const N=75,A=Array.from({length:N},(_,i)=>({l:i%3,p:i/N,s:Math.random(),d:5200+Math.random()*1800}));let last=0;
+    const draw=t=>{requestAnimationFrame(draw);if(document.hidden||t-last<32||scrollY>520)return;last=t;x.clearRect(0,0,260,300);
+      for(const a of A){const k=(t/a.d+a.p)%1,y=218-k*212,w=Math.sin(k*5.2+a.l*2.1+t/2600),cx=78+a.l*52+w*(6+k*26)+(a.s-.5)*12,r=9+k*27;x.globalAlpha=Math.min(1,k*5)*Math.pow(1-k,.8)*.62;x.drawImage(sp,cx-r,y-r*1.25,r*2,r*2.5)}};requestAnimationFrame(draw)}}
   const say=(t,bad)=>{st.textContent=t;st.classList.toggle('bad',!!bad);st.classList.toggle('ok',!bad)};
   const myKind={},sentAt={},acked=new Set(),apolDone=new Set();
   // اعتذار تلقائي: طلب ما استلمه أحد، أو فاتورة تأخر تجهيزها
@@ -685,7 +716,7 @@ if(P.get('t')&&P.get('r')){
   let started=false,wasOpen=null;
   function tableState(){const lockOn=!cfgG||cfgG.lockOn!==false,win=Math.min(60,+((cfgG&&cfgG.lockMin)||60))*60000,L=Object.values(track);
     const end=o=>(o.open?o.t+AFTER:o.doneT?o.doneT+AFTER:o.t+win)-Date.now(),act=L.filter(o=>end(o)>0),invs=act.map(o=>o.open?'':o.inv),left=act.length?Math.max(...act.map(end)):0;return{open:!lockOn||invs.length>0,invs,lockOn,left}}
-  function gate(){const st=tableState();if(!st.invs.length&&Object.keys(track).length){Object.keys(track).forEach(k=>delete track[k]);renderTrack();fresh()}$('#gInv').classList.toggle('hide',!st.invs.length);if(st.invs.length){const v=st.invs.slice(-1)[0],mn=Math.max(1,Math.ceil(st.left/60000));$('#gInv').textContent=v?'فاتورة '+v+(st.lockOn&&st.left?`، الخدمة مفعّلة ${mn} دقيقة`:''):`طاولتك مفتوحة، اطلب خلال ${mn} دقيقة`}$('#gMenu').style.display=st.open&&$('#gMenu').getAttribute('href')?'flex':'none';
+  function gate(){const st=tableState();if(!st.invs.length&&Object.keys(track).length){Object.keys(track).forEach(k=>delete track[k]);renderTrack();fresh()}$('#gInv').classList.toggle('hide',!st.invs.length);if(st.invs.length){const v=st.invs.slice(-1)[0],mn=Math.max(1,Math.ceil(st.left/60000));$('#gInv').textContent=v?'فاتورة '+v+(st.lockOn&&st.left?`، الخدمة مفعّلة ${mn} دقيقة`:''):`طاولتك مفتوحة، اطلب خلال ${mn} دقيقة`}$('#gMenu').style.display=st.open&&$('#gMenu').getAttribute('href')?'flex':'none';$('#gPick').classList.toggle('hide',!(st.open&&$('#gPick').dataset.on));
     $('#gLock').classList.toggle('hide',st.open);$('#gMain').classList.toggle('hide',!st.open);
     if(wasOpen===false&&st.open)say('✓ تفعّلت الخدمة لطاولتك، تقدر تطلب أي شي الحين.');wasOpen=st.open;return st.open}
   setInterval(()=>{if(started)gate()},15000);
